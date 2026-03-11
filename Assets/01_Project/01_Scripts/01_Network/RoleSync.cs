@@ -1,3 +1,49 @@
+/*
+ * ═══════════════════════════════════════════════════════════════
+ *  RoleSync — 유니티 적용 가이드
+ * ═══════════════════════════════════════════════════════════════
+ *
+ * ▣ 부착 위치
+ *   - 전차(Tank) 루트 GameObject에 이 컴포넌트를 추가합니다.
+ *   - 해당 오브젝트에 NetworkObject 컴포넌트도 반드시 있어야 합니다.
+ *   - 서버/호스트가 Tank 프리팹을 Spawn하면 자동으로 모든 클라이언트에 동기화됩니다.
+ *
+ * ▣ 인스펙터 설정 (Stations 배열)
+ *   Stations 배열 원소를 역할 수만큼(4개) 추가합니다.
+ *
+ *   [0] Role      : Gunner
+ *       Role Objects : 포수 전용으로 활성화할 GameObject들 (조준경 UI, AimController 등)
+ *       Seat Transform : 포수 좌석 위치 Transform
+ *
+ *   [1] Role      : Driver
+ *       Role Objects : 운전수 전용 오브젝트 (조이스틱, 페리스코프 카메라 등)
+ *       Seat Transform : 운전수 좌석 위치 Transform
+ *
+ *   [2] Role      : Loader
+ *       Role Objects : 장전수 전용 오브젝트 (AmmoRack, 탄종 선택 UI 등)
+ *       Seat Transform : 장전수 좌석 위치 Transform
+ *
+ *   [3] Role      : Repair
+ *       Role Objects : 수리수 전용 오브젝트 (스패너, 수리 인터랙션 등)
+ *       Seat Transform : 수리 좌석 위치 Transform
+ *
+ * ▣ 역할별 오브젝트 초기 상태
+ *   Role Objects에 등록된 GameObject는 씬에서 처음에 비활성(SetActive false) 상태로 두세요.
+ *   플레이어가 해당 자리에 탑승할 때 자동으로 활성화됩니다.
+ *
+ * ▣ 외부 스크립트에서 이벤트 구독 예시
+ *   void Start()
+ *   {
+ *       RoleSync.Instance.OnLocalRoleChanged       += OnMyRoleChanged;   // 내 역할 변경
+ *       RoleSync.Instance.OnStationOccupancyChanged += OnSeatChanged;    // 전체 점유 변경
+ *   }
+ *
+ * ▣ 주의사항
+ *   - RoleSync는 씬에 하나만 존재해야 합니다 (Singleton).
+ *   - Tank NetworkObject가 Spawn되기 전에 RequestBoard()를 호출하면 무시됩니다.
+ * ═══════════════════════════════════════════════════════════════
+ */
+
 using System;
 using Unity.Netcode;
 using UnityEngine;
@@ -20,7 +66,8 @@ namespace IronSarcophagus
             None,
             Gunner,
             Driver,
-            Loader
+            Loader,
+            Repair
         }
 
         // ─────────────────────────────────────────
@@ -51,6 +98,7 @@ namespace IronSarcophagus
         readonly NetworkVariable<ulong> m_GunnerClientId  = new(k_EmptySeat, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         readonly NetworkVariable<ulong> m_DriverClientId  = new(k_EmptySeat, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         readonly NetworkVariable<ulong> m_LoaderClientId  = new(k_EmptySeat, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        readonly NetworkVariable<ulong> m_RepairClientId  = new(k_EmptySeat, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
         // ─────────────────────────────────────────
         // 이벤트 (StationMapUI 등 외부에서 구독)
@@ -89,11 +137,13 @@ namespace IronSarcophagus
             m_GunnerClientId.OnValueChanged += (_, v) => HandleOccupancyChanged(StationRole.Gunner, v);
             m_DriverClientId.OnValueChanged  += (_, v) => HandleOccupancyChanged(StationRole.Driver,  v);
             m_LoaderClientId.OnValueChanged  += (_, v) => HandleOccupancyChanged(StationRole.Loader,  v);
+            m_RepairClientId.OnValueChanged  += (_, v) => HandleOccupancyChanged(StationRole.Loader,  v);
 
             // 초기 상태 적용
             HandleOccupancyChanged(StationRole.Gunner, m_GunnerClientId.Value);
             HandleOccupancyChanged(StationRole.Driver,  m_DriverClientId.Value);
             HandleOccupancyChanged(StationRole.Loader,  m_LoaderClientId.Value);
+            HandleOccupancyChanged(StationRole.Repair,  m_RepairClientId.Value);
         }
 
         public override void OnNetworkDespawn()
@@ -103,6 +153,7 @@ namespace IronSarcophagus
             m_GunnerClientId.OnValueChanged -= (_, v) => HandleOccupancyChanged(StationRole.Gunner, v);
             m_DriverClientId.OnValueChanged  -= (_, v) => HandleOccupancyChanged(StationRole.Driver,  v);
             m_LoaderClientId.OnValueChanged  -= (_, v) => HandleOccupancyChanged(StationRole.Loader,  v);
+            m_RepairClientId.OnValueChanged  -= (_, v) => HandleOccupancyChanged(StationRole.Repair,  v);
         }
 
         // ─────────────────────────────────────────
@@ -145,6 +196,7 @@ namespace IronSarcophagus
             StationRole.Gunner => m_GunnerClientId.Value,
             StationRole.Driver => m_DriverClientId.Value,
             StationRole.Loader => m_LoaderClientId.Value,
+            StationRole.Repair => m_RepairClientId.Value,
             _ => k_EmptySeat
         };
 
@@ -188,6 +240,7 @@ namespace IronSarcophagus
             StationRole.Gunner => m_GunnerClientId.Value,
             StationRole.Driver => m_DriverClientId.Value,
             StationRole.Loader => m_LoaderClientId.Value,
+            StationRole.Repair => m_RepairClientId.Value,
             _ => k_EmptySeat
         };
 
@@ -198,6 +251,7 @@ namespace IronSarcophagus
                 case StationRole.Gunner: m_GunnerClientId.Value = clientId; break;
                 case StationRole.Driver: m_DriverClientId.Value = clientId; break;
                 case StationRole.Loader: m_LoaderClientId.Value = clientId; break;
+                case StationRole.Repair: m_RepairClientId.Value = clientId; break;
             }
         }
 
