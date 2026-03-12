@@ -36,19 +36,20 @@
 //    - CancelLoad()   : 장전 취소 버튼 / 소켓 분리 이벤트에서 호출
 // ============================================================
 
+using IronSarcophagus.Tank;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.XR.Interaction.Toolkit;
 
 [RequireComponent(typeof(Rigidbody))]
-[RequireComponent(typeof(XRGrabInteractable))]
+[RequireComponent(typeof(UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable))]
 // [RequireComponent] : 필수 컴포넌트를 자동 추가하고, 실수로 삭제하지 못하게 보호합니다.
 public class AmmoShell : MonoBehaviour
 {
     // [Header] : 인스펙터에서 구분선과 제목을 표시합니다.
     [Header("Ammo Info")]
     // [SerializeField] : private 필드를 인스펙터에서 편집 가능하게 합니다.
-    [SerializeField] private AmmoType ammoType = AmmoType.AP;
+    [SerializeField] private AmmoType ammoType = AmmoType.APFSDS;
 
     [Header("Events")]
     // UnityEvent<T> : 인스펙터에서 리스너를 연결할 수 있는 이벤트입니다.
@@ -61,7 +62,7 @@ public class AmmoShell : MonoBehaviour
     public AmmoType AmmoType => ammoType;
     public bool IsGrabbed { get; private set; }    // 현재 손에 들려있는지
     public bool IsLoaded { get; private set; }     // 장전 완료 상태인지
-    public XRGrabInteractable GrabInteractable { get; private set; }  // AmmoRack에서 접근용
+    public UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable GrabInteractable { get; private set; }  // AmmoRack에서 접근용
 
     private Rigidbody _rb;
 
@@ -69,7 +70,7 @@ public class AmmoShell : MonoBehaviour
     private void Awake()
     {
         // GetComponent<T>() : 같은 GameObject에 붙은 컴포넌트를 가져옵니다.
-        GrabInteractable = GetComponent<XRGrabInteractable>();
+        GrabInteractable = GetComponent<UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable>();
         _rb = GetComponent<Rigidbody>();
 
         // selectEntered : 손이 포탄을 잡는 순간 발동하는 XRI 이벤트
@@ -125,13 +126,4 @@ public class AmmoShell : MonoBehaviour
         // enabled = true : 다시 Grab 가능 상태로 복구합니다.
         GrabInteractable.enabled = true;
     }
-}
-
-// enum : 관련된 상수 값들을 이름으로 묶어 가독성을 높입니다.
-// 인스펙터에서 드롭다운으로 선택할 수 있습니다.
-public enum AmmoType
-{
-    AP,   // 철갑탄  — Armor Piercing
-    HE,   // 고폭탄  — High Explosive
-    HEAT, // 성형작약탄 — High Explosive Anti-Tank
 }

@@ -40,7 +40,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 
-[RequireComponent(typeof(XRGrabInteractable))]
+[RequireComponent(typeof(UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable))]
 // [RequireComponent] : 이 컴포넌트 추가 시 XRGrabInteractable을 자동으로 함께 추가합니다.
 public class AmmoRack : MonoBehaviour
 {
@@ -59,7 +59,7 @@ public class AmmoRack : MonoBehaviour
     [SerializeField] private Color readyColor = Color.green;
     [SerializeField] private Color emptyColor = Color.red;
 
-    private XRGrabInteractable _rackInteractable;
+    private UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable _rackInteractable;
     private XRInteractionManager _interactionManager;
     private readonly List<AmmoShell> _preloadedShells = new();
     private bool _isReady = true;
@@ -71,7 +71,7 @@ public class AmmoRack : MonoBehaviour
     private void Awake()
     {
         // GetComponent<T>() : 같은 오브젝트에 붙은 컴포넌트를 가져옵니다.
-        _rackInteractable = GetComponent<XRGrabInteractable>();
+        _rackInteractable = GetComponent<UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable>();
 
         // 랙 자체는 고정 오브젝트 — 손을 따라 움직이지 않도록 설정
         _rackInteractable.trackPosition = false;   // 손 위치를 따라가지 않음
@@ -157,7 +157,7 @@ public class AmmoRack : MonoBehaviour
     }
 
     /// <summary>랙 Grab 해제 후 포탄 Grab 이전 (한 프레임 대기)</summary>
-    private IEnumerator TransferGrab(IXRSelectInteractor interactor, AmmoShell shell)
+    private IEnumerator TransferGrab(UnityEngine.XR.Interaction.Toolkit.Interactors.IXRSelectInteractor interactor, AmmoShell shell)
     {
         // yield return null : 다음 프레임까지 대기합니다.
         // 이벤트 콜백 도중 SelectExit를 바로 호출하면 XRI 내부 스택이 충돌하므로 한 프레임 뒤로 미룹니다.
@@ -192,7 +192,7 @@ public class AmmoRack : MonoBehaviour
         SetIndicator(true);
     }
 
-    private IEnumerator ReleaseNextFrame(IXRSelectInteractor interactor)
+    private IEnumerator ReleaseNextFrame(UnityEngine.XR.Interaction.Toolkit.Interactors.IXRSelectInteractor interactor)
     {
         yield return null;
         _interactionManager.SelectExit(interactor, _rackInteractable);
