@@ -137,7 +137,7 @@ namespace IronSarcophagus
             m_GunnerClientId.OnValueChanged += (_, v) => HandleOccupancyChanged(StationRole.Gunner, v);
             m_DriverClientId.OnValueChanged  += (_, v) => HandleOccupancyChanged(StationRole.Driver,  v);
             m_LoaderClientId.OnValueChanged  += (_, v) => HandleOccupancyChanged(StationRole.Loader,  v);
-            m_RepairClientId.OnValueChanged  += (_, v) => HandleOccupancyChanged(StationRole.Loader,  v);
+            m_RepairClientId.OnValueChanged  += (_, v) => HandleOccupancyChanged(StationRole.Repair,  v);
 
             // 초기 상태 적용
             HandleOccupancyChanged(StationRole.Gunner, m_GunnerClientId.Value);
