@@ -73,11 +73,8 @@ namespace IronSarcophagus
             public RoleSync.StationRole role;
             public Button button;
             public Image statusIndicator;
-
-            [Header("상태 색상")]
-            public Color colorEmpty    = new Color(0.4f, 1f, 0.4f);   // 초록 — 빈 자리
-            public Color colorMine     = new Color(0.3f, 0.6f, 1f);   // 파랑 — 내 자리
-            public Color colorOccupied = new Color(1f, 0.3f, 0.3f);   // 빨강 — 점유중
+            
+            
         }
 
         [Header("스테이션 슬롯")]
@@ -85,6 +82,11 @@ namespace IronSarcophagus
 
         [Header("이탈 버튼 (현재 자리에서 나가기)")]
         [SerializeField] Button m_LeaveButton;
+
+        [Header("색 설정")]
+        public Color colorEmpty    = new Color(0.4f, 1f, 0.4f, 1f);   // 초록 — 빈 자리
+        public Color colorMine     = new Color(0.3f, 0.6f, 1f, 1f);   // 파랑 — 내 자리
+        public Color colorOccupied = new Color(1f, 0.3f, 0.3f, 1f);   // 빨강 — 점유중
 
         // XROrigin 캐시
         XROrigin m_XROrigin;
@@ -202,9 +204,9 @@ namespace IronSarcophagus
             // 인디케이터 색상
             if (slot.statusIndicator != null)
             {
-                slot.statusIndicator.color = isMine  ? slot.colorMine
-                                           : isEmpty ? slot.colorEmpty
-                                                     : slot.colorOccupied;
+                slot.statusIndicator.color = isMine  ? colorMine
+                                           : isEmpty ? colorEmpty
+                                                     : colorOccupied;
             }
 
             // 버튼 인터랙션: 빈 자리만 클릭 가능

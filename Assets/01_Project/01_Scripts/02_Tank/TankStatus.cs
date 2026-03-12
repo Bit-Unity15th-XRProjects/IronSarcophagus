@@ -62,8 +62,8 @@ namespace IronSarcophagus.Tank
         /// 데미지를 적용한다. 서버에서만 호출한다.
         /// 부위 고장이 발생할 경우 BreakdownFlags에 추가된다.
         /// </summary>
-        [Rpc(SendTo.Server, RequireOwnership = false)]
-        public void TakeDamageRpc(float amount, BreakdownFlags causeBreakdown = BreakdownFlags.None)
+        [Rpc(SendTo.Server)]
+        public void TakeDamageServerRpc(float amount, BreakdownFlags causeBreakdown = BreakdownFlags.None)
         {
             if (IsDestroyed) return;
 
@@ -80,8 +80,8 @@ namespace IronSarcophagus.Tank
         /// HP를 회복한다. 부위 고장도 동시에 해제 가능하다.
         /// 서버에서만 호출한다.
         /// </summary>
-        [Rpc(SendTo.Server, RequireOwnership = false)]
-        public void RepairRpc(float amount, BreakdownFlags fixBreakdown = BreakdownFlags.None)
+        [Rpc(SendTo.Server)]
+        public void RepairServerRpc(float amount, BreakdownFlags fixBreakdown = BreakdownFlags.None)
         {
             _currentHP.Value = Mathf.Min(_maxHP, _currentHP.Value + amount);
 
