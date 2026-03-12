@@ -81,7 +81,7 @@ namespace IronSarcophagus.Tank.Gunner
             {
                 if (hit.TryGetComponent<TankStatus>(out var target))
                 {
-                    target.TakeDamageRpc(_ballisticCalc.GetCurrentDamage());
+                    target.TakeDamageServerRpc(_ballisticCalc.GetCurrentDamage());
                     break;
                 }
             }

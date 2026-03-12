@@ -19,24 +19,7 @@ namespace IronSarcophagus.Tank.Gunner
         [Header("물리 레이어")]
         [SerializeField] private LayerMask _hitMask;        // 착탄 판정 레이어 (지형, 적)
 
-
-
-        [Header("장전 연동")]
-        [SerializeField] private AmmoPackDispenser _ammoPackDispenser;
-
-        private void OnEnable()
-        {
-            if(_ammoPackDispenser != null)
-                _ammoPackDispenser.OnAmmoLoaded += SetAmmoType;
-        }
-
-        private void OnDisable()
-        {
-            if(_ammoPackDispenser != null)
-                _ammoPackDispenser.OnAmmoLoaded -= SetAmmoType;
-        }
-
-
+        // SetAmmoType()은 LoadInteraction(LJY)이 소켓 삽입 시 직접 호출합니다.
 
         private AmmoData _currentAmmo;
 
