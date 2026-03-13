@@ -155,7 +155,7 @@ namespace IronSarcophagus.Netowork
         {
             ShowWaitingPanel();
 
-            var response = await CreateSessionAsync(roomName: _createRoomOptionTitle.text,
+            var response = await CreateSessionAsync(roomName: string.IsNullOrEmpty(_createRoomOptionTitle.text) ? "0" : _createRoomOptionTitle.text,
                                                     isPrivate: _createRoomOptionPrivacy.isOn,
                                                     maxPlayers: _createRoomOptionMaxPlayerCountValue);
 

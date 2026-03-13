@@ -35,6 +35,19 @@ namespace IronSarcophagus.Netowork
 
         private async Task<bool> AuthenticateAsync()
         {
+            if (UnityServices.State == ServicesInitializationState.Uninitialized)
+            {
+                try
+                {
+                    await UnityServices.InitializeAsync();
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogError($"서비스 초기화 실패: {ex.Message}");
+                    return false;
+                }
+            }
+
             if (!AuthenticationService.Instance.IsAuthorized)
             {
                 try

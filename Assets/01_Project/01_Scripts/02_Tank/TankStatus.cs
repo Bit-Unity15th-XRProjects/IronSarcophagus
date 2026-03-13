@@ -1,6 +1,7 @@
 using System;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace IronSarcophagus.Tank
 {
@@ -88,12 +89,12 @@ namespace IronSarcophagus.Tank
             if (fixBreakdown != BreakdownFlags.None)
                 _breakdownFlags.Value &= ~fixBreakdown;
         }
-
         // ─── 내부 ─────────────────────────────────────────────────
         private void HandleHPChanged(float previous, float current)
         {
             OnHPChanged?.Invoke(current, _maxHP);
         }
+        
     }
 
     /// <summary>
