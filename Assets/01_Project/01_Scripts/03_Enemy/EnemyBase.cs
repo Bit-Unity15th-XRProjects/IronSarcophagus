@@ -1,0 +1,96 @@
+using System;
+using Unity.Netcode;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace IronSarcophagus.Enemy
+{
+    /// <summary>
+    /// 모든 적 유닛의 공통 기반 클래스.
+    /// HP 관리, 사망 처리, NavMeshAgent 참조를 제공한다.
+    /// AI 로직은 서버에서만 동작한다.
+    ///
+    /// 의존 관계:
+    ///   - WaveManager → SetTarget(), OnDied 구독
+    ///   - TankStatus  → TakeDamageServerRpc() (서브클래스에서 호출)
+    /// </summary>
+    [RequireComponent(typeof(NavMeshAgent))]
+    public abstract class EnemyBase : NetworkBehaviour
+    {
+        [Header("HP")]
+        [SerializeField] protected float _maxHP = 100f;
+
+        protected float _currentHP;
+        protected NavMeshAgent _agent;
+        protected Transform _target;    // 플레이어 전차 Transform
+
+        /// <summary>사망 시 발생. WaveManager가 구독하여 적 수를 추적한다.</summary>
+        public event Action OnDied;
+
+        public bool IsDead => _currentHP <= 0f;
+
+        protected virtual void Awake()
+        {
+            _agent = GetComponent<NavMeshAgent>();
+            _currentHP = _maxHP;
+        }
+
+        public override void OnNetworkSpawn()
+        {
+            // 클라이언트는 AI 비활성 — 서버만 NavMesh 이동 제어
+            if (!IsServer)
+            {
+                _agent.enabled = false;
+                return;
+            }
+            OnServerSpawn();
+        }
+
+        /// <summary>서버 스폰 시 호출. 서브클래스에서 AI 루프를 시작한다.</summary>
+        protected virtual void OnServerSpawn() { }
+
+        /// <summary>WaveManager가 스폰 후 타겟을 주입한다.</summary>
+        public void SetTarget(Transform target)
+        {
+            _target = target;
+        }
+
+        /// <summary>
+        /// 피해를 적용한다. 서버에서만 호출.
+        /// (플레이어 전차가 아니라 이 유닛이 받는 피해)
+        /// </summary>
+        public void TakeDamage(float amount)
+        {
+            if (!IsServer || IsDead) return;
+            _currentHP = Mathf.Max(0f, _currentHP - amount);
+            if (_currentHP <= 0f)
+                Die();
+        }
+
+        protected virtual void Die()
+        {
+            _agent.isStopped = true;
+            OnDied?.Invoke();
+            // NetworkObject 제거는 WaveManager 또는 외부에서 담당
+        }
+
+        // ─── 공통 유틸리티 ───────────────────────────────────────
+
+        /// <summary>
+        /// 명중률에 따라 발사 방향에 랜덤 퍼짐을 적용한다.
+        /// accuracy=1.0 → 퍼짐 없음 (정확), accuracy=0.0 → maxSpreadAngle 최대 퍼짐
+        /// </summary>
+        /// <param name="direction">원본 발사 방향 (normalized)</param>
+        /// <param name="accuracy">명중률 0~1</param>
+        /// <param name="maxSpreadAngle">accuracy=0일 때 최대 퍼짐 각도 (도)</param>
+        protected static Vector3 ApplySpread(Vector3 direction, float accuracy, float maxSpreadAngle)
+        {
+            float spreadAngle = maxSpreadAngle * (1f - Mathf.Clamp01(accuracy));
+            if (spreadAngle <= 0f) return direction;
+
+            Quaternion yaw   = Quaternion.AngleAxis(UnityEngine.Random.Range(-spreadAngle, spreadAngle), Vector3.up);
+            Quaternion pitch = Quaternion.AngleAxis(UnityEngine.Random.Range(-spreadAngle, spreadAngle), Vector3.right);
+            return (yaw * pitch * direction).normalized;
+        }
+    }
+}
