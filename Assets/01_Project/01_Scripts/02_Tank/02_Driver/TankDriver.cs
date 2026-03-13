@@ -1,24 +1,27 @@
 // ============================================================
 // [유니티 설정 방법]
 //
-// 1. 조종수 핸들 오브젝트에 Add Component > DriverController
-//    → NetworkObject, XRGrabInteractable이 자동으로 함께 추가됩니다.
+// 1. Tank 산하 임의 오브젝트에 Add Component > TankDriver
+//    → NetworkObject가 자동으로 함께 추가됩니다.
 //
 // 2. 인스펙터 설정
 //    ┌─ References ─────────────────────────────────────────┐
-//    │  Camera Switcher : 씬의 CameraSwitcher 컴포넌트      │
-//    │  Tank Root       : 전차 루트 오브젝트 Transform      │
-//    │                    (이동/회전의 기준)                 │
+//    │  Camera Switcher     : 씬의 CameraSwitcher 컴포넌트  │
+//    │  Tank Root           : 전차 루트 Transform (이동)    │
+//    │  Tank Body           : 전차 바디 Transform (좌우회전)│
+//    │  Handle Interactable : 조종수 핸들의                 │
+//    │                        XRGrabInteractable 컴포넌트   │
 //    └──────────────────────────────────────────────────────┘
 //    ┌─ Input Actions ──────────────────────────────────────┐
-//    │  Move Action : float 또는 Vector2(y축) 액션          │
-//    │                (예: XRI LeftHand/Primary2DAxis y)    │
-//    │  Turn Action : float 또는 Vector2(x축) 액션          │
-//    │                (예: XRI LeftHand/Primary2DAxis x)    │
+//    │  Move Input Action : Vector2 액션 (XR Thumbstick)   │
+//    │    Y축(위/아래) → 전차 루트 전진/후진               │
+//    │    X축(좌/우)   → 전차 바디 좌/우 회전              │
+//    │    (예: XRI LeftHand/Primary2DAxis)                  │
 //    └──────────────────────────────────────────────────────┘
 //    ┌─ Drive Settings ─────────────────────────────────────┐
-//    │  Move Speed   : 전차 이동 속도 (m/s)                 │
-//    │  Turn Speed   : 전차 회전 속도 (deg/s)               │
+//    │  Move Speed     : 전차 이동 속도 (m/s)               │
+//    │  Turn Speed     : 전차 회전 속도 (deg/s)             │
+//    │  Input Deadzone : 스틱 데드존 (기본 0.08)            │
 //    └──────────────────────────────────────────────────────┘
 //    ┌─ Events (선택) ──────────────────────────────────────┤
 //    │  On Drive Started : 핸들 잡을 때 (카메라 전환 연결)  │
@@ -27,15 +30,15 @@
 //
 // 3. CameraSwitcher 이벤트 연결 (Inspector)
 //    On Drive Started → CameraSwitcher.SwitchDriverView
-//    On Drive Stopped → CameraSwitcher.SwitchGunnerView
+//    On Drive Stopped → CameraSwitcher.SwitchPlayerView
 //
-// 4. XR 핸들 오브젝트는 전차 내부 고정 위치에 배치합니다.
+// 4. 핸들 오브젝트 설정
 //    XRGrabInteractable > Movement Type : Instantaneous 권장
-//    trackPosition / trackRotation / throwOnDetach : Awake에서 자동 false 처리
+//    trackPosition / trackRotation / throwOnDetach : OnNetworkSpawn에서 자동 false 처리
 //
-// 5. 입력 축
-//    Move Action → 전진(+1) / 후진(-1)
-//    Turn Action → 우회전(+1) / 좌회전(-1)
+// 5. 입력 축 (moveInputAction 하나로 통합)
+//    Thumbstick Y(위/아래) → 전진(+1) / 후진(-1) — Tank Root(this) 이동
+//    Thumbstick X(좌/우)   → 우회전(+1) / 좌회전(-1) — Tank Body 회전
 //    핸들을 잡은 동안에만 액션이 활성화됩니다.
 // ============================================================
 
@@ -50,28 +53,28 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 namespace IronSarcophagus.Tank
 {
     /// <summary>
-    /// 조종수 핸들 XR Grab → InputActionReference 입력을 서버로 전달하고 카메라를 전환한다.
+    /// Tank 산하 오브젝트에 부착. tankRoot/tankBody/handleInteractable을 참조로 받아 조종 입력을 처리한다.
     ///
     /// 흐름:
-    ///   핸들 Grab → onDriveStarted 이벤트 → CameraSwitcher.SwitchDriverView + 액션 활성화
-    ///   매 Update → InputActionReference 값 읽기 → MoveRpc(서버 전달)
-    ///   핸들 Release → onDriveStopped 이벤트 → CameraSwitcher.SwitchGunnerView + 액션 비활성화
+    ///   핸들 Grab → CameraSwitcher.SwitchDriverView + 액션 활성화
+    ///   입력 변화 시 → SetInputRpc(서버 입력 상태 갱신)
+    ///   서버 Update  → 저장된 입력으로 tankRoot 이동 / tankBody 회전
+    ///   핸들 Release → SetInputRpc(0,0) + CameraSwitcher.SwitchPlayerView
+    ///   위치/회전 동기화는 Tank Root/Body의 NetworkTransform이 담당.
     /// </summary>
     [RequireComponent(typeof(NetworkObject))]
-    [RequireComponent(typeof(XRGrabInteractable))]
-    public class DriverController : NetworkBehaviour
+    public class TankDriver : NetworkBehaviour
     {
         // ─── 참조 ─────────────────────────────────────────────
         [Header("References")]
         [SerializeField] private CameraSwitcher cameraSwitcher;
-        [SerializeField] private Transform tankRoot;
+        [SerializeField] private Transform tankRoot;          // 이동 대상
+        [SerializeField] private Transform tankBody;          // 회전 대상 (바디만)
+        [SerializeField] private XRGrabInteractable handleInteractable; // 조종 핸들
 
         // ─── 입력 액션 ────────────────────────────────────────
         [Header("Input Actions")]
-        [Tooltip("전진/후진 입력 (float). 예: Primary2DAxis/y, Trigger 등")]
-        [SerializeField] private InputActionReference moveAction;
-        [Tooltip("좌/우 회전 입력 (float). 예: Primary2DAxis/x 등")]
-        [SerializeField] private InputActionReference turnAction;
+        [SerializeField] private InputActionReference moveInputAction; // XR Thumbstick Vector2
 
         // ─── 설정값 ───────────────────────────────────────────
         [Header("Drive Settings")]
@@ -85,10 +88,13 @@ namespace IronSarcophagus.Tank
         public UnityEvent onDriveStopped;
 
         // ─── 내부 상태 ────────────────────────────────────────
-        private XRGrabInteractable _handleInteractable;
         private bool _isDriving;
         private float _lastMoveInput;
         private float _lastTurnInput;
+
+        // 서버 전용: 마지막으로 수신한 입력값 (매 프레임 이동에 사용)
+        private float _serverMoveInput;
+        private float _serverTurnInput;
 
         public bool IsDriving => _isDriving;
 
@@ -97,25 +103,23 @@ namespace IronSarcophagus.Tank
         {
             base.OnNetworkSpawn();
 
-            _handleInteractable = GetComponent<XRGrabInteractable>();
-
             // 핸들은 고정 오브젝트 — 손을 따라 움직이지 않습니다.
-            _handleInteractable.trackPosition = false;
-            _handleInteractable.trackRotation = false;
-            _handleInteractable.throwOnDetach  = false;
+            handleInteractable.trackPosition = false;
+            handleInteractable.trackRotation = false;
+            handleInteractable.throwOnDetach  = false;
 
-            _handleInteractable.selectEntered.AddListener(OnHandleGrabbed);
-            _handleInteractable.selectExited.AddListener(OnHandleReleased);
+            handleInteractable.selectEntered.AddListener(OnHandleGrabbed);
+            handleInteractable.selectExited.AddListener(OnHandleReleased);
         }
 
         public override void OnNetworkDespawn()
         {
             base.OnNetworkDespawn();
 
-            if (_handleInteractable != null)
+            if (handleInteractable != null)
             {
-                _handleInteractable.selectEntered.RemoveListener(OnHandleGrabbed);
-                _handleInteractable.selectExited.RemoveListener(OnHandleReleased);
+                handleInteractable.selectEntered.RemoveListener(OnHandleGrabbed);
+                handleInteractable.selectExited.RemoveListener(OnHandleReleased);
             }
 
             SetActionsEnabled(false);
@@ -123,21 +127,31 @@ namespace IronSarcophagus.Tank
 
         private void Update()
         {
-            if (!_isDriving) return;
+            // 클라이언트: 입력이 바뀔 때만 RPC로 서버에 전달
+            if (_isDriving)
+            {
+                Vector2 stick = ReadActionVector2(moveInputAction);
 
-            float rawMove = ReadActionFloat(moveAction);
-            float rawTurn = ReadActionFloat(turnAction);
+                float moveInput = Mathf.Abs(stick.y) > inputDeadzone ? Mathf.Clamp(stick.y, -1f, 1f) : 0f;
+                float turnInput = Mathf.Abs(stick.x) > inputDeadzone ? Mathf.Clamp(stick.x, -1f, 1f) : 0f;
 
-            float moveInput = Mathf.Abs(rawMove) > inputDeadzone ? Mathf.Clamp(rawMove, -1f, 1f) : 0f;
-            float turnInput = Mathf.Abs(rawTurn) > inputDeadzone ? Mathf.Clamp(rawTurn, -1f, 1f) : 0f;
+                if (!Mathf.Approximately(moveInput, _lastMoveInput) ||
+                    !Mathf.Approximately(turnInput, _lastTurnInput))
+                {
+                    _lastMoveInput = moveInput;
+                    _lastTurnInput = turnInput;
+                    SetInputRpc(moveInput, turnInput);
+                }
+            }
 
-            // 입력 변화가 없으면 RPC를 보내지 않아 불필요한 네트워크 트래픽을 줄입니다.
-            if (Mathf.Approximately(moveInput, _lastMoveInput) &&
-                Mathf.Approximately(turnInput, _lastTurnInput)) return;
+            // 서버: 저장된 입력으로 매 프레임 이동 적용
+            if (!IsServer) return;
 
-            _lastMoveInput = moveInput;
-            _lastTurnInput = turnInput;
-            MoveRpc(moveInput, turnInput);
+            if (tankRoot != null && tankBody != null)
+                tankRoot.Translate(tankBody.forward * (_serverMoveInput * moveSpeed * Time.deltaTime), Space.World);
+
+            if (tankBody != null)
+                tankBody.Rotate(Vector3.up, _serverTurnInput * turnSpeed * Time.deltaTime, Space.Self);
         }
 
         // ─── XR 이벤트 ────────────────────────────────────────
@@ -163,7 +177,7 @@ namespace IronSarcophagus.Tank
             _lastTurnInput = 0f;
 
             SetActionsEnabled(false);
-            MoveRpc(0f, 0f);
+            SetInputRpc(0f, 0f);
 
             cameraSwitcher?.SwitchPlayerView();
             onDriveStopped.Invoke();
@@ -172,49 +186,35 @@ namespace IronSarcophagus.Tank
         // ─── 헬퍼 ─────────────────────────────────────────────
         private void SetActionsEnabled(bool enabled)
         {
-            if (moveAction != null && moveAction.action != null)
+            if (moveInputAction != null && moveInputAction.action != null)
             {
-                if (enabled) moveAction.action.Enable();
-                else         moveAction.action.Disable();
-            }
-
-            if (turnAction != null && turnAction.action != null)
-            {
-                if (enabled) turnAction.action.Enable();
-                else         turnAction.action.Disable();
+                if (enabled) moveInputAction.action.Enable();
+                else         moveInputAction.action.Disable();
             }
         }
 
-        /// <summary>
-        /// float 또는 Vector2 액션에서 1D 값을 읽어 반환합니다.
-        /// Vector2인 경우 y 채널을 사용합니다.
-        /// </summary>
-        private static float ReadActionFloat(InputActionReference actionRef)
+        private static Vector2 ReadActionVector2(InputActionReference actionRef)
         {
-            if (actionRef == null || actionRef.action == null) return 0f;
+            if (actionRef == null || actionRef.action == null) return Vector2.zero;
 
             var action = actionRef.action;
             if (action.expectedControlType == "Vector2")
-                return action.ReadValue<Vector2>().y;
+                return action.ReadValue<Vector2>();
 
-            return action.ReadValue<float>();
+            return new Vector2(0f, action.ReadValue<float>());
         }
 
         // ─── 네트워크 RPC ─────────────────────────────────────
 
         /// <summary>
-        /// 이동/회전 입력을 서버에 전달한다.
-        /// 서버에서 실제 전차 이동을 처리한다.
+        /// 입력 상태를 서버에 전달한다. 입력이 바뀔 때만 호출된다.
+        /// 실제 이동은 서버 Update에서 매 프레임 처리한다.
         /// </summary>
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
-        private void MoveRpc(float moveInput, float turnInput)
+        private void SetInputRpc(float moveInput, float turnInput)
         {
-            if (tankRoot == null) return;
-
-            // 서버에서 전차 루트 Transform을 직접 조작합니다.
-            // 이후 NetworkTransform이 클라이언트에 위치를 자동 동기화합니다.
-            tankRoot.Translate(Vector3.forward * (moveInput * moveSpeed * Time.deltaTime), Space.Self);
-            tankRoot.Rotate(Vector3.up, turnInput * turnSpeed * Time.deltaTime, Space.Self);
+            _serverMoveInput = moveInput;
+            _serverTurnInput = turnInput;
         }
     }
 }

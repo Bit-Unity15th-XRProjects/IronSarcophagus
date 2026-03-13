@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find /c/Users/Monstera/OneDrive/Desktop/IronSarcophagus/Assets/01_Project/01_Scripts -type f -name \"*.cs\" -exec wc -l {} +)"
+    ]
+  }
+}
