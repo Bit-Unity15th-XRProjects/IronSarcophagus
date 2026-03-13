@@ -23,6 +23,15 @@ namespace IronSarcophagus.Tank.Gunner
 
         private AmmoData _currentAmmo;
 
+#if UNITY_EDITOR
+        // 에디터 테스트용: LoadInteraction 없이도 발사할 수 있도록 첫 번째 탄종 자동 설정
+        private void Awake()
+        {
+            if (_ammoTypes != null && _ammoTypes.Length > 0)
+                _currentAmmo = _ammoTypes[0];
+        }
+#endif
+
         // ─── 공개 API ─────────────────────────────────────────────
 
         /// <summary>
@@ -35,17 +44,17 @@ namespace IronSarcophagus.Tank.Gunner
 
         /// <summary>
         /// 포구 위치·방향으로 발사했을 때의 착탄 지점을 반환한다.
-        /// FireSystem이 피해 적용 대상을 결정할 때 사용.
+        /// SimulateTrajectory()와 동일한 포물선 경로를 사용하므로
+        /// 시각 발사체의 탄착점과 피해 판정 위치가 일치한다.
         /// </summary>
-        /// <returns>착탄 위치. _hitMask 내 오브젝트가 없으면 null</returns>
+        /// <returns>착탄 위치. 탄종 미설정 또는 충돌 없으면 null</returns>
         public Vector3? GetImpactPoint(Vector3 muzzlePos, Vector3 muzzleDir)
         {
-            //지금은 비어있음
-            if(Physics.Raycast(muzzlePos, muzzleDir, out RaycastHit hit, 2000f, _hitMask))
-                return hit.point;
+            if (_currentAmmo == null) return null;
 
-            else
-                return null;
+            Vector3[] points = SimulateTrajectory(muzzlePos, muzzleDir);
+            if (points.Length == 0) return null;
+            return points[^1];
         }
 
         /// <summary>
@@ -82,11 +91,16 @@ namespace IronSarcophagus.Tank.Gunner
         }
 
         /// <summary>
-        /// 디버그 및 HUD 조준선 렌더용 궤도 샘플 배열을 반환한다.
+        /// 포물선 탄도를 시뮬레이션한 포인트 배열을 반환한다.
+        /// - GetImpactPoint()의 착탄 판정 경로로 사용
+        /// - HUD 조준선 렌더 및 디버그용으로도 사용
+        /// 충돌이 발생하면 그 직전 지점에서 배열을 잘라서 반환한다.
         /// </summary>
-        /// <param name="steps">샘플 포인트 수 (기본 30)</param>
-        public Vector3[] SimulateTrajectory(Vector3 muzzlePos, Vector3 muzzleDir, int steps = 30)
+        /// <param name="steps">샘플 포인트 수 (기본 50)</param>
+        public Vector3[] SimulateTrajectory(Vector3 muzzlePos, Vector3 muzzleDir, int steps = 50)
         {
+            if (_currentAmmo == null) return Array.Empty<Vector3>();
+
             Vector3[] points = new Vector3[steps];
             Vector3 pos = muzzlePos;
             Vector3 vel = muzzleDir * _currentAmmo.MuzzleVelocity;
@@ -113,6 +127,12 @@ namespace IronSarcophagus.Tank.Gunner
         {
             // AmmoData가 설정되지 않았으면 0 반환
             return _currentAmmo?.Damage ?? 0f;
+        }
+
+        /// <summary>현재 탄종의 포구 속도(m/s)를 반환한다. 시각 발사체 속도 설정에 사용.</summary>
+        public float GetCurrentMuzzleVelocity()
+        {
+            return _currentAmmo?.MuzzleVelocity ?? 200f;
         }
     }
 }

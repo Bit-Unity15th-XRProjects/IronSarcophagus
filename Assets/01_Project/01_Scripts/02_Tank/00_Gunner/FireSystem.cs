@@ -56,7 +56,8 @@ namespace IronSarcophagus.Tank.Gunner
             if (impactPoint == null) return;
 
             // 포구 화염 VFX
-            _muzzleFlashVFX?.Play();
+            // 아직 미구현
+            //_muzzleFlashVFX?.Play();
 
             // 시각 발사체 연출, 타격 판정이랑 무관!!
             SpawnVisualProjectile(impactPoint.Value);
@@ -91,8 +92,18 @@ namespace IronSarcophagus.Tank.Gunner
 
         private void SpawnVisualProjectile(Vector3 targetPos)
         {
-            // TODO: 시각 발사체 오브젝트를 targetPos 방향으로 이동시키는 연출
-            throw new System.NotImplementedException();
+            if(_projectilePrefab == null) return;
+
+            GameObject projectile = Instantiate(
+                _projectilePrefab,
+                _muzzleTransform.position,
+                Quaternion.LookRotation(targetPos - _muzzleTransform.position));
+            
+            if(projectile.TryGetComponent<Rigidbody>(out var rigid))
+            {
+                // 포구 방향으로 발사 + Rigidbody 중력(useGravity=true)이 포물선을 만들어 줍니다.
+                rigid.linearVelocity = _muzzleTransform.forward * _ballisticCalc.GetCurrentMuzzleVelocity();
+            }
         }
     }
 }

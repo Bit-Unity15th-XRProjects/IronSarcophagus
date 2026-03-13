@@ -91,6 +91,35 @@ namespace IronSarcophagus.Tank.Gunner
         {
             ReadInput();
             RotateTurret();
+
+#if UNITY_EDITOR
+            // New Input System 키보드 API 사용 (레거시 Input.GetKey는 이 프로젝트에서 동작 안 함)
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            if (kb != null)
+            {
+                // 방향키: 포탑(좌우) / 포신(상하) 회전
+                float keyYaw   = (kb.rightArrowKey.isPressed ? 1f : 0f)
+                               - (kb.leftArrowKey.isPressed  ? 1f : 0f);
+                float keyPitch = (kb.downArrowKey.isPressed  ? 1f : 0f)
+                               - (kb.upArrowKey.isPressed    ? 1f : 0f);
+
+                CurrentYaw += keyYaw * _yawSpeed * Time.deltaTime;
+                if (_turretYawTransform != null)
+                    _turretYawTransform.localRotation = Quaternion.Euler(0f, CurrentYaw, 0f);
+
+                CurrentPitch += keyPitch * _pitchSpeed * Time.deltaTime;
+                CurrentPitch  = Mathf.Clamp(CurrentPitch, _pitchMin, _pitchMax);
+                if (_barrelPitchTransform != null)
+                    _barrelPitchTransform.localRotation = Quaternion.Euler(CurrentPitch, 0f, 0f);
+
+                // 스페이스: 강제 장전 + 발사
+                if (kb.spaceKey.wasPressedThisFrame)
+                {
+                    IsLoaded = true;
+                    TryFire();
+                }
+            }
+#endif
         }
 
         // ─────────────────────────────────────────────────
@@ -131,7 +160,6 @@ namespace IronSarcophagus.Tank.Gunner
         {
             if (!IsLoaded) return;
             OnFireRequested?.Invoke();
-            IsLoaded = false; // 발사 후 장전 필요
         }
 
         /// <summary>
