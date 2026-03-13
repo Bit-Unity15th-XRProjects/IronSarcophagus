@@ -26,7 +26,7 @@ namespace IronSarcophagus.Tank.Gunner
     /// XR 컨트롤러 입력을 받아 조준경 Transform을 회전시키고,
     /// GunnerHUD 및 FireSystem에 필요한 데이터/이벤트를 제공한다.
     /// </summary>
-    public class AimController : MonoBehaviour
+    public class AimController : NetworkBehaviour
     {
         // ─────────────────────────────────────────────────
         // Inspector
