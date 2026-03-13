@@ -144,6 +144,18 @@ namespace IronSarcophagus
             HandleOccupancyChanged(StationRole.Driver,  m_DriverClientId.Value);
             HandleOccupancyChanged(StationRole.Loader,  m_LoaderClientId.Value);
             HandleOccupancyChanged(StationRole.Repair,  m_RepairClientId.Value);
+
+
+            // 초기 상태: StationRole.None이므로 모든 역할 오브젝트 비활성화
+            foreach (var station in m_Stations)
+            {
+                foreach (var obj in station.roleObjects)
+                {
+                    if (obj != null)
+                        obj.SetActive(false);
+                }
+            }
+            
         }
 
         public override void OnNetworkDespawn()

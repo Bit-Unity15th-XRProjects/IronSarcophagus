@@ -1,0 +1,1 @@
+C:\Users\Monstera\OneDrive\Desktop\IronSarcophagus\Library\Bee\Android\Prj\IL2CPP\Gradle\unityLibrary\build\intermediates\cxx\RelWithDebInfo\6p5k2e1x\obj\arm64-v8a

@@ -8,8 +8,6 @@ using Unity.Netcode;
 
 namespace IronSarcophagus.Core
 {
-
-
     public class MockGameManager : MonoBehaviour
     {
         public GameState State { get; private set; }
