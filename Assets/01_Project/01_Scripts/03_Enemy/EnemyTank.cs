@@ -51,6 +51,18 @@ namespace IronSarcophagus.Enemy
         [SerializeField] private Transform _turretTransform;
         [SerializeField] private float _turretRotateSpeed = 45f;   // 도/초
 
+        [Header("차체 회전")]
+        [Tooltip("\ucc28\uccb4 \ud68c\uc804 \uc18d\ub3c4 (\ub3c4/\ucd08)")]
+        [SerializeField] private float _bodyRotateSpeed    = 30f;
+        [Tooltip("\uc774 \uac01\ub3c4 \uc774\ub0b4\uba74 \uc774\ubbf8 \uc815\uba74 \ud601\ub2e8 \u2192 \uc2a4\ud0b5 (\ub3c4)")]
+        [SerializeField] private float _bodyAlignThreshold = 20f;
+
+        [Header("투사체")]
+        [Tooltip("EnemyProjectile 컴포넌트가 붙은 프리팹")]
+        [SerializeField] private GameObject _projectilePrefab;
+        [Tooltip("포구 Transform. 미설정 시 포탑 위치 자동 사용")]
+        [SerializeField] private Transform  _muzzlePoint;
+
         private enum State { Patrol, Detected, Aiming, Firing, Cooldown }
         private State _state = State.Patrol;
         private int _patrolIndex;
@@ -58,6 +70,24 @@ namespace IronSarcophagus.Enemy
         protected override void OnServerSpawn()
         {
             StartCoroutine(AILoop());
+        }
+
+        private void OnDrawGizmos()
+        {
+            // 탐지 범위 (노랑)
+            Gizmos.color = new Color(1f, 1f, 0f, 0.25f);
+            Gizmos.DrawWireSphere(transform.position, _detectionRange);
+
+            // 공격 범위 (빨강)
+            Gizmos.color = new Color(1f, 0.2f, 0.2f, 0.5f);
+            Gizmos.DrawWireSphere(transform.position, _attackRange);
+
+            // 타겟 방향선 (하늘색)
+            if (_target != null)
+            {
+                Gizmos.color = Color.cyan;
+                Gizmos.DrawLine(transform.position + Vector3.up * 2f, _target.position);
+            }
         }
 
         private IEnumerator AILoop()
@@ -68,6 +98,9 @@ namespace IronSarcophagus.Enemy
 
                 float dist = Vector3.Distance(transform.position, _target.position);
 
+                // 씬뷰 런타임 시각화
+                Debug.DrawLine(transform.position + Vector3.up * 2f, _target.position, Color.cyan);
+
                 switch (_state)
                 {
                     case State.Patrol:
@@ -77,11 +110,13 @@ namespace IronSarcophagus.Enemy
                         break;
 
                     case State.Detected:
+                        _agent.updateRotation = true;   // 이동 중 NavMesh 자동 회전
                         _agent.isStopped = false;
                         _agent.SetDestination(_target.position);
                         if (dist <= _attackRange)
                         {
                             _agent.isStopped = true;
+                            _agent.updateRotation = false;  // 정지 후 수동 회전으로 전환
                             _state = State.Aiming;
                             StartCoroutine(AimAndFire());
                         }
@@ -109,12 +144,14 @@ namespace IronSarcophagus.Enemy
         private IEnumerator AimAndFire()
         {
             _state = State.Aiming;
+            _agent.updateRotation = false;  // 수동 회전 전권 확보
 
-            // 1. 포탑을 타겟 방향으로 서서히 회전
+            // 1. 조준 단계: 차체 정렬 + 포탑 회전
             float elapsed = 0f;
             while (elapsed < _aimDuration)
             {
                 if (IsDead) yield break;
+                RotateBodyToTarget();
                 RotateTurretToTarget();
                 elapsed += Time.deltaTime;
                 yield return null;
@@ -124,15 +161,42 @@ namespace IronSarcophagus.Enemy
             _state = State.Firing;
             Fire();
 
-            // 3. 쿨다운
+            // 3. 쿨다운: 차체 + 포탑 방향 유지
             _state = State.Cooldown;
-            yield return new WaitForSeconds(_fireCooldown);
+            float cooldown = 0f;
+            while (cooldown < _fireCooldown)
+            {
+                if (IsDead) yield break;
+                RotateBodyToTarget();
+                RotateTurretToTarget();
+                cooldown += Time.deltaTime;
+                yield return null;
+            }
 
             if (!IsDead)
             {
+                _agent.updateRotation = true;
                 _agent.isStopped = false;
                 _state = State.Detected;
             }
+        }
+
+        private void RotateBodyToTarget()
+        {
+            if (_target == null) return;
+
+            Vector3 dir = _target.position - transform.position;
+            dir.y = 0f;
+            if (dir.sqrMagnitude < 0.001f) return;
+
+            // 이미 충분히 정면을 바라보면 회전 생략
+            if (Vector3.Angle(transform.forward, dir) <= _bodyAlignThreshold) return;
+
+            Quaternion targetRot = Quaternion.LookRotation(dir);
+            transform.rotation = Quaternion.RotateTowards(
+                transform.rotation,
+                targetRot,
+                _bodyRotateSpeed * Time.deltaTime);
         }
 
         private void RotateTurretToTarget()
@@ -150,20 +214,30 @@ namespace IronSarcophagus.Enemy
 
         private void Fire()
         {
-            if (_target == null) return;
+            if (_target == null || _projectilePrefab == null)
+            {
+                if (_projectilePrefab == null)
+                    Debug.LogWarning($"[EnemyTank] {name}: _projectilePrefab이 설정되지 않았습니다.");
+                return;
+            }
 
-            Vector3 muzzlePos = _turretTransform != null
-                ? _turretTransform.position
-                : transform.position + Vector3.up * 1.5f;
+            Vector3 muzzlePos = _muzzlePoint != null
+                ? _muzzlePoint.position
+                : _turretTransform != null
+                    ? _turretTransform.position
+                    : transform.position + Vector3.up * 2f;
 
-            Vector3 rawDir  = (_target.position - muzzlePos).normalized;
+            // 중력 보정 발사 각도 역산 — 실패 시 직선 조준으로 폴백
+            Vector3 aimTarget = _target.position + Vector3.up;  // 전차 중심부
+            Vector3 rawDir;
+            if (!EnemyProjectile.TryCalculateLaunchDir(muzzlePos, aimTarget, 150f, out rawDir))
+                rawDir = (aimTarget - muzzlePos).normalized;    // 사정 거리 이초 시 직선 조준
+
             Vector3 fireDir = ApplySpread(rawDir, _accuracy, _maxSpreadAngle);
 
-            if (Physics.Raycast(muzzlePos, fireDir, out RaycastHit hit, _attackRange * 1.5f))
-            {
-                if (hit.collider.TryGetComponent<TankStatus>(out var tank))
-                    tank.TakeDamageServerRpc(_attackDamage);
-            }
+            var go = Instantiate(_projectilePrefab, muzzlePos, Quaternion.LookRotation(fireDir));
+            if (go.TryGetComponent<EnemyProjectile>(out var proj))
+                proj.Init(_attackDamage);
         }
 
         protected override void Die()

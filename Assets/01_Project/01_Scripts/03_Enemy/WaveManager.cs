@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace IronSarcophagus.Enemy
 {
@@ -29,6 +30,13 @@ namespace IronSarcophagus.Enemy
             public GameObject[] tankPrefabs;
             [Tooltip("유닛 간 스폰 간격(초)")]
             public float spawnInterval = 1.5f;
+            [Header("스폰 높이 오프셋")]
+            [Tooltip("보병 스폰 시 Y축 추가 높이")]
+            public float infantryHeightOffset    = 0f;
+            [Tooltip("경차량 스폰 시 Y축 추가 높이")]
+            public float lightVehicleHeightOffset = 1f;
+            [Tooltip("전차 스폰 시 Y축 추가 높이")]
+            public float tankHeightOffset         = 1.5f;
         }
 
         [Header("웨이브 설정")]
@@ -37,6 +45,8 @@ namespace IronSarcophagus.Enemy
         [Header("스폰 설정")]
         [SerializeField] private Transform[] _spawnPoints;
         [SerializeField] private Transform   _playerTank;   // EnemyBase.SetTarget()으로 주입
+        [Tooltip("스폰 포인트 기준 XZ 랜덤 오프셋 반경. 같은 포인트에 뭉치지 않도록.")]
+        [SerializeField] private float _spawnJitterRadius = 3f;
 
         /// <summary>웨이브 시작 시 발행. 매개변수: 현재 웨이브 인덱스 (0부터).</summary>
         public event Action<int> OnWaveStarted;
@@ -45,6 +55,28 @@ namespace IronSarcophagus.Enemy
 
         private int _currentWave = -1;
         private int _aliveCount;
+
+        // 셔플 순환용
+        private Transform[] _shuffledPoints;
+        private int         _spawnIndex;
+
+#if UNITY_EDITOR
+        [Header("테스트 전용")]
+        [SerializeField] private Button _testStartButton;
+
+        private void Start()
+        {
+            if (_testStartButton != null)
+                _testStartButton.onClick.AddListener(TestStartWave0);
+        }
+
+        private void TestStartWave0()
+        {
+            _currentWave = -1;
+            _aliveCount  = 0;
+            StartNextWave();
+        }
+#endif
 
         public override void OnNetworkSpawn()
         {
@@ -64,28 +96,53 @@ namespace IronSarcophagus.Enemy
             StartCoroutine(SpawnWave(_waves[_currentWave]));
         }
 
+        // ─── 셔플 순환 헬퍼 ───────────────────────────────────────
+
+        /// <summary>스폰 포인트 배열을 Fisher-Yates 알고리즘으로 셔플.</summary>
+        private void ShuffleSpawnPoints()
+        {
+            _shuffledPoints = (Transform[])_spawnPoints.Clone();
+            for (int i = _shuffledPoints.Length - 1; i > 0; i--)
+            {
+                int j = UnityEngine.Random.Range(0, i + 1);
+                (_shuffledPoints[i], _shuffledPoints[j]) = (_shuffledPoints[j], _shuffledPoints[i]);
+            }
+            _spawnIndex = 0;
+        }
+
+        /// <summary>순서대로 포인트를 반환. 모두 소진하면 다시 셔플.</summary>
+        private Transform NextSpawnPoint()
+        {
+            if (_shuffledPoints == null || _spawnIndex >= _shuffledPoints.Length)
+                ShuffleSpawnPoints();
+            return _shuffledPoints[_spawnIndex++];
+        }
+
+        // ─────────────────────────────────────────────────────────
+
         private IEnumerator SpawnWave(WaveData wave)
         {
             _aliveCount = 0;
+            ShuffleSpawnPoints();   // 웨이브 시작마다 순서 재셔플
 
             foreach (var prefab in wave.infantryPrefabs)
             {
-                SpawnEnemy(prefab);
+                SpawnEnemy(prefab, wave.infantryHeightOffset);
                 yield return new WaitForSeconds(wave.spawnInterval);
             }
             foreach (var prefab in wave.lightVehiclePrefabs)
             {
-                SpawnEnemy(prefab);
+                SpawnEnemy(prefab, wave.lightVehicleHeightOffset);
                 yield return new WaitForSeconds(wave.spawnInterval);
             }
             foreach (var prefab in wave.tankPrefabs)
             {
-                SpawnEnemy(prefab);
+                SpawnEnemy(prefab, wave.tankHeightOffset);
                 yield return new WaitForSeconds(wave.spawnInterval);
             }
         }
 
-        private void SpawnEnemy(GameObject prefab)
+        private void SpawnEnemy(GameObject prefab, float heightOffset = 0f)
         {
             if (_spawnPoints == null || _spawnPoints.Length == 0)
             {
@@ -93,11 +150,32 @@ namespace IronSarcophagus.Enemy
                 return;
             }
 
-            Transform spawnPoint = _spawnPoints[UnityEngine.Random.Range(0, _spawnPoints.Length)];
-            var go = Instantiate(prefab, spawnPoint.position, spawnPoint.rotation);
+            Transform spawnPoint = NextSpawnPoint();
+
+            // XZ 지터: 포인트 기준 반경 내 랜덤 오프셋 → 같은 포인트 연속 스폰 시 물리 충돌 방지
+            Vector2 jitter2D  = UnityEngine.Random.insideUnitCircle * _spawnJitterRadius;
+            Vector3 spawnPos  = spawnPoint.position
+                              + new Vector3(jitter2D.x, heightOffset, jitter2D.y);
+            var go = Instantiate(prefab, spawnPos, spawnPoint.rotation);
+
+            // NavMesh 위에 강제 snap
+            // baseOffset = heightOffset : 에이전트 발끝을 NavMesh에 붙이면서
+            //   피벗을 heightOffset만큼 위로 올려 차체가 지면에 박히는 문제를 방지
+            // SamplePosition은 XZ 지터가 적용된 지면 기준으로 탐색
+            if (go.TryGetComponent<UnityEngine.AI.NavMeshAgent>(out var agent))
+            {
+                Vector3 searchPos = new Vector3(spawnPos.x, spawnPoint.position.y, spawnPos.z);
+                if (UnityEngine.AI.NavMesh.SamplePosition(searchPos, out var hit, 5f, UnityEngine.AI.NavMesh.AllAreas))
+                {
+                    agent.baseOffset = heightOffset;   // 피벗 → NavMesh 표면 간 수직 오프셋
+                    agent.Warp(hit.position);           // XZ snap + baseOffset 반영 위치로 이동
+                }
+            }
 
             var netObj = go.GetComponent<NetworkObject>();
-            netObj?.Spawn();
+            // NGO가 실행 중일 때만 Spawn — 에디터 단독 테스트 시 EnemyBase.Start()가 대신 초기화
+            if (netObj != null && NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
+                netObj.Spawn();
 
             if (go.TryGetComponent<EnemyBase>(out var enemy))
             {

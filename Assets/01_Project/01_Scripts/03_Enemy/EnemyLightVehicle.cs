@@ -36,11 +36,28 @@ namespace IronSarcophagus.Enemy
             StartCoroutine(AILoop());
         }
 
+        private void OnDrawGizmos()
+        {
+            // 하차 거리 (초록)
+            Gizmos.color = new Color(0f, 1f, 0.3f, 0.3f);
+            Gizmos.DrawWireSphere(transform.position, _arrivalDistance);
+
+            // 타겟 방향선 (하늘색)
+            if (_target != null)
+            {
+                Gizmos.color = Color.cyan;
+                Gizmos.DrawLine(transform.position + Vector3.up, _target.position);
+            }
+        }
+
         private IEnumerator AILoop()
         {
             while (!IsDead && _state == State.Moving)
             {
                 if (_target == null) { yield return null; continue; }
+
+                // 씬뷰 런타임 시각화
+                Debug.DrawLine(transform.position + Vector3.up, _target.position, Color.cyan);
 
                 _agent.SetDestination(_target.position);
 
