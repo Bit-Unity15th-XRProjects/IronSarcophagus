@@ -40,6 +40,12 @@ namespace IronSarcophagus.Enemy
         [Tooltip("accuracy=0일 때 최대 빗나감 각도(도)")]
         [SerializeField] private float _maxSpreadAngle = 20f;
 
+        [Header("투사체 (AntiTank 전용)")]
+        [Tooltip("EnemyProjectile 컴포넌트가 붙은 프리팹")]
+        [SerializeField] private GameObject _projectilePrefab;
+        [Tooltip("발사 위치 Transform. 미설정 시 머리 위치 자동 계산")]
+        [SerializeField] private Transform  _muzzlePoint;
+
         /// <summary>소총병이 수리를 방해할 때 발행. LJY RepairInteraction이 구독.</summary>
         public event Action OnRepairBlocked;
 
@@ -52,6 +58,22 @@ namespace IronSarcophagus.Enemy
             StartCoroutine(AILoop());
         }
 
+        private void OnDrawGizmos()
+        {
+            // 공격 범위 (Rifleman=빨강, AntiTank=주황)
+            Gizmos.color = _role == Role.Rifleman
+                ? new Color(1f, 0.2f, 0.2f, 0.5f)
+                : new Color(1f, 0.55f, 0f, 0.5f);
+            Gizmos.DrawWireSphere(transform.position, _attackRange);
+
+            // 타겟 방향선 (하늘색)
+            if (_target != null)
+            {
+                Gizmos.color = Color.cyan;
+                Gizmos.DrawLine(transform.position + Vector3.up, _target.position);
+            }
+        }
+
         private IEnumerator AILoop()
         {
             while (!IsDead)
@@ -59,6 +81,9 @@ namespace IronSarcophagus.Enemy
                 if (_target == null) { yield return null; continue; }
 
                 float dist = Vector3.Distance(transform.position, _target.position);
+
+                // 씬뷰 런타임 시각화
+                Debug.DrawLine(transform.position + Vector3.up, _target.position, Color.cyan);
 
                 switch (_state)
                 {
@@ -108,15 +133,23 @@ namespace IronSarcophagus.Enemy
 
         private void AntiTankAttack()
         {
-            Vector3 muzzlePos = transform.position + Vector3.up * 1.5f;
-            Vector3 rawDir    = (_target.position - muzzlePos).normalized;
-            Vector3 fireDir   = ApplySpread(rawDir, _accuracy, _maxSpreadAngle);
-
-            if (Physics.Raycast(muzzlePos, fireDir, out RaycastHit hit, 150f))
+            if (_projectilePrefab == null)
             {
-                if (hit.collider.TryGetComponent<TankStatus>(out var tank))
-                    tank.TakeDamageServerRpc(_attackDamage);
+                Debug.LogWarning($"[EnemyInfantry] {name}: _projectilePrefab이 설정되지 않았습니다.");
+                return;
             }
+
+            Vector3 muzzlePos = _muzzlePoint != null
+                ? _muzzlePoint.position
+                : transform.position + Vector3.up * 1.5f;
+
+            // 전차 중심부를 조준 (+ Vector3.up으로 지면 아래 발사 방지)
+            Vector3 rawDir  = (_target.position + Vector3.up - muzzlePos).normalized;
+            Vector3 fireDir = ApplySpread(rawDir, _accuracy, _maxSpreadAngle);
+
+            var go = Instantiate(_projectilePrefab, muzzlePos, Quaternion.LookRotation(fireDir));
+            if (go.TryGetComponent<EnemyProjectile>(out var proj))
+                proj.Init(_attackDamage);
         }
 
         protected override void Die()

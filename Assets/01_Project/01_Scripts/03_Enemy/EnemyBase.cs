@@ -49,6 +49,22 @@ namespace IronSarcophagus.Enemy
         /// <summary>서버 스폰 시 호출. 서브클래스에서 AI 루프를 시작한다.</summary>
         protected virtual void OnServerSpawn() { }
 
+#if UNITY_EDITOR
+        /// <summary>
+        /// 에디터 단독 테스트용 — NGO 없이도 AI가 동작하도록 Start()에서 우회 시작.
+        /// NetworkObject가 Spawn되지 않은 상태(Host 미시작)일 때만 동작.
+        /// </summary>
+        protected virtual void Start()
+        {
+            if (!IsSpawned)
+            {
+                _currentHP = _maxHP;
+                _agent     = GetComponent<NavMeshAgent>();
+                OnServerSpawn();
+            }
+        }
+#endif
+
         /// <summary>WaveManager가 스폰 후 타겟을 주입한다.</summary>
         public void SetTarget(Transform target)
         {

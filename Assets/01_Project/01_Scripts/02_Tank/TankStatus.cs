@@ -89,6 +89,19 @@ namespace IronSarcophagus.Tank
             if (fixBreakdown != BreakdownFlags.None)
                 _breakdownFlags.Value &= ~fixBreakdown;
         }
+
+#if UNITY_EDITOR
+        /// <summary>
+        /// 에디터 단독 테스트용 — NGO 없이 직접 데미지를 적용한다.
+        /// EnemyProjectile 등 피격 코드에서 NGO 미실행 시 호출.
+        /// </summary>
+        public void ApplyDamageEditor(float amount)
+        {
+            // NetworkVariable을 직접 쓸 수 없으므로 이벤트만 발행
+            OnHPChanged?.Invoke(Mathf.Max(0f, _maxHP - amount), _maxHP);
+            Debug.Log($"[TankStatus][EDITOR] {name} 피격 {amount} 데미지");
+        }
+#endif
         // ─── 내부 ─────────────────────────────────────────────────
         private void HandleHPChanged(float previous, float current)
         {

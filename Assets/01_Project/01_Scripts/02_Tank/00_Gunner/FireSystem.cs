@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using IronSarcophagus.Tank;
+using IronSarcophagus.Enemy;
 
 namespace IronSarcophagus.Tank.Gunner
 {
@@ -76,13 +77,22 @@ namespace IronSarcophagus.Tank.Gunner
         {
             yield return new WaitForSeconds(delay);
 
-            // 착탄 지점에서 TankStatus 탐색
+            float damage = _ballisticCalc.GetCurrentDamage();
+
+            // 착탄 지점에서 피격 대상 탐색
+            // 우선순위 1: 적 유닛 (주 타겟)
+            // 우선순위 2: 아군 전차 TankStatus (오사 or 적 전차 시나리오 대비)
             Collider[] hits = Physics.OverlapSphere(impactPoint, 0.3f);
             foreach (var hit in hits)
             {
-                if (hit.TryGetComponent<TankStatus>(out var target))
+                if (hit.TryGetComponent<EnemyBase>(out var enemy))
                 {
-                    target.TakeDamageServerRpc(_ballisticCalc.GetCurrentDamage());
+                    enemy.TakeDamage(damage);
+                    break;
+                }
+                if (hit.TryGetComponent<TankStatus>(out var tank))
+                {
+                    tank.TakeDamageServerRpc(damage);
                     break;
                 }
             }
