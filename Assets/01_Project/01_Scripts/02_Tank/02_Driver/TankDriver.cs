@@ -49,6 +49,7 @@ using UnityEngine.Events;
 using UnityEngine.InputSystem;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Locomotion;
 
 namespace IronSarcophagus.Tank
 {
@@ -81,6 +82,8 @@ namespace IronSarcophagus.Tank
         [SerializeField] private float moveSpeed = 5f;
         [SerializeField] private float turnSpeed = 60f;
         [SerializeField, Range(0f, 0.3f)] private float inputDeadzone = 0.08f;
+        [SerializeField] private float accelTime = 1.5f;  // 0→MaxSpeed 도달 시간 (초)
+        [SerializeField] private float decelTime = 0.5f;  // MaxSpeed→0 도달 시간 (초)
 
         // ─── 이벤트 ──────────────────────────────────────────
         [Header("Events")]
@@ -95,6 +98,7 @@ namespace IronSarcophagus.Tank
         // 서버 전용: 마지막으로 수신한 입력값 (매 프레임 이동에 사용)
         private float _serverMoveInput;
         private float _serverTurnInput;
+        private float _currentSpeed; // 가속/감속이 적용된 현재 속도 (m/s)
 
         public bool IsDriving => _isDriving;
 
@@ -148,7 +152,15 @@ namespace IronSarcophagus.Tank
             if (!IsServer) return;
 
             if (tankRoot != null && tankBody != null)
-                tankRoot.Translate(tankBody.forward * (_serverMoveInput * moveSpeed * Time.deltaTime), Space.World);
+            {
+                float targetSpeed = _serverMoveInput * moveSpeed;
+                bool isDecelerating = Mathf.Abs(targetSpeed) < Mathf.Abs(_currentSpeed)
+                                   || (targetSpeed != 0f && Mathf.Sign(targetSpeed) != Mathf.Sign(_currentSpeed));
+                float rate = isDecelerating ? moveSpeed / decelTime : moveSpeed / accelTime;
+                _currentSpeed = Mathf.MoveTowards(_currentSpeed, targetSpeed, rate * Time.deltaTime);
+
+                tankRoot.Translate(tankBody.forward * (_currentSpeed * Time.deltaTime), Space.World);
+            }
 
             if (tankBody != null)
                 tankBody.Rotate(Vector3.up, _serverTurnInput * turnSpeed * Time.deltaTime, Space.Self);
@@ -158,10 +170,12 @@ namespace IronSarcophagus.Tank
         private void OnHandleGrabbed(SelectEnterEventArgs args)
         {
             // 로컬 XR 인터랙터가 잡은 경우에만 처리 (네트워크 전파 방어)
-            if (!args.interactorObject.transform.GetComponentInParent<XROrigin>()) return;
+            var origin = args.interactorObject.transform.GetComponentInParent<XROrigin>();
+            if (origin == null) return;
 
             _isDriving = true;
             SetActionsEnabled(true);
+            SetLocomotionEnabled(origin, false);
 
             cameraSwitcher?.SwitchDriverView();
             onDriveStarted.Invoke();
@@ -170,7 +184,8 @@ namespace IronSarcophagus.Tank
         private void OnHandleReleased(SelectExitEventArgs args)
         {
             // 로컬 XR 인터랙터가 놓은 경우에만 처리
-            if (!args.interactorObject.transform.GetComponentInParent<XROrigin>()) return;
+            var origin = args.interactorObject.transform.GetComponentInParent<XROrigin>();
+            if (origin == null) return;
 
             _isDriving     = false;
             _lastMoveInput = 0f;
@@ -178,12 +193,20 @@ namespace IronSarcophagus.Tank
 
             SetActionsEnabled(false);
             SetInputRpc(0f, 0f);
+            SetLocomotionEnabled(origin, true);
 
             cameraSwitcher?.SwitchPlayerView();
             onDriveStopped.Invoke();
         }
 
         // ─── 헬퍼 ─────────────────────────────────────────────
+        private static void SetLocomotionEnabled(XROrigin origin, bool enabled)
+        {
+            var providers = origin.GetComponentsInChildren<LocomotionProvider>(includeInactive: true);
+            foreach (var provider in providers)
+                provider.enabled = enabled;
+        }
+
         private void SetActionsEnabled(bool enabled)
         {
             if (moveInputAction != null && moveInputAction.action != null)

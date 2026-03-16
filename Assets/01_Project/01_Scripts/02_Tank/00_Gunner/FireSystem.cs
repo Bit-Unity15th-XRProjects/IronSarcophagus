@@ -18,6 +18,7 @@ namespace IronSarcophagus.Tank.Gunner
         [Header("참조")]
         [SerializeField] private AimController _aimController;
         [SerializeField] private BallisticCalc _ballisticCalc;
+        [SerializeField] private BarrelLoader _barrelLoader;
 
         [Header("발사체 연출")]
         [SerializeField] private GameObject _projectilePrefab;  // 시각 전용 — 판정과 무관
@@ -62,8 +63,8 @@ namespace IronSarcophagus.Tank.Gunner
             // 시각 발사체 연출, 타격 판정이랑 무관!!
             SpawnVisualProjectile(impactPoint.Value);
 
-            // 장전 해제 — AimController가 IsLoaded = false 처리
-            _aimController.IsLoaded = false;
+            // 장전 해제 — BarrelLoader가 AmmoPack.NotifyFired() + IsLoaded = false 처리
+            _barrelLoader?.NotifyFired();
 
             // 비행 시간 후 피해 적용
             float tof = _ballisticCalc.CalculateTimeOfFlight(
