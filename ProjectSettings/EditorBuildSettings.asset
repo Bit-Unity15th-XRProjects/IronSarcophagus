@@ -12,8 +12,8 @@ EditorBuildSettings:
     path: Assets/01_Project/00_Scenes/01_Title.unity
     guid: 411466f312194974abf24448c4dd5593
   - enabled: 1
-    path: Assets/01_Project/00_Scenes/11_Temp_LJY.unity
-    guid: d470e226af3976f408554b296fc64cc2
+    path: Assets/01_Project/00_Scenes/03_Game.unity
+    guid: 1668570767700b9498d0335b963db998
   m_configObjects:
     com.unity.xr.arfoundation.simulation_settings: {fileID: 11400000, guid: 33491290b38a6094fbf61d3c24a308a5,
       type: 2}
