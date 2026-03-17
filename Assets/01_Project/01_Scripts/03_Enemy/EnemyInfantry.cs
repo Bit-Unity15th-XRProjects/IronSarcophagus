@@ -10,7 +10,7 @@ namespace IronSarcophagus.Enemy
     ///
     /// [Rifleman] 소총병
     ///   - 전차에 근접 → 틱 데미지 + 수리 방해 이벤트 발행
-    ///   - BreakdownFlags.Track 부위 고장 유발
+    ///   - TankPart.Track 부위 고장 유발
     ///
     /// [AntiTank] 대전차포병
     ///   - 사거리 내 정지 → 조준 딜레이 후 발사
@@ -126,7 +126,7 @@ namespace IronSarcophagus.Enemy
         private void RiflemanAttack()
         {
             if (_target.TryGetComponent<TankStatus>(out var tank))
-                tank.TakeDamageServerRpc(_attackDamage, BreakdownFlags.Track);
+                tank.TakeDamageServerRpc(_attackDamage, TankPart.Track);
 
             OnRepairBlocked?.Invoke();
         }

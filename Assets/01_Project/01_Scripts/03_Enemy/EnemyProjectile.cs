@@ -64,7 +64,7 @@ namespace IronSarcophagus.Enemy
             {
                 // NGO 실행 중이면 Rpc, 에디터 단독 테스트면 직접 호출
                 if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
-                    tank.TakeDamageServerRpc(_damage);
+                    tank.TakeDamageServerRpc(_damage, TankPart.Turret);
 #if UNITY_EDITOR
                 else
                     tank.ApplyDamageEditor(_damage);

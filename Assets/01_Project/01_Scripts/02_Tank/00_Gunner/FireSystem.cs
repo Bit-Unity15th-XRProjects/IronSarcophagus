@@ -93,7 +93,7 @@ namespace IronSarcophagus.Tank.Gunner
                 }
                 if (hit.TryGetComponent<TankStatus>(out var tank))
                 {
-                    tank.TakeDamageServerRpc(damage);
+                    tank.TakeDamageServerRpc(damage, TankPart.Turret);
                     break;
                 }
             }
