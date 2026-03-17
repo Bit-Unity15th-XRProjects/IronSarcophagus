@@ -129,5 +129,42 @@ namespace IronSarcophagus.Tank.Gunner
             _loadedPack.NotifyFired(); // 서버에서만 실질 처리됨 (내부 IsServer 체크)
             // _loadedPack은 유지 — 잔탄이 남아 있으면 계속 장전 상태
         }
+
+#if UNITY_EDITOR
+        // ─── 에디터 디버그 ────────────────────────────────────────
+        // 1·2·3 키로 미리 등록한 탄종을 즉시 장전합니다.
+        // AmmoPack 없이 BallisticCalc / AimController / HUD 이벤트를 직접 구동합니다.
+
+        [Header("Debug (Editor Only)")]
+        [SerializeField] private AmmoData _debugAmmo1;
+        [SerializeField] private AmmoData _debugAmmo2;
+        [SerializeField] private AmmoData _debugAmmo3;
+
+        private void Update()
+        {
+            if (Input.GetKeyDown(KeyCode.Alpha1)) DebugLoadAmmo(_debugAmmo1);
+            if (Input.GetKeyDown(KeyCode.Alpha2)) DebugLoadAmmo(_debugAmmo2);
+            if (Input.GetKeyDown(KeyCode.Alpha3)) DebugLoadAmmo(_debugAmmo3);
+        }
+
+        private void DebugLoadAmmo(AmmoData data)
+        {
+            if (data == null)
+            {
+                Debug.LogWarning("[BarrelLoader] 디버그 탄종이 인스펙터에 등록되지 않았습니다.");
+                return;
+            }
+
+            if (ballisticCalc != null)
+                ballisticCalc.SetAmmoData(data);
+
+            if (aimController != null)
+                aimController.IsLoaded = true;
+
+            OnAmmoLoaded?.Invoke(data, 99, 99); // 디버그용 더미 잔탄
+
+            Debug.Log($"[BarrelLoader] DEBUG 장전 → {data.name} ({data.Type})");
+        }
+#endif
     }
 }
