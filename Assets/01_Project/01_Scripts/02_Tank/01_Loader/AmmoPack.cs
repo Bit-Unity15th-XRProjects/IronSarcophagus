@@ -49,7 +49,7 @@ using UnityEngine.XR.Interaction.Toolkit;
 public class AmmoPack : NetworkBehaviour
 {
     [Header("Ammo Info")]
-    [SerializeField] private AmmoType ammoType = AmmoType.APFSDS;
+    [SerializeField] private AmmoData ammoData;
 
     [Header("Events")]
     public UnityEvent<AmmoPack> onLoaded;
@@ -63,7 +63,7 @@ public class AmmoPack : NetworkBehaviour
     private readonly NetworkVariable<bool> _netIsLoaded = new(false,
         NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
-    public AmmoType AmmoType => ammoType;
+    public AmmoData AmmoData => ammoData;
     public bool IsGrabbed => _netIsGrabbed.Value;
     public bool IsLoaded  => _netIsLoaded.Value;
     public UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable GrabInteractable { get; private set; }

@@ -39,6 +39,7 @@ namespace IronSarcophagus.Tank.Gunner
     {
         [Header("References")]
         [SerializeField] private AimController aimController;
+        [SerializeField] private BallisticCalc ballisticCalc;
 
         private XRSocketInteractor _socket;
         private AmmoPack _loadedPack;
@@ -72,6 +73,9 @@ namespace IronSarcophagus.Tank.Gunner
             // AimController는 로컬 판정이므로 모든 클라이언트에서 설정합니다.
             if (aimController != null)
                 aimController.IsLoaded = true;
+
+            if (ballisticCalc != null)
+                ballisticCalc.SetAmmoData(pack.AmmoData);
         }
 
         // ─── 제거 ─────────────────────────────────────────────────

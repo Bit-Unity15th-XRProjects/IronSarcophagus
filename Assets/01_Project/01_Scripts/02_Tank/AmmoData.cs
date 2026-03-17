@@ -1,14 +1,14 @@
-using System;
 using UnityEngine;
 
 namespace IronSarcophagus.Tank
 {
     /// <summary>
-    /// 탄종별 스펙 데이터.
-    /// BallisticCalc (Gunner/JWT) 와 AmmoPackDispenser (Loader/LJY) 양쪽에서 공유한다.
+    /// 탄종별 스펙 데이터 (ScriptableObject).
+    /// Assets 메뉴 > Create > IronSarcophagus > AmmoData 로 에셋 생성 후
+    /// AmmoPack 프리팹 인스펙터에서 드래그해서 연결합니다.
     /// </summary>
-    [Serializable]
-    public class AmmoData
+    [CreateAssetMenu(menuName = "IronSarcophagus/AmmoData", fileName = "AmmoData_New")]
+    public class AmmoData : ScriptableObject
     {
         public AmmoType Type;
         public float MuzzleVelocity;    // 포구 속도 (m/s)

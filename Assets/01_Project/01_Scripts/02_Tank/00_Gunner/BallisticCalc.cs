@@ -8,38 +8,24 @@ namespace IronSarcophagus.Tank.Gunner
     /// 탄도 계산 담당.
     ///
     /// 의존 관계:
-    ///   - LoadInteraction (LJY) → SetAmmoType() 호출 (장전 완료 시 탄종 전달)
-    ///   - FireSystem             → GetImpactPoint(), CalculateTimeOfFlight() 사용
+    ///   - BarrelLoader (LJY) → SetAmmoData() 호출 (장전 완료 시 탄종 전달)
+    ///   - FireSystem         → GetImpactPoint(), CalculateTimeOfFlight() 사용
     /// </summary>
     public class BallisticCalc : MonoBehaviour
     {
-        [Header("탄종 데이터")]
-        [SerializeField] private AmmoData[] _ammoTypes;
-
         [Header("물리 레이어")]
         [SerializeField] private LayerMask _hitMask;        // 착탄 판정 레이어 (지형, 적)
 
-        // SetAmmoType()은 LoadInteraction(LJY)이 소켓 삽입 시 직접 호출합니다.
-
         private AmmoData _currentAmmo;
-
-#if UNITY_EDITOR
-        // 에디터 테스트용: LoadInteraction 없이도 발사할 수 있도록 첫 번째 탄종 자동 설정
-        private void Awake()
-        {
-            if (_ammoTypes != null && _ammoTypes.Length > 0)
-                _currentAmmo = _ammoTypes[0];
-        }
-#endif
 
         // ─── 공개 API ─────────────────────────────────────────────
 
         /// <summary>
-        /// 장전된 탄종을 설정한다. LoadInteraction(LJY)이 장전 완료 시 호출.
+        /// 장전된 탄종 데이터를 설정한다. BarrelLoader가 장전 완료 시 호출.
         /// </summary>
-        public void SetAmmoType(AmmoType type)
+        public void SetAmmoData(AmmoData data)
         {
-            _currentAmmo = System.Array.Find(_ammoTypes, a => a.Type == type);
+            _currentAmmo = data;
         }
 
         /// <summary>
