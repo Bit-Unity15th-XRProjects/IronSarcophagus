@@ -173,15 +173,9 @@ namespace IronSarcophagus.Tank.Gunner
 
         private void Update()
         {
-            // 소유 클라이언트만 입력을 처리한다
-            if (!IsOwner) return;
-            if (!_isGrabbed) return;
-
-            ReadInput();
-            RotateTurret();
-
 #if UNITY_EDITOR
             // New Input System 키보드 API 사용 (레거시 Input.GetKey는 이 프로젝트에서 동작 안 함)
+            // NGO 미실행 시 IsOwner=false / _isGrabbed=false 가드를 우회하기 위해 가드 앞에 배치
             var kb = UnityEngine.InputSystem.Keyboard.current;
             if (kb != null)
             {
@@ -200,14 +194,18 @@ namespace IronSarcophagus.Tank.Gunner
                 if (_barrelPitchTransform != null)
                     _barrelPitchTransform.localRotation = Quaternion.Euler(_netPitch.Value, 0f, 0f);
 
-                // 스페이스: 강제 장전 + 발사
+                // 스페이스: 강제 발사 (NGO 없이 직접 이벤트 발행 — IsOwner/Rpc 경로 우회)
                 if (kb.spaceKey.wasPressedThisFrame)
-                {
-                    IsLoaded = true;
-                    TryFire();
-                }
+                    OnFireRequested?.Invoke();
             }
 #endif
+
+            // 소유 클라이언트만 입력을 처리한다
+            if (!IsOwner) return;
+            if (!_isGrabbed) return;
+
+            ReadInput();
+            RotateTurret();
         }
 
         // ─────────────────────────────────────────────────
