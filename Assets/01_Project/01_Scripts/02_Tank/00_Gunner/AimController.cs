@@ -82,8 +82,17 @@ namespace IronSarcophagus.Tank.Gunner
         /// <summary>장전 완료 상태. FireSystem에서 설정, HUD가 읽는다.</summary>
         public bool IsLoaded
         {
+#if UNITY_EDITOR
+            get => IsSpawned ? _netIsLoaded.Value : _editorIsLoaded;
+            set
+            {
+                if (IsSpawned) { if (IsOwner) _netIsLoaded.Value = value; }
+                else _editorIsLoaded = value;
+            }
+#else
             get => _netIsLoaded.Value;
             set { if (IsOwner) _netIsLoaded.Value = value; }
+#endif
         }
 
         /// <summary>
@@ -98,6 +107,9 @@ namespace IronSarcophagus.Tank.Gunner
         // ─────────────────────────────────────────────────
         private Vector2 _aimInput;
         private bool _isGrabbed;
+#if UNITY_EDITOR
+        private bool _editorIsLoaded; // NGO 미실행 시 IsLoaded 대용
+#endif
 
         // ─────────────────────────────────────────────────
         // NetworkBehaviour Lifecycle
@@ -193,6 +205,13 @@ namespace IronSarcophagus.Tank.Gunner
                     _netPitch.Value + keyPitch * _pitchSpeed * Time.deltaTime, _pitchMin, _pitchMax);
                 if (_barrelPitchTransform != null)
                     _barrelPitchTransform.localRotation = Quaternion.Euler(_netPitch.Value, 0f, 0f);
+
+                // L: 장전 상태 토글 (NGO 미실행 시 _editorIsLoaded 사용)
+                if (kb.lKey.wasPressedThisFrame)
+                {
+                    IsLoaded = !IsLoaded;
+                    Debug.Log($"[Editor] IsLoaded = {IsLoaded}");
+                }
 
                 // 스페이스: 강제 발사 (NGO 없이 직접 이벤트 발행 — IsOwner/Rpc 경로 우회)
                 if (kb.spaceKey.wasPressedThisFrame)
