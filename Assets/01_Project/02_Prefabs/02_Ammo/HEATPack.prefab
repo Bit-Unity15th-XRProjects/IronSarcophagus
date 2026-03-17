@@ -17,7 +17,7 @@ GameObject:
   - component: {fileID: 8905701996419317386}
   - component: {fileID: 245223158072711659}
   m_Layer: 0
-  m_Name: HEATShell
+  m_Name: HEATPack
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -284,7 +284,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 2798475120
+  GlobalObjectIdHash: 2225465317
   InScenePlacedSourceGlobalObjectIdHash: 2215556386
   DeferredDespawnTick: 0
   Ownership: 1
@@ -310,7 +310,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AmmoShell
   ShowTopMostFoldoutHeaderGroup: 1
-  ammoType: 1
+  ammoData: {fileID: 11400000, guid: 8cd31a5fff65dbb4cbfc5f04f4a8e3ec, type: 2}
+  _totalRounds: 10
   onLoaded:
     m_PersistentCalls:
       m_Calls: []

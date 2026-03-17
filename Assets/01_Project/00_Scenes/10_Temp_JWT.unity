@@ -428,10 +428,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df469d4fae65ed945afd7230eabea356, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IronSarcophagus.Tank.CameraSwitcher
-  gunnerCamera: {fileID: 0}
-  driverCamera: {fileID: 0}
-  brain: {fileID: 2075994680}
   xrOrigin: {fileID: 2075994679}
+  driverCameraPos: {fileID: 0}
 --- !u!4 &91153230
 Transform:
   m_ObjectHideFlags: 0
@@ -1532,6 +1530,30 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 589182716}
   m_CullTransparentMesh: 1
+--- !u!114 &623301396 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 756691226766517429, guid: 541123dd7bcb45d4eadcc7de4849ab20,
+    type: 3}
+  m_PrefabInstance: {fileID: 1266631054}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64f7ab57b26b27845b8eeeb9296c5cd2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IronSarcophagus.Tank.Gunner.BallisticCalc
+--- !u!114 &623301397 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3608614593660509297, guid: 541123dd7bcb45d4eadcc7de4849ab20,
+    type: 3}
+  m_PrefabInstance: {fileID: 1266631054}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18ae13fdec6f32d4081fe1c391e21b17, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IronSarcophagus.Tank.Gunner.AimController
 --- !u!1 &681157373
 GameObject:
   m_ObjectHideFlags: 0
@@ -4013,6 +4035,11 @@ PrefabInstance:
       propertyPath: m_AnchorMax.y
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 8135979100017465562, guid: 541123dd7bcb45d4eadcc7de4849ab20,
+        type: 3}
+      propertyPath: _barrelLoader
+      value: 
+      objectReference: {fileID: 1470312751}
     - target: {fileID: 8404851175637409253, guid: 541123dd7bcb45d4eadcc7de4849ab20,
         type: 3}
       propertyPath: m_IsActive
@@ -4022,7 +4049,15 @@ PrefabInstance:
     m_RemovedGameObjects:
     - {fileID: 8404851175637409253, guid: 541123dd7bcb45d4eadcc7de4849ab20, type: 3}
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1521414380209240035, guid: 541123dd7bcb45d4eadcc7de4849ab20,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1470312750}
+    - targetCorrespondingSourceObject: {fileID: 1521414380209240035, guid: 541123dd7bcb45d4eadcc7de4849ab20,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1470312751}
   m_SourcePrefab: {fileID: 100100000, guid: 541123dd7bcb45d4eadcc7de4849ab20, type: 3}
 --- !u!4 &1266631055 stripped
 Transform:
@@ -4224,20 +4259,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5feab422834042444b6cefe9cbfb88f2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IronSarcophagus.Tank.DriverController
-  ShowTopMostFoldoutHeaderGroup: 1
-  cameraSwitcher: {fileID: 91153229}
-  tankRoot: {fileID: 0}
-  moveAction: {fileID: 0}
-  turnAction: {fileID: 0}
-  moveSpeed: 5
-  turnSpeed: 60
-  inputDeadzone: 0.08
-  onDriveStarted:
-    m_PersistentCalls:
-      m_Calls: []
-  onDriveStopped:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!114 &1292466220
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5253,6 +5274,77 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1414779942}
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1470312745 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1521414380209240035, guid: 541123dd7bcb45d4eadcc7de4849ab20,
+    type: 3}
+  m_PrefabInstance: {fileID: 1266631054}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1470312750
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1470312745}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60523e0647cc6ab43acc73cb266a32a7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.Interactors.XRSocketInteractor
+  m_InteractionManager: {fileID: 0}
+  m_InteractionLayers:
+    m_Bits: 4294967295
+  m_Handedness: 0
+  m_AttachTransform: {fileID: 0}
+  m_KeepSelectedTargetValid: 1
+  m_DisableVisualsWhenBlockedInGroup: 1
+  m_StartingSelectedInteractable: {fileID: 0}
+  m_StartingTargetFilter: {fileID: 0}
+  m_AutoFindParentInteractableInHierarchy: 0
+  m_ParentInteractableObject: {fileID: 0}
+  m_HoverEntered:
+    m_PersistentCalls:
+      m_Calls: []
+  m_HoverExited:
+    m_PersistentCalls:
+      m_Calls: []
+  m_SelectEntered:
+    m_PersistentCalls:
+      m_Calls: []
+  m_SelectExited:
+    m_PersistentCalls:
+      m_Calls: []
+  m_StartingHoverFilters: []
+  m_StartingSelectFilters: []
+  m_ShowInteractableHoverMeshes: 1
+  m_InteractableHoverMeshMaterial: {fileID: 0}
+  m_InteractableCantHoverMeshMaterial: {fileID: 0}
+  m_SocketActive: 1
+  m_InteractableHoverScale: 1
+  m_RecycleDelayTime: 1
+  m_HoverSocketSnapping: 0
+  m_SocketSnappingRadius: 0.1
+  m_SocketScaleMode: 0
+  m_FixedScale: {x: 1, y: 1, z: 1}
+  m_TargetBoundsSize: {x: 1, y: 1, z: 1}
+--- !u!114 &1470312751
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1470312745}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b59c864c8590bdb4dbf8817e7e0d8cb5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IronSarcophagus.Tank.Gunner.BarrelLoader
+  aimController: {fileID: 623301397}
+  ballisticCalc: {fileID: 623301396}
+  _debugAmmo1: {fileID: 11400000, guid: d2bec4f3d3a35b849abe37de6bd82ae8, type: 2}
+  _debugAmmo2: {fileID: 11400000, guid: 147abcd4a6698e84c9056cda4ff4ab63, type: 2}
+  _debugAmmo3: {fileID: 11400000, guid: 8cd31a5fff65dbb4cbfc5f04f4a8e3ec, type: 2}
 --- !u!1 &1599913048
 GameObject:
   m_ObjectHideFlags: 0
