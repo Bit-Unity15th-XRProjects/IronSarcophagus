@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
-using UnityEngine.XR.Interaction.Toolkit.Locomotion;
+using UnityEngine.XR.Interaction.Toolkit.Locomotion.Turning;
 
 /*
 **Unity 에디터에서 연결하는 법**
@@ -28,7 +28,7 @@ namespace IronSarcophagus.Tank.Gunner
     /// <summary>
     /// 포수 조준 컨트롤러 (NetworkBehaviour).
     /// 소유 클라이언트(Owner)가 XR 입력을 읽어 NetworkVariable로 Yaw/Pitch를 동기화하고,
-    /// 발사 요청은 ServerRpc → ClientRpc 를 통해 모든 클라이언트에 전파한다.
+    /// 발사 요청은 Rpc(SendTo.Server) → Rpc(SendTo.ClientsAndHost) 를 통해 모든 클라이언트에 전파한다.
     /// </summary>
     public class AimController : NetworkBehaviour
     {
@@ -104,6 +104,12 @@ namespace IronSarcophagus.Tank.Gunner
         // ─────────────────────────────────────────────────
         public override void OnNetworkSpawn()
         {
+            base.OnNetworkSpawn();
+
+            _locomotionGrabTarget.trackPosition = false;
+            _locomotionGrabTarget.trackRotation = false;
+            _locomotionGrabTarget.throwOnDetach = false;
+            
             _netYaw.OnValueChanged   += OnYawChanged;
             _netPitch.OnValueChanged += OnPitchChanged;
 
@@ -114,6 +120,8 @@ namespace IronSarcophagus.Tank.Gunner
 
         public override void OnNetworkDespawn()
         {
+            base.OnNetworkDespawn();
+
             _netYaw.OnValueChanged   -= OnYawChanged;
             _netPitch.OnValueChanged -= OnPitchChanged;
         }
@@ -159,10 +167,8 @@ namespace IronSarcophagus.Tank.Gunner
 
         private void Start()
         {
-            // 초기 상태: Grab하지 않으면 이동 불가
-            var origin = FindAnyObjectByType<XROrigin>();
-            if (origin != null)
-                SetLocomotionEnabled(origin, false);
+            // 초기 상태: Grab 전 thumbstick = 플레이어 회전 (Turn 활성)
+            // Grab 시 SetTurnEnabled(false) → thumbstick이 조준에 독점
         }
 
         private void Update()
@@ -213,9 +219,7 @@ namespace IronSarcophagus.Tank.Gunner
             var origin = args.interactorObject.transform.GetComponentInParent<XROrigin>();
             if (origin == null) return;
             _isGrabbed = true;
-            SetLocomotionEnabled(origin, true);
-            // 썸스틱이 조준에 사용되므로 회전 Provider는 비활성 유지
-            SetTurnEnabled(origin, false);
+            SetTurnEnabled(origin, false); // thumbstick → 조준 전용, 플레이어 회전 차단
         }
 
         private void OnLocomotionReleased(SelectExitEventArgs args)
@@ -223,15 +227,8 @@ namespace IronSarcophagus.Tank.Gunner
             if (!IsOwner) return;
             var origin = args.interactorObject.transform.GetComponentInParent<XROrigin>();
             if (origin == null) return;
-            _isGrabbed = false;
-            SetLocomotionEnabled(origin, false);
-        }
-
-        private static void SetLocomotionEnabled(XROrigin origin, bool enabled)
-        {
-            var providers = origin.GetComponentsInChildren<LocomotionProvider>(includeInactive: true);
-            foreach (var provider in providers)
-                provider.enabled = enabled;
+            _isGrabbed = false;            // AimController 비활성
+            SetTurnEnabled(origin, true);  // thumbstick → 플레이어 회전 복원
         }
 
         /// <summary>
@@ -240,9 +237,9 @@ namespace IronSarcophagus.Tank.Gunner
         /// </summary>
         private static void SetTurnEnabled(XROrigin origin, bool enabled)
         {
-            foreach (var p in origin.GetComponentsInChildren<ContinuousTurnProviderBase>(includeInactive: true))
+            foreach (var p in origin.GetComponentsInChildren<ContinuousTurnProvider>(includeInactive: true))
                 p.enabled = enabled;
-            foreach (var p in origin.GetComponentsInChildren<SnapTurnProviderBase>(includeInactive: true))
+            foreach (var p in origin.GetComponentsInChildren<SnapTurnProvider>(includeInactive: true))
                 p.enabled = enabled;
         }
 
@@ -277,22 +274,21 @@ namespace IronSarcophagus.Tank.Gunner
 
         /// <summary>
         /// 발사 버튼 입력 시 호출 (XR Interaction → UnityEvent 또는 InputAction으로 연결).
-        /// Owner → ServerRpc → ClientRpc 경로로 모든 클라이언트의 OnFireRequested를 발생시킨다.
+        /// Owner → Server → ClientsAndHost 경로로 모든 클라이언트의 OnFireRequested를 발생시킨다.
         /// </summary>
         public void TryFire()
         {
-            if (!IsOwner) return;
             if (!IsLoaded) return;
             FireServerRpc();
         }
 
-        [ServerRpc]
+        [Rpc(SendTo.Server)]
         private void FireServerRpc()
         {
             FireClientRpc();
         }
 
-        [ClientRpc]
+        [Rpc(SendTo.ClientsAndHost)]
         private void FireClientRpc()
         {
             OnFireRequested?.Invoke();
@@ -303,7 +299,6 @@ namespace IronSarcophagus.Tank.Gunner
         /// </summary>
         public void ResetAim(float yaw = 0f, float pitch = 0f)
         {
-            if (!IsOwner) return;
             _netYaw.Value   = yaw;
             _netPitch.Value = pitch;
         }

@@ -54,9 +54,12 @@ namespace IronSarcophagus.Tank
         public override void OnNetworkSpawn()
         {
             if (IsServer)
-                _partHP.Value = PartHPState.Full(_maxPartHP);
+                _partHP.Value = PartHPState.Full(_maxPartHP-20);
 
             _partHP.OnValueChanged += HandlePartHPChanged;
+
+            // OnEnable이 먼저 실행된 경우를 대비해 현재 값으로 초기 갱신 강제 발생
+            OnPartHPChanged?.Invoke(_partHP.Value);
         }
 
         public override void OnNetworkDespawn()
