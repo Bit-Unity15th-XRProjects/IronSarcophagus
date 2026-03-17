@@ -36,6 +36,7 @@
 //    - CancelLoad()   : 장전 취소 버튼 / 소켓 분리 이벤트에서 호출
 // ============================================================
 
+using System;
 using System.Collections;
 using IronSarcophagus.Tank;
 using Unity.Netcode;
@@ -50,6 +51,7 @@ public class AmmoPack : NetworkBehaviour
 {
     [Header("Ammo Info")]
     [SerializeField] private AmmoData ammoData;
+    [SerializeField] private int _totalRounds = 20;     // 탄 박스 초기 발수 (프리팹별 설정)
 
     [Header("Events")]
     public UnityEvent<AmmoPack> onLoaded;
@@ -62,10 +64,18 @@ public class AmmoPack : NetworkBehaviour
         NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     private readonly NetworkVariable<bool> _netIsLoaded = new(false,
         NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+    private readonly NetworkVariable<int> _netCurrentRounds = new(0,
+        NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
-    public AmmoData AmmoData => ammoData;
-    public bool IsGrabbed => _netIsGrabbed.Value;
-    public bool IsLoaded  => _netIsLoaded.Value;
+    /// <summary>잔탄 변경 시 발생. (currentRounds, totalRounds) — BarrelLoader를 통해 HUD로 전달됩니다.</summary>
+    public event Action<int, int> OnRoundsChanged;
+
+    public AmmoData AmmoData       => ammoData;
+    public int      TotalRounds    => _totalRounds;
+    public int      CurrentRounds  => _netCurrentRounds.Value;
+    public bool     IsEmpty        => _netCurrentRounds.Value <= 0;
+    public bool     IsGrabbed      => _netIsGrabbed.Value;
+    public bool     IsLoaded       => _netIsLoaded.Value;
     public UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable GrabInteractable { get; private set; }
 
     // Awake() : NetworkBehaviour에서도 동일하게 컴포넌트 참조 초기화에 사용합니다.
@@ -82,7 +92,13 @@ public class AmmoPack : NetworkBehaviour
     //                    NetworkVariable 구독은 여기서 해야 초기값 콜백을 놓치지 않습니다.
     public override void OnNetworkSpawn()
     {
-        _netIsLoaded.OnValueChanged += OnLoadedStateChanged;
+        // 서버에서 초기 잔탄 설정
+        if (IsServer)
+            _netCurrentRounds.Value = _totalRounds;
+
+        _netIsLoaded.OnValueChanged      += OnLoadedStateChanged;
+        _netCurrentRounds.OnValueChanged += OnRoundsValueChanged;
+
         // 스폰 시점의 초기값으로 Grab 가능 여부 동기화
         OnLoadedStateChanged(default, _netIsLoaded.Value);
     }
@@ -90,7 +106,13 @@ public class AmmoPack : NetworkBehaviour
     // OnNetworkDespawn() : 네트워크에서 해제될 때 구독을 정리합니다.
     public override void OnNetworkDespawn()
     {
-        _netIsLoaded.OnValueChanged -= OnLoadedStateChanged;
+        _netIsLoaded.OnValueChanged      -= OnLoadedStateChanged;
+        _netCurrentRounds.OnValueChanged -= OnRoundsValueChanged;
+    }
+
+    private void OnRoundsValueChanged(int prev, int current)
+    {
+        OnRoundsChanged?.Invoke(current, _totalRounds);
     }
 
     private void OnLoadedStateChanged(bool prev, bool current)
@@ -131,12 +153,16 @@ public class AmmoPack : NetworkBehaviour
         onLoaded.Invoke(this);
     }
 
-    /// <summary>발사 처리 — 서버에서만 호출합니다.</summary>
+    /// <summary>발사 1발 처리 — 서버에서만 호출합니다. 잔탄 소진 시 자동 Despawn.</summary>
     public void NotifyFired()
     {
         if (!IsServer) return;
+
+        _netCurrentRounds.Value = Mathf.Max(0, _netCurrentRounds.Value - 1);
         FireFiredEventRpc();
-        StartCoroutine(DespawnAfterDelay(5f));
+
+        if (_netCurrentRounds.Value <= 0)
+            StartCoroutine(DespawnAfterDelay(1f));  // 빈 탄 박스 — 잠시 후 제거
     }
 
     [Rpc(SendTo.ClientsAndHost)]

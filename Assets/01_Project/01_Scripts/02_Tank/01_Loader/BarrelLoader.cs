@@ -19,6 +19,7 @@
 //    - InteractionLayerMask가 소켓과 일치해야 삽입됩니다.
 // ============================================================
 
+using System;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
@@ -40,6 +41,19 @@ namespace IronSarcophagus.Tank.Gunner
         [Header("References")]
         [SerializeField] private AimController aimController;
         [SerializeField] private BallisticCalc ballisticCalc;
+
+        // ─── HUD 구독용 이벤트 ────────────────────────────────────
+        // GunnerHUD 등은 AmmoPack 대신 BarrelLoader 이벤트만 구독하면 됩니다.
+        // AmmoPack은 교체/소진될 수 있지만 BarrelLoader는 항상 고정된 참조입니다.
+
+        /// <summary>새 탄 박스가 삽입됐을 때. (ammoData, currentRounds, totalRounds)</summary>
+        public event Action<AmmoData, int, int> OnAmmoLoaded;
+
+        /// <summary>탄 박스가 제거/소진됐을 때.</summary>
+        public event Action OnAmmoUnloaded;
+
+        /// <summary>1발 발사 후 잔탄이 갱신됐을 때. (currentRounds, totalRounds)</summary>
+        public event Action<int, int> OnRoundFired;
 
         private XRSocketInteractor _socket;
         private AmmoPack _loadedPack;
@@ -76,6 +90,10 @@ namespace IronSarcophagus.Tank.Gunner
 
             if (ballisticCalc != null)
                 ballisticCalc.SetAmmoData(pack.AmmoData);
+
+            // 잔탄 변경 이벤트 구독 — HUD로 중계합니다.
+            pack.OnRoundsChanged += OnPackRoundsChanged;
+            OnAmmoLoaded?.Invoke(pack.AmmoData, pack.CurrentRounds, pack.TotalRounds);
         }
 
         // ─── 제거 ─────────────────────────────────────────────────
@@ -83,26 +101,33 @@ namespace IronSarcophagus.Tank.Gunner
         {
             if (_loadedPack == null) return;
 
+            _loadedPack.OnRoundsChanged -= OnPackRoundsChanged;
             _loadedPack.CancelLoad();
             _loadedPack = null;
 
             if (aimController != null)
                 aimController.IsLoaded = false;
+
+            if (ballisticCalc != null)
+                ballisticCalc.SetAmmoData(null);
+
+            OnAmmoUnloaded?.Invoke();
+        }
+
+        private void OnPackRoundsChanged(int current, int total)
+        {
+            OnRoundFired?.Invoke(current, total);
         }
 
         /// <summary>
         /// FireSystem이 발사 완료 후 호출합니다.
-        /// AmmoPack.NotifyFired()를 서버에서 실행하고 소켓을 비웁니다.
+        /// 잔탄을 1 감소시킵니다. 소진 시 AmmoPack이 자체 Despawn → OnAmmoRemoved에서 자동 정리됩니다.
         /// </summary>
         public void NotifyFired()
         {
             if (_loadedPack == null) return;
-
             _loadedPack.NotifyFired(); // 서버에서만 실질 처리됨 (내부 IsServer 체크)
-            _loadedPack = null;
-
-            if (aimController != null)
-                aimController.IsLoaded = false;
+            // _loadedPack은 유지 — 잔탄이 남아 있으면 계속 장전 상태
         }
     }
 }
