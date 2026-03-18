@@ -142,9 +142,11 @@ namespace IronSarcophagus.Tank.Gunner
 
         private void Update()
         {
-            if (Input.GetKeyDown(KeyCode.Alpha1)) DebugLoadAmmo(_debugAmmo1);
-            if (Input.GetKeyDown(KeyCode.Alpha2)) DebugLoadAmmo(_debugAmmo2);
-            if (Input.GetKeyDown(KeyCode.Alpha3)) DebugLoadAmmo(_debugAmmo3);
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            if (kb == null) return;
+            if (kb.digit1Key.wasPressedThisFrame) DebugLoadAmmo(_debugAmmo1);
+            if (kb.digit2Key.wasPressedThisFrame) DebugLoadAmmo(_debugAmmo2);
+            if (kb.digit3Key.wasPressedThisFrame) DebugLoadAmmo(_debugAmmo3);
         }
 
         private void DebugLoadAmmo(AmmoData data)
@@ -161,7 +163,7 @@ namespace IronSarcophagus.Tank.Gunner
             if (aimController != null)
                 aimController.IsLoaded = true;
 
-            OnAmmoLoaded?.Invoke(data, 99, 99); // 디버그용 더미 잔탄
+            OnAmmoLoaded?.Invoke(data, int.MaxValue, int.MaxValue); // 디버그용 무한 잔탄
 
             Debug.Log($"[BarrelLoader] DEBUG 장전 → {data.name} ({data.Type})");
         }

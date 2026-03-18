@@ -108,6 +108,7 @@ public class AmmoPack : NetworkBehaviour
     {
         _netIsLoaded.OnValueChanged      -= OnLoadedStateChanged;
         _netCurrentRounds.OnValueChanged -= OnRoundsValueChanged;
+        OnRoundsChanged = null; // Despawn이 selectExited보다 먼저 오는 경우 BarrelLoader 구독 누락 방지
     }
 
     private void OnRoundsValueChanged(int prev, int current)
