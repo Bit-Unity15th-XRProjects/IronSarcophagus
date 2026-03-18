@@ -49,13 +49,13 @@ namespace IronSarcophagus.Tank
                 _pools[c.Type] = new ObjectPool<GameObject>(
                     createFunc: () =>
                     {
-                        var go = Instantiate(c.Prefab);
+                        var go = Instantiate(c.Prefab, transform);
                         go.GetComponent<PooledProjectile>().SetType(c.Type);
                         go.SetActive(false);
                         return go;
                     },
-                    actionOnGet:     go => go.SetActive(true),
-                    actionOnRelease: go => go.SetActive(false),
+                    actionOnGet:     go => { go.transform.SetParent(null); go.SetActive(true); },
+                    actionOnRelease: go => { go.SetActive(false); go.transform.SetParent(transform); },
                     actionOnDestroy: go => Destroy(go),
                     defaultCapacity: c.DefaultCapacity,
                     maxSize:         c.MaxSize

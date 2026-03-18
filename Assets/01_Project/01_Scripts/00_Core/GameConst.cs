@@ -96,6 +96,9 @@ namespace IronSarcophagus.Core
 
             /// <summary>적 전차 기본 장갑 두께 (mm). Inspector에서 재설정 가능.</summary>
             public const float DefaultArmorThicknessMm = 80f;
+
+            /// <summary>근처 착탄 시 경계 수치 즉시 증가량 (0~100 스케일).</summary>
+            public const float NearImpactAwarenessBoost = 40f;
         }
 
         // ─── 디버그 ────────────────────────────────────────────────
