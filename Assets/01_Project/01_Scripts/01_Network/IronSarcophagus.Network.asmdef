@@ -4,6 +4,7 @@
     "references": [
         "IronSarcophagus.Core",
         "Unity.Netcode.Runtime",
+        "Unity.Services.Core",
         "Unity.Services.Authentication",
         "Unity.Services.Multiplayer",
         "Unity.TextMeshPro"
