@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using IronSarcophagus.Core;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.UI;
@@ -165,7 +166,7 @@ namespace IronSarcophagus.Enemy
             if (go.TryGetComponent<UnityEngine.AI.NavMeshAgent>(out var agent))
             {
                 Vector3 searchPos = new Vector3(spawnPos.x, spawnPoint.position.y, spawnPos.z);
-                if (UnityEngine.AI.NavMesh.SamplePosition(searchPos, out var hit, 5f, UnityEngine.AI.NavMesh.AllAreas))
+                if (UnityEngine.AI.NavMesh.SamplePosition(searchPos, out var hit, GameConst.Enemy.NavMeshSampleRadius, UnityEngine.AI.NavMesh.AllAreas))
                 {
                     agent.baseOffset = heightOffset;   // 피벗 → NavMesh 표면 간 수직 오프셋
                     agent.Warp(hit.position);           // XZ snap + baseOffset 반영 위치로 이동

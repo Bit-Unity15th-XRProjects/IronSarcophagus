@@ -83,7 +83,7 @@ namespace IronSarcophagus.Tank.Gunner
             // 착탄 지점에서 피격 대상 탐색
             // 우선순위 1: 적 유닛 (주 타겟)
             // 우선순위 2: 아군 전차 TankStatus (오사 or 적 전차 시나리오 대비)
-            Collider[] hits = Physics.OverlapSphere(impactPoint, 0.3f);
+            Collider[] hits = Physics.OverlapSphere(impactPoint, GameConst.Tank.ImpactDetectionRadius);
             foreach (var hit in hits)
             {
                 if (hit.TryGetComponent<IDamageable>(out var enemy))

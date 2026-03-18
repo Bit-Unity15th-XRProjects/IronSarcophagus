@@ -7,6 +7,29 @@ namespace IronSarcophagus.Core
     /// </summary>
     public static class GameConst
     {
+        // ─── 물리 ──────────────────────────────────────────────────
+        public static class Physics
+        {
+            /// <summary>중력 가속도 (m/s²). 탄도 시뮬레이션 전반에서 사용.</summary>
+            public const float Gravity = 9.81f;
+        }
+
+        // ─── 탄도 계산 ─────────────────────────────────────────────
+        public static class Ballistic
+        {
+            /// <summary>비행 시간 계산 시 시뮬레이션 시간 스텝(초). BallisticCalc.CalculateTimeOfFlight().</summary>
+            public const float FlightTimeStep = 0.02f;
+
+            /// <summary>비행 시간 계산 최대 반복 횟수. 무한 루프 방지.</summary>
+            public const int FlightMaxSteps = 500;
+
+            /// <summary>탄도 궤적 시뮬레이션 시간 스텝(초). BallisticCalc.SimulateTrajectory().</summary>
+            public const float TrajectoryTimeStep = 0.05f;
+
+            /// <summary>탄종 미설정 시 사용하는 기본 포구 속도 폴백(m/s).</summary>
+            public const float DefaultMuzzleVelocity = 200f;
+        }
+
         // ─── 전차 ──────────────────────────────────────────────────
         public static class Tank
         {
@@ -16,6 +39,9 @@ namespace IronSarcophagus.Core
             /// TankStatus.OnNetworkSpawn() 에서 사용.
             /// </summary>
             public const float InitialHPPenalty = 20f;
+
+            /// <summary>착탄 지점 주변 피격 대상 탐색 반경(m). FireSystem.ApplyHit()에서 사용.</summary>
+            public const float ImpactDetectionRadius = 0.3f;
         }
 
         // ─── 탄약 ──────────────────────────────────────────────────
@@ -31,11 +57,20 @@ namespace IronSarcophagus.Core
         // ─── 적 AI ─────────────────────────────────────────────────
         public static class Enemy
         {
-            /// <summary>
-            /// 투사체 스폰 직후 물리 안정화 대기 시간(초).
-            /// EnemyProjectile 초기화 코루틴에서 사용.
-            /// </summary>
+            /// <summary>투사체 스폰 직후 물리 안정화 대기 시간(초). EnemyProjectile 초기화 코루틴.</summary>
             public const float ProjectilePhysicsSettleDelay = 0.1f;
+
+            /// <summary>NavMesh.SamplePosition 탐색 반경(m). WaveManager 스폰 위치 보정.</summary>
+            public const float NavMeshSampleRadius = 5f;
+
+            /// <summary>경량 차량에서 보병 하차 시 우측 오프셋(m). EnemyLightVehicle.</summary>
+            public const float InfantrySpawnRightOffset = 2f;
+
+            /// <summary>경량 차량에서 보병 하차 시 상단 오프셋(m). EnemyLightVehicle.</summary>
+            public const float InfantrySpawnUpOffset = 0.1f;
+
+            /// <summary>대전차 보병 총구 높이 오프셋(m). 총구 포인트 미설정 시 폴백.</summary>
+            public const float MuzzleHeightOffset = 1.5f;
         }
 
         // ─── 디버그 ────────────────────────────────────────────────

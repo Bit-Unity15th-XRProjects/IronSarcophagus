@@ -1,6 +1,7 @@
 using System;
-using UnityEngine;
+using IronSarcophagus.Core;
 using IronSarcophagus.Tank;
+using UnityEngine;
 
 namespace IronSarcophagus.Tank.Gunner
 {
@@ -53,8 +54,8 @@ namespace IronSarcophagus.Tank.Gunner
         {
             if (_currentAmmo == null) return 0f;
 
-            const float dt = 0.02f;
-            const int maxSteps = 500;
+            const float dt = GameConst.Ballistic.FlightTimeStep;
+            const int maxSteps = GameConst.Ballistic.FlightMaxSteps;
             Vector3 pos = muzzlePos;
             Vector3 vel = (targetPos - muzzlePos).normalized * _currentAmmo.MuzzleVelocity;
             float closestDist = float.MaxValue;
@@ -62,7 +63,7 @@ namespace IronSarcophagus.Tank.Gunner
 
             for (int i = 0; i < maxSteps; i++)
             {
-                vel += Vector3.down * 9.81f * dt;
+                vel += Vector3.down * GameConst.Physics.Gravity * dt;
                 pos += vel * dt;
                 time += dt;
 
@@ -90,14 +91,14 @@ namespace IronSarcophagus.Tank.Gunner
             Vector3[] points = new Vector3[steps];
             Vector3 pos = muzzlePos;
             Vector3 vel = muzzleDir * _currentAmmo.MuzzleVelocity;
-            float dt = 0.05f;
+            float dt = GameConst.Ballistic.TrajectoryTimeStep;
 
             for(int i = 0; i < steps; i++)
             {
                 points[i] = pos;
 
                 Vector3 nextPos = pos + vel * dt;
-                vel += Vector3.down * 9.81f * dt;
+                vel += Vector3.down * GameConst.Physics.Gravity * dt;
 
                 if(i > 0 && Physics.Linecast(points[i - 1], nextPos, _hitMask)){
                     //0 ~ i
@@ -118,7 +119,7 @@ namespace IronSarcophagus.Tank.Gunner
         /// <summary>현재 탄종의 포구 속도(m/s)를 반환한다. 시각 발사체 속도 설정에 사용.</summary>
         public float GetCurrentMuzzleVelocity()
         {
-            return _currentAmmo?.MuzzleVelocity ?? 200f;
+            return _currentAmmo?.MuzzleVelocity ?? GameConst.Ballistic.DefaultMuzzleVelocity;
         }
     }
 }

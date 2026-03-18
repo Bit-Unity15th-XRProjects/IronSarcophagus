@@ -1,7 +1,8 @@
 using System;
 using System.Collections;
-using UnityEngine;
+using IronSarcophagus.Core;
 using IronSarcophagus.Tank;
+using UnityEngine;
 
 namespace IronSarcophagus.Enemy
 {
@@ -141,7 +142,7 @@ namespace IronSarcophagus.Enemy
 
             Vector3 muzzlePos = _muzzlePoint != null
                 ? _muzzlePoint.position
-                : transform.position + Vector3.up * 1.5f;
+                : transform.position + Vector3.up * GameConst.Enemy.MuzzleHeightOffset;
 
             // 전차 중심부를 조준 (+ Vector3.up으로 지면 아래 발사 방지)
             Vector3 rawDir  = (_target.position + Vector3.up - muzzlePos).normalized;

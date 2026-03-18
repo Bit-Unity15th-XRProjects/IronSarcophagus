@@ -1,6 +1,7 @@
 using System.Collections;
-using UnityEngine;
+using IronSarcophagus.Core;
 using Unity.Netcode;
+using UnityEngine;
 
 namespace IronSarcophagus.Enemy
 {
@@ -79,8 +80,8 @@ namespace IronSarcophagus.Enemy
                 if (IsDead) yield break;  // 하차 도중 파괴 → 즉시 중단
 
                 Vector3 spawnPos = transform.position
-                                 + transform.right * 2f
-                                 + Vector3.up * 0.1f;
+                                 + transform.right * GameConst.Enemy.InfantrySpawnRightOffset
+                                 + Vector3.up      * GameConst.Enemy.InfantrySpawnUpOffset;
 
                 var go     = Instantiate(prefab, spawnPos, Quaternion.identity);
                 var netObj = go.GetComponent<NetworkObject>();
