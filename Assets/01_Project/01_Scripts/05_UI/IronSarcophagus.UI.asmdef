@@ -5,7 +5,8 @@
         "IronSarcophagus.Core",
         "IronSarcophagus.Tank",
         "IronSarcophagus.Network",
-        "Unity.Netcode.Runtime"
+        "Unity.Netcode.Runtime",
+        "Unity.XR.CoreUtils"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
