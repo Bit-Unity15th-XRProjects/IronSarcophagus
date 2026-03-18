@@ -1,4 +1,5 @@
 using System;
+using IronSarcophagus.Core;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.AI;
@@ -15,7 +16,7 @@ namespace IronSarcophagus.Enemy
     ///   - TankStatus  → TakeDamageServerRpc() (서브클래스에서 호출)
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
-    public abstract class EnemyBase : NetworkBehaviour
+    public abstract class EnemyBase : NetworkBehaviour, IDamageable
     {
         [Header("HP")]
         [SerializeField] protected float _maxHP = 100f;

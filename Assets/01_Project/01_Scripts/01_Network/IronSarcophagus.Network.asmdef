@@ -5,7 +5,8 @@
         "IronSarcophagus.Core",
         "Unity.Netcode.Runtime",
         "Unity.Services.Authentication",
-        "Unity.Services.Multiplayer"
+        "Unity.Services.Multiplayer",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

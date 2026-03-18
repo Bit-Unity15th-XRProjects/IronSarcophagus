@@ -1,7 +1,7 @@
 using System.Collections;
-using UnityEngine;
+using IronSarcophagus.Core;
 using IronSarcophagus.Tank;
-using IronSarcophagus.Enemy;
+using UnityEngine;
 
 namespace IronSarcophagus.Tank.Gunner
 {
@@ -86,7 +86,7 @@ namespace IronSarcophagus.Tank.Gunner
             Collider[] hits = Physics.OverlapSphere(impactPoint, 0.3f);
             foreach (var hit in hits)
             {
-                if (hit.TryGetComponent<EnemyBase>(out var enemy))
+                if (hit.TryGetComponent<IDamageable>(out var enemy))
                 {
                     enemy.TakeDamage(damage);
                     break;
