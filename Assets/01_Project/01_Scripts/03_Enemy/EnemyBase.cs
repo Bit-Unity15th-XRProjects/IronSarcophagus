@@ -74,12 +74,15 @@ namespace IronSarcophagus.Enemy
 
         /// <summary>
         /// 피해를 적용한다. 서버에서만 호출.
-        /// (플레이어 전차가 아니라 이 유닛이 받는 피해)
+        /// 기본 구현은 BaseDamage를 그대로 사용한다 (각도 무시).
+        /// EnemyTank 등 서브클래스에서 오버라이드하여 각도·관통 판정을 추가한다.
         /// </summary>
-        public void TakeDamage(float amount)
+        public virtual void TakeDamage(DamageInfo info)
         {
-            if (!IsServer || IsDead) return;
-            _currentHP = Mathf.Max(0f, _currentHP - amount);
+            if (IsDead) return;
+            // NGO 실행 중일 때만 서버 권한 체크. 에디터 단독 테스트(IsSpawned=false)는 통과.
+            if (IsSpawned && !IsServer) return;
+            _currentHP = Mathf.Max(0f, _currentHP - info.BaseDamage);
             if (_currentHP <= 0f)
                 Die();
         }

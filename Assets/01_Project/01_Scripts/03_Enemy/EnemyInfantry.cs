@@ -42,10 +42,13 @@ namespace IronSarcophagus.Enemy
         [SerializeField] private float _maxSpreadAngle = 20f;
 
         [Header("투사체 (AntiTank 전용)")]
-        [Tooltip("EnemyProjectile 컴포넌트가 붙은 프리팹")]
-        [SerializeField] private GameObject _projectilePrefab;
+        [SerializeField] private ProjectileType _projectileType  = ProjectileType.EnemyATRocket;
         [Tooltip("발사 위치 Transform. 미설정 시 머리 위치 자동 계산")]
-        [SerializeField] private Transform  _muzzlePoint;
+        [SerializeField] private Transform      _muzzlePoint;
+        [Tooltip("투사체 속도 (m/s)")]
+        [SerializeField] private float          _projectileSpeed = 60f;
+        [Tooltip("Hitscan Raycast 대상 레이어 (플레이어 전차 등)")]
+        [SerializeField] private LayerMask      _hitMask;
 
         /// <summary>소총병이 수리를 방해할 때 발행. LJY RepairInteraction이 구독.</summary>
         public event Action OnRepairBlocked;
@@ -134,23 +137,34 @@ namespace IronSarcophagus.Enemy
 
         private void AntiTankAttack()
         {
-            if (_projectilePrefab == null)
-            {
-                Debug.LogWarning($"[EnemyInfantry] {name}: _projectilePrefab이 설정되지 않았습니다.");
-                return;
-            }
-
             Vector3 muzzlePos = _muzzlePoint != null
                 ? _muzzlePoint.position
                 : transform.position + Vector3.up * GameConst.Enemy.MuzzleHeightOffset;
 
-            // 전차 중심부를 조준 (+ Vector3.up으로 지면 아래 발사 방지)
             Vector3 rawDir  = (_target.position + Vector3.up - muzzlePos).normalized;
             Vector3 fireDir = ApplySpread(rawDir, _accuracy, _maxSpreadAngle);
 
-            var go = Instantiate(_projectilePrefab, muzzlePos, Quaternion.LookRotation(fireDir));
-            if (go.TryGetComponent<EnemyProjectile>(out var proj))
-                proj.Init(_attackDamage);
+            // 연출 — 풀에서 투사체 생성
+            ProjectilePoolManager.Instance?.Get(_projectileType, muzzlePos, Quaternion.LookRotation(fireDir), fireDir * _projectileSpeed);
+
+            // 판정 — Hitscan
+            if (!Physics.Raycast(muzzlePos, fireDir, out RaycastHit hit, _attackRange * 2f, _hitMask)) return;
+
+            float tof  = Vector3.Distance(muzzlePos, hit.point) / _projectileSpeed;
+            var   info = new DamageInfo
+            {
+                BaseDamage    = _attackDamage,
+                HitPoint      = hit.point,
+                HitNormal     = hit.normal,
+                ProjectileDir = fireDir,
+            };
+            StartCoroutine(ApplyDamageAfterFlight(info, tof));
+        }
+
+        private IEnumerator ApplyDamageAfterFlight(DamageInfo info, float delay)
+        {
+            yield return new WaitForSeconds(delay);
+            SplashDamageUtils.Apply(info, default);
         }
 
         protected override void Die()

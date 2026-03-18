@@ -42,6 +42,18 @@ namespace IronSarcophagus.Core
 
             /// <summary>착탄 지점 주변 피격 대상 탐색 반경(m). FireSystem.ApplyHit()에서 사용.</summary>
             public const float ImpactDetectionRadius = 0.3f;
+
+            /// <summary>
+            /// 관통 실패(도탄) 시 충격파로 전달되는 데미지 배율.
+            /// TankStatus.TakeDamage()에서 Hull/Turret 피격 시 관통 실패 조건에 적용.
+            /// </summary>
+            public const float RicochetDamageMult = 0.05f;
+
+            /// <summary>
+            /// 전방/후방 판정 dot product 임계값.
+            /// dot(hitNormal, tankForward) &gt; threshold → 전방, &lt; -threshold → 후방, 그 외 → 측면
+            /// </summary>
+            public const float ArmorFaceDotThreshold = 0.5f;
         }
 
         // ─── 탄약 ──────────────────────────────────────────────────
@@ -71,6 +83,19 @@ namespace IronSarcophagus.Core
 
             /// <summary>대전차 보병 총구 높이 오프셋(m). 총구 포인트 미설정 시 폴백.</summary>
             public const float MuzzleHeightOffset = 1.5f;
+
+            // ─── 적 전차 피격 판정 ─────────────────────────────────
+            /// <summary>관통 실패(도탄) 시 전달되는 충격파 데미지 배율.</summary>
+            public const float RicochetDamageMult = 0.1f;
+
+            /// <summary>HEAT 탄 관통 시 유폭 발생 확률 (0~1).</summary>
+            public const float HeatAmmoRackChance = 0.35f;
+
+            /// <summary>APFSDS 탄 관통 시 유폭 발생 확률 (0~1).</summary>
+            public const float ApfsdsAmmoRackChance = 0.15f;
+
+            /// <summary>적 전차 기본 장갑 두께 (mm). Inspector에서 재설정 가능.</summary>
+            public const float DefaultArmorThicknessMm = 80f;
         }
 
         // ─── 디버그 ────────────────────────────────────────────────

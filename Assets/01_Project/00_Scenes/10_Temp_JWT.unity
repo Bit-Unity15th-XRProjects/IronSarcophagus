@@ -1083,8 +1083,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 468290026}
+  - component: {fileID: 468290027}
   m_Layer: 0
-  m_Name: ProjectilePooler
+  m_Name: ProjectilePoolManager
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1105,6 +1106,34 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &468290027
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 468290025}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d69e0a9809b3f2b42b91f3b484a6ad5f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: IronSarcophagus.Tank::IronSarcophagus.Tank.ProjectilePoolManager
+  _configs:
+  - Type: 0
+    Prefab: {fileID: 6607973727577314631, guid: 86ebbe5d138ef2f419d1f10cad886c56,
+      type: 3}
+    DefaultCapacity: 5
+    MaxSize: 10
+  - Type: 1
+    Prefab: {fileID: 6607973727577314631, guid: 86ebbe5d138ef2f419d1f10cad886c56,
+      type: 3}
+    DefaultCapacity: 5
+    MaxSize: 20
+  - Type: 2
+    Prefab: {fileID: 3987416620784986041, guid: ffcb727a4c3306a4aa707f0a5492e432,
+      type: 3}
+    DefaultCapacity: 5
+    MaxSize: 30
 --- !u!1 &473685991
 GameObject:
   m_ObjectHideFlags: 0
@@ -1530,30 +1559,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 589182716}
   m_CullTransparentMesh: 1
---- !u!114 &623301396 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 756691226766517429, guid: 541123dd7bcb45d4eadcc7de4849ab20,
-    type: 3}
-  m_PrefabInstance: {fileID: 1266631054}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 64f7ab57b26b27845b8eeeb9296c5cd2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::IronSarcophagus.Tank.Gunner.BallisticCalc
---- !u!114 &623301397 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 3608614593660509297, guid: 541123dd7bcb45d4eadcc7de4849ab20,
-    type: 3}
-  m_PrefabInstance: {fileID: 1266631054}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 18ae13fdec6f32d4081fe1c391e21b17, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::IronSarcophagus.Tank.Gunner.AimController
 --- !u!1 &681157373
 GameObject:
   m_ObjectHideFlags: 0
@@ -3590,12 +3595,12 @@ MonoBehaviour:
     lightVehiclePrefabs:
     - {fileID: 2707668148606089386, guid: e13c5b81b2f84cc46bb820a26e49da3b, type: 3}
     tankPrefabs:
-    - {fileID: 6524233520758044366, guid: 8e47200341ea4904aa035c6100777cd1, type: 3}
-    - {fileID: 6524233520758044366, guid: 8e47200341ea4904aa035c6100777cd1, type: 3}
+    - {fileID: 5724111681583870622, guid: c13e60d257955f24392056921b594aec, type: 3}
+    - {fileID: 5724111681583870622, guid: c13e60d257955f24392056921b594aec, type: 3}
     spawnInterval: 0.5
     infantryHeightOffset: 0
     lightVehicleHeightOffset: 5
-    tankHeightOffset: 3
+    tankHeightOffset: 5
   _spawnPoints:
   - {fileID: 729903889}
   - {fileID: 474460859}
@@ -3920,45 +3925,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 103610258700781368, guid: 541123dd7bcb45d4eadcc7de4849ab20,
-        type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 271724423504012680, guid: 541123dd7bcb45d4eadcc7de4849ab20,
         type: 3}
       propertyPath: GlobalObjectIdHash
       value: 2331532109
-      objectReference: {fileID: 0}
-    - target: {fileID: 312720171888252805, guid: 541123dd7bcb45d4eadcc7de4849ab20,
-        type: 3}
-      propertyPath: m_AnchorMax.x
-      value: 0.06
-      objectReference: {fileID: 0}
-    - target: {fileID: 312720171888252805, guid: 541123dd7bcb45d4eadcc7de4849ab20,
-        type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 806560237051707258, guid: 541123dd7bcb45d4eadcc7de4849ab20,
-        type: 3}
-      propertyPath: m_AnchorMax.x
-      value: 0.06
-      objectReference: {fileID: 0}
-    - target: {fileID: 806560237051707258, guid: 541123dd7bcb45d4eadcc7de4849ab20,
-        type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3464259283010198356, guid: 541123dd7bcb45d4eadcc7de4849ab20,
-        type: 3}
-      propertyPath: m_AnchorMax.x
-      value: 0.06
-      objectReference: {fileID: 0}
-    - target: {fileID: 3464259283010198356, guid: 541123dd7bcb45d4eadcc7de4849ab20,
-        type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4842480309330178724, guid: 541123dd7bcb45d4eadcc7de4849ab20,
         type: 3}
@@ -3968,7 +3938,7 @@ PrefabInstance:
     - target: {fileID: 4842480309330178724, guid: 541123dd7bcb45d4eadcc7de4849ab20,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 3.6231766
+      value: 5.26
       objectReference: {fileID: 0}
     - target: {fileID: 4842480309330178724, guid: 541123dd7bcb45d4eadcc7de4849ab20,
         type: 3}
@@ -4015,49 +3985,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Tank_JWT
       objectReference: {fileID: 0}
-    - target: {fileID: 5807794793538974402, guid: 541123dd7bcb45d4eadcc7de4849ab20,
-        type: 3}
-      propertyPath: m_Enabled
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7099657220472055727, guid: 541123dd7bcb45d4eadcc7de4849ab20,
-        type: 3}
-      propertyPath: m_CullingMask.m_Bits
-      value: 1527
-      objectReference: {fileID: 0}
-    - target: {fileID: 7429565645344336134, guid: 541123dd7bcb45d4eadcc7de4849ab20,
-        type: 3}
-      propertyPath: m_AnchorMax.x
-      value: 0.06
-      objectReference: {fileID: 0}
-    - target: {fileID: 7429565645344336134, guid: 541123dd7bcb45d4eadcc7de4849ab20,
-        type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 8135979100017465562, guid: 541123dd7bcb45d4eadcc7de4849ab20,
-        type: 3}
-      propertyPath: _barrelLoader
-      value: 
-      objectReference: {fileID: 1470312751}
-    - target: {fileID: 8404851175637409253, guid: 541123dd7bcb45d4eadcc7de4849ab20,
-        type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects:
-    - {fileID: 8404851175637409253, guid: 541123dd7bcb45d4eadcc7de4849ab20, type: 3}
+    m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 1521414380209240035, guid: 541123dd7bcb45d4eadcc7de4849ab20,
-        type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1470312750}
-    - targetCorrespondingSourceObject: {fileID: 1521414380209240035, guid: 541123dd7bcb45d4eadcc7de4849ab20,
-        type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1470312751}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 541123dd7bcb45d4eadcc7de4849ab20, type: 3}
 --- !u!4 &1266631055 stripped
 Transform:
@@ -5274,77 +5205,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1414779942}
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
---- !u!1 &1470312745 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 1521414380209240035, guid: 541123dd7bcb45d4eadcc7de4849ab20,
-    type: 3}
-  m_PrefabInstance: {fileID: 1266631054}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1470312750
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1470312745}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 60523e0647cc6ab43acc73cb266a32a7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.Interactors.XRSocketInteractor
-  m_InteractionManager: {fileID: 0}
-  m_InteractionLayers:
-    m_Bits: 4294967295
-  m_Handedness: 0
-  m_AttachTransform: {fileID: 0}
-  m_KeepSelectedTargetValid: 1
-  m_DisableVisualsWhenBlockedInGroup: 1
-  m_StartingSelectedInteractable: {fileID: 0}
-  m_StartingTargetFilter: {fileID: 0}
-  m_AutoFindParentInteractableInHierarchy: 0
-  m_ParentInteractableObject: {fileID: 0}
-  m_HoverEntered:
-    m_PersistentCalls:
-      m_Calls: []
-  m_HoverExited:
-    m_PersistentCalls:
-      m_Calls: []
-  m_SelectEntered:
-    m_PersistentCalls:
-      m_Calls: []
-  m_SelectExited:
-    m_PersistentCalls:
-      m_Calls: []
-  m_StartingHoverFilters: []
-  m_StartingSelectFilters: []
-  m_ShowInteractableHoverMeshes: 1
-  m_InteractableHoverMeshMaterial: {fileID: 0}
-  m_InteractableCantHoverMeshMaterial: {fileID: 0}
-  m_SocketActive: 1
-  m_InteractableHoverScale: 1
-  m_RecycleDelayTime: 1
-  m_HoverSocketSnapping: 0
-  m_SocketSnappingRadius: 0.1
-  m_SocketScaleMode: 0
-  m_FixedScale: {x: 1, y: 1, z: 1}
-  m_TargetBoundsSize: {x: 1, y: 1, z: 1}
---- !u!114 &1470312751
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1470312745}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b59c864c8590bdb4dbf8817e7e0d8cb5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::IronSarcophagus.Tank.Gunner.BarrelLoader
-  aimController: {fileID: 623301397}
-  ballisticCalc: {fileID: 623301396}
-  _debugAmmo1: {fileID: 11400000, guid: d2bec4f3d3a35b849abe37de6bd82ae8, type: 2}
-  _debugAmmo2: {fileID: 11400000, guid: 147abcd4a6698e84c9056cda4ff4ab63, type: 2}
-  _debugAmmo3: {fileID: 11400000, guid: 8cd31a5fff65dbb4cbfc5f04f4a8e3ec, type: 2}
 --- !u!1 &1599913048
 GameObject:
   m_ObjectHideFlags: 0
@@ -5917,7 +5777,7 @@ Transform:
   m_GameObject: {fileID: 1757566524}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 1000, y: 0, z: 1000}
+  m_LocalPosition: {x: 1000, y: 0, z: 1400}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -6358,6 +6218,10 @@ PrefabInstance:
     - target: {fileID: 1767192434, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
       value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 1767192437, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
+      propertyPath: m_Enabled
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1767192439, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
       propertyPath: m_Depth

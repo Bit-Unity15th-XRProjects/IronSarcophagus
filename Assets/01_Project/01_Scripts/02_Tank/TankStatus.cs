@@ -9,23 +9,40 @@ namespace IronSarcophagus.Tank
     /// 전차의 부위별 HP 및 고장 상태를 관리한다.
     /// NetworkBehaviour로 서버 권한으로 동기화된다.
     ///
-    /// 게임 오버 조건: Turret 또는 Track 중 하나라도 HP 0 → OnDestroyed 발생
+    /// 부위별 특성:
+    ///   - Hull   : 최고 내구도. 전방/측면/후방 방향별 장갑. HP 0 → 전차 파괴 (Critical)
+    ///   - Turret : 전방/측면/후방 방향별 장갑. HP 0 → 전차 파괴 (Critical)
+    ///   - AmmoRack : 탄약고. HP 0 → 유폭으로 전차 파괴 (Critical). 파손 시 장전 불가
+    ///   - Engine : 기능 상실 (이동 불가). 게임 오버 아님
+    ///   - Barrel : 기능 상실 (조준 불가). 게임 오버 아님
+    ///   - Track  : 기능 상실 (이동 불가). 게임 오버 아님
     ///
-    /// 의존 관계:
-    ///   - FireSystem (Gunner) → TakeDamageServerRpc() 호출
-    ///   - TankRepairUI        → RepairPartServerRpc() 호출
-    ///   - GunnerHUD, EnemyAI → OnPartHPChanged / OnDestroyed 구독
+    /// 피격 흐름 (Hull / Turret):
+    ///   1. ArmorProfile.GetThickness(hitNormal, tankForward) → 면 방향별 장갑 두께 결정
+    ///   2. DamageInfo.EffectivePenetrationMm (cos 감쇠) >= 장갑 두께 → 관통 → BaseDamage 적용
+    ///   3. 관통 실패 → BaseDamage * GameConst.Tank.RicochetDamageMult (충격파만)
+    ///
+    /// 피격 흐름 (기타 부위):
+    ///   cos(angle) 배율만 적용하여 BaseDamage 차감.
     /// </summary>
-    public class TankStatus : NetworkBehaviour
+    public class TankStatus : NetworkBehaviour, IDamageable
     {
         // ─── Critical 부위 정의 ───────────────────────────────────
-        /// <summary>이 중 하나라도 HP 0 → 게임 오버</summary>
-        private const TankPart CriticalParts = TankPart.Turret | TankPart.Track;
+        private const TankPart CriticalParts = TankPart.Hull | TankPart.Turret | TankPart.AmmoRack;
 
         // ─── 설정값 ──────────────────────────────────────────────
         [Header("Part HP")]
-        [SerializeField] private float _maxPartHP    = 50f;
-        [SerializeField] private float _repairAmount =  5f;  // 1회 수리 회복량
+        [Tooltip("엔진/포탑/포신/장전기/궤도의 최대 HP")]
+        [SerializeField] private float _maxPartHP  = 50f;
+        [Tooltip("차체(Hull) 최대 HP. 다른 부위보다 높게 설정 권장.")]
+        [SerializeField] private float _maxHullHP  = 120f;
+        [SerializeField] private float _repairAmount = 5f;
+
+        [Header("Hull 장갑 (mm)")]
+        [SerializeField] private ArmorProfile _hullArmor   = new ArmorProfile { FrontMm = 120f, SideMm = 60f, RearMm = 40f };
+
+        [Header("Turret 장갑 (mm)")]
+        [SerializeField] private ArmorProfile _turretArmor = new ArmorProfile { FrontMm = 100f, SideMm = 60f, RearMm = 40f };
 
         // ─── 네트워크 변수 ────────────────────────────────────────
         private NetworkVariable<TankPart> _breakdown = new NetworkVariable<TankPart>(
@@ -39,27 +56,25 @@ namespace IronSarcophagus.Tank
             NetworkVariableWritePermission.Server);
 
         // ─── 이벤트 ──────────────────────────────────────────────
-        /// <summary>부위 HP가 변경될 때 전체 PartHPState 전달</summary>
         public event Action<PartHPState> OnPartHPChanged;
-        /// <summary>Critical 부위(Turret / Track) HP 0 → 게임 오버</summary>
         public event Action OnDestroyed;
 
         // ─── 프로퍼티 ─────────────────────────────────────────────
         public float       MaxPartHP  => _maxPartHP;
+        public float       MaxHullHP  => _maxHullHP;
         public TankPart    Breakdown  => _breakdown.Value;
         public PartHPState PartHP     => _partHP.Value;
-        /// <summary>Critical 부위 중 하나라도 파손되면 true</summary>
         public bool IsDestroyed => (_breakdown.Value & CriticalParts) != TankPart.None;
 
         // ─── 생애주기 ─────────────────────────────────────────────
         public override void OnNetworkSpawn()
         {
             if (IsServer)
-                _partHP.Value = PartHPState.Full(_maxPartHP - GameConst.Tank.InitialHPPenalty);
+                _partHP.Value = PartHPState.Full(
+                    _maxPartHP - GameConst.Tank.InitialHPPenalty,
+                    _maxHullHP - GameConst.Tank.InitialHPPenalty);
 
             _partHP.OnValueChanged += HandlePartHPChanged;
-
-            // OnEnable이 먼저 실행된 경우를 대비해 현재 값으로 초기 갱신 강제 발생
             OnPartHPChanged?.Invoke(_partHP.Value);
         }
 
@@ -68,13 +83,29 @@ namespace IronSarcophagus.Tank
             _partHP.OnValueChanged -= HandlePartHPChanged;
         }
 
-        // ─── 공개 API ─────────────────────────────────────────────
+        // ─── IDamageable 구현 ─────────────────────────────────────
 
         /// <summary>
-        /// 지정 부위에 데미지를 적용한다.
-        /// 부위 HP가 0이 되면 Breakdown 플래그가 설정되고,
-        /// Critical 부위(Turret / Track)이면 OnDestroyed를 발생시킨다.
+        /// Hull / Turret : 방향별 장갑 두께 + 관통 판정 후 데미지 결정.
+        /// 기타 부위     : cos(angle) 배율 적용 후 데미지 결정.
+        /// 계산 완료 후 TakeDamageServerRpc 호출.
         /// </summary>
+        public void TakeDamage(DamageInfo info)
+        {
+            TankPart part = info.HitPart != TankPart.None ? info.HitPart : TankPart.Turret;
+
+            float finalDamage = CalculateFinalDamage(info, part);
+
+            if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
+                TakeDamageServerRpc(finalDamage, part);
+#if UNITY_EDITOR
+            else
+                ApplyDamageEditor(finalDamage, part);
+#endif
+        }
+
+        // ─── 공개 API ─────────────────────────────────────────────
+
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
         public void TakeDamageServerRpc(float amount, TankPart targetPart = TankPart.None)
         {
@@ -94,41 +125,61 @@ namespace IronSarcophagus.Tank
             }
         }
 
-        /// <summary>
-        /// 지정 부위를 수리한다. 부위 HP를 복원하고 Breakdown 플래그를 해제한다.
-        /// </summary>
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
         public void RepairPartServerRpc(TankPart part)
         {
             if (part == TankPart.None) return;
 
+            float maxHP = part == TankPart.Hull ? _maxHullHP : _maxPartHP;
             var state   = _partHP.Value;
-            float newHP = Mathf.Min(_maxPartHP, state.Get(part) + _repairAmount);
+            float newHP = Mathf.Min(maxHP, state.Get(part) + _repairAmount);
             state.Set(part, newHP);
             _partHP.Value = state;
 
-            // HP가 0 초과로 회복되면 Breakdown 해제
             if (newHP > 0f)
                 _breakdown.Value &= ~part;
         }
 
 #if UNITY_EDITOR
-        /// <summary>
-        /// 에디터 단독 테스트용 — NGO 없이 직접 데미지를 적용한다.
-        /// EnemyProjectile 등 피격 코드에서 NGO 미실행 시 호출.
-        /// </summary>
         public void ApplyDamageEditor(float amount, TankPart targetPart = TankPart.Turret)
         {
-            // NetworkVariable을 직접 쓸 수 없으므로 이벤트만 발행
-            var state = PartHPState.Full(_maxPartHP);
+            var state = PartHPState.Full(_maxPartHP, _maxHullHP);
             float newHP = Mathf.Max(0f, state.Get(targetPart) - amount);
             state.Set(targetPart, newHP);
             OnPartHPChanged?.Invoke(state);
-            Debug.Log($"[TankStatus][EDITOR] {name} {targetPart} 부위 {amount} 데미지 적용");
+            UnityEngine.Debug.Log($"[TankStatus][EDITOR] {name} {targetPart} 부위 {amount} 데미지 적용");
         }
 #endif
 
         // ─── 내부 ─────────────────────────────────────────────────
+
+        /// <summary>
+        /// 부위별 최종 데미지를 계산한다.
+        /// Hull / Turret : 방향별 장갑 + 관통 판정
+        /// 기타 부위     : cos(angle) 배율만 적용
+        /// </summary>
+        private float CalculateFinalDamage(DamageInfo info, TankPart part)
+        {
+            if (part == TankPart.Hull || part == TankPart.Turret)
+            {
+                ArmorProfile armor = part == TankPart.Hull ? _hullArmor : _turretArmor;
+                float thickness    = armor.GetThickness(info.HitNormal, transform.forward);
+
+                bool penetrated = info.PenetrationMm <= 0f ||
+                                  info.EffectivePenetrationMm >= thickness;
+
+                return penetrated
+                    ? info.BaseDamage
+                    : info.BaseDamage * GameConst.Tank.RicochetDamageMult;
+            }
+
+            // 기타 부위: 각도 감쇠만 적용
+            float cosAngle = info.ProjectileDir.sqrMagnitude > 0f
+                ? Mathf.Clamp01(Vector3.Dot(-info.ProjectileDir, info.HitNormal))
+                : 1f;
+            return info.BaseDamage * cosAngle;
+        }
+
         private void HandlePartHPChanged(PartHPState previous, PartHPState current)
             => OnPartHPChanged?.Invoke(current);
     }
@@ -136,42 +187,75 @@ namespace IronSarcophagus.Tank
     // ══════════════════════════════════════════════════════════════════════════
 
     /// <summary>
-    /// 전차 부위 식별 플래그. 고장 여부 및 수리 대상 지정에 함께 사용한다.
+    /// Hull / Turret의 방향별 장갑 두께 프로파일.
+    /// 전방 &gt; 측면 &gt; 후방 순으로 두껍게 설정하는 것을 권장한다.
+    ///
+    /// 전방/후방 판정 기준:
+    ///   dot(hitNormal, tankForward) > threshold  → 전방 피격
+    ///   dot(hitNormal, tankForward) &lt; -threshold → 후방 피격
+    ///   그 외                                    → 측면 피격
     /// </summary>
-    [Flags]
-    public enum TankPart
+    [Serializable]
+    public struct ArmorProfile
     {
-        None   = 0,
-        Engine = 1 << 0,   // 엔진    — 이동 불가
-        Turret = 1 << 1,   // 포탑    — Critical: 파손 시 게임 오버
-        Barrel = 1 << 2,   // 포신    — 조준 불가
-        Loader = 1 << 3,   // 장전기  — 장전 속도 저하
-        Track  = 1 << 4,   // 궤도    — Critical: 파손 시 게임 오버
+        [Tooltip("전방 장갑 두께 (mm)")]
+        public float FrontMm;
+        [Tooltip("측면 장갑 두께 (mm)")]
+        public float SideMm;
+        [Tooltip("후방 장갑 두께 (mm)")]
+        public float RearMm;
+
+        /// <summary>기본 Hull 장갑 프리셋. 전방 120 / 측면 60 / 후방 40.</summary>
+        public static ArmorProfile DefaultHull   => new ArmorProfile { FrontMm = 120f, SideMm = 60f, RearMm = 40f };
+        /// <summary>기본 Turret 장갑 프리셋. 전방 100 / 측면 60 / 후방 40.</summary>
+        public static ArmorProfile DefaultTurret => new ArmorProfile { FrontMm = 100f, SideMm = 60f, RearMm = 40f };
+
+        /// <summary>
+        /// hitNormal과 tankForward의 dot product로 피격 면을 결정하고 해당 두께를 반환한다.
+        /// dot &gt; threshold  → 전방 (전방 장갑)
+        /// dot &lt; -threshold → 후방 (후방 장갑)
+        /// 그 외            → 측면 (측면 장갑)
+        /// </summary>
+        public float GetThickness(Vector3 hitNormal, Vector3 tankForward)
+        {
+            float dot = Vector3.Dot(hitNormal, tankForward);
+            if (dot >  GameConst.Tank.ArmorFaceDotThreshold) return FrontMm;
+            if (dot < -GameConst.Tank.ArmorFaceDotThreshold) return RearMm;
+            return SideMm;
+        }
     }
 
     // ══════════════════════════════════════════════════════════════════════════
 
     /// <summary>
     /// 부위별 HP를 묶은 네트워크 직렬화 구조체.
+    /// TankPart 열거형은 Core.TankPart에 정의됨.
     /// </summary>
     public struct PartHPState : INetworkSerializable, IEquatable<PartHPState>
     {
         public float Engine;
         public float Turret;
         public float Barrel;
-        public float Loader;
+        public float AmmoRack;
         public float Track;
+        public float Hull;
 
-        public static PartHPState Full(float hp) =>
-            new PartHPState { Engine = hp, Turret = hp, Barrel = hp, Loader = hp, Track = hp };
+        /// <summary>모든 부위를 지정 HP로 초기화한다. Hull은 별도 HP를 사용한다.</summary>
+        public static PartHPState Full(float partHp, float hullHp) =>
+            new PartHPState
+            {
+                Engine = partHp, Turret = partHp, Barrel = partHp,
+                AmmoRack = partHp, Track  = partHp, Hull   = hullHp,
+            };
 
         public float Get(TankPart part) => part switch
         {
             TankPart.Engine => Engine,
             TankPart.Turret => Turret,
             TankPart.Barrel => Barrel,
-            TankPart.Loader => Loader,
+            TankPart.AmmoRack => AmmoRack,
             TankPart.Track  => Track,
+            TankPart.Hull   => Hull,
             _               => 0f
         };
 
@@ -182,8 +266,9 @@ namespace IronSarcophagus.Tank
                 case TankPart.Engine: Engine = value; break;
                 case TankPart.Turret: Turret = value; break;
                 case TankPart.Barrel: Barrel = value; break;
-                case TankPart.Loader: Loader = value; break;
+                case TankPart.AmmoRack: AmmoRack = value; break;
                 case TankPart.Track:  Track  = value; break;
+                case TankPart.Hull:   Hull   = value; break;
             }
         }
 
@@ -192,12 +277,14 @@ namespace IronSarcophagus.Tank
             serializer.SerializeValue(ref Engine);
             serializer.SerializeValue(ref Turret);
             serializer.SerializeValue(ref Barrel);
-            serializer.SerializeValue(ref Loader);
+            serializer.SerializeValue(ref AmmoRack);
             serializer.SerializeValue(ref Track);
+            serializer.SerializeValue(ref Hull);
         }
 
         public bool Equals(PartHPState other)
             => Engine == other.Engine && Turret == other.Turret &&
-               Barrel == other.Barrel && Loader == other.Loader && Track == other.Track;
+               Barrel == other.Barrel && AmmoRack == other.AmmoRack &&
+               Track  == other.Track  && Hull   == other.Hull;
     }
 }

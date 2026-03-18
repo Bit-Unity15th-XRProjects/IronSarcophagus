@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: HEAT
   m_EditorClassIdentifier: Assembly-CSharp::IronSarcophagus.Tank.AmmoData
   Type: 1
-  MuzzleVelocity: 150
-  Damage: 40
-  BlastRadius: 40
-  PenetrationMm: 30
+  MuzzleVelocity: 600
+  Damage: 60
+  BlastRadius: 2
+  PenetrationMm: 200

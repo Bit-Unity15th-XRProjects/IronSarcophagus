@@ -9,7 +9,7 @@
 //    └──────────────────────────────────────────────────────┘
 //    ┌─ Part Slots (5개 직접 추가) ─────────────────────────┐
 //    │  각 Slot 마다 설정:                                  │
-//    │    Part       : Engine / Turret / Barrel / Loader / Track │
+//    │    Part       : Engine / Turret / Barrel / AmmoRack / Track │
 //    │    Button     : 해당 부위 Button UI                  │
 //    │    Status Image : 색상이 바뀔 Image (버튼 배경 등)   │
 //    │    Hp Label   : "30 / 50" 표시할 TMP_Text (선택)     │
@@ -29,6 +29,7 @@
 // ============================================================
 
 using System;
+using IronSarcophagus.Core;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;

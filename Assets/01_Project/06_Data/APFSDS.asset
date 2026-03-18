@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: APFSDS
   m_EditorClassIdentifier: Assembly-CSharp::IronSarcophagus.Tank.AmmoData
   Type: 0
-  MuzzleVelocity: 200
-  Damage: 60
-  BlastRadius: 10
-  PenetrationMm: 100
+  MuzzleVelocity: 1000
+  Damage: 75
+  BlastRadius: 1
+  PenetrationMm: 250

@@ -121,6 +121,58 @@ namespace IronSarcophagus.Tank.Gunner
         {
             return _currentAmmo?.MuzzleVelocity ?? GameConst.Ballistic.DefaultMuzzleVelocity;
         }
+
+        /// <summary>현재 탄종의 관통력(mm)을 반환한다. DamageInfo 생성에 사용.</summary>
+        public float GetCurrentPenetrationMm() => _currentAmmo?.PenetrationMm ?? 0f;
+
+        /// <summary>현재 탄종의 폭발 반경(m)을 반환한다. DamageInfo 생성에 사용.</summary>
+        public float GetCurrentBlastRadius() => _currentAmmo?.BlastRadius ?? 0f;
+
+        /// <summary>현재 탄종 열거형을 반환한다. DamageInfo 생성에 사용.</summary>
+        public AmmoType GetCurrentAmmoType() => _currentAmmo?.Type ?? AmmoType.APFSDS;
+
+        /// <summary>
+        /// 포물선 탄도를 시뮬레이션하여 착탄 지점과 피격면 법선을 반환한다.
+        /// FireSystem이 DamageInfo를 구성할 때 사용한다.
+        /// SimulateTrajectory()와 동일한 경로를 사용하므로 시각 발사체 탄착점과 일치한다.
+        /// </summary>
+        /// <param name="muzzlePos">포구 위치</param>
+        /// <param name="muzzleDir">포구 방향 (normalized)</param>
+        /// <param name="impactPoint">착탄 세계 좌표 (실패 시 zero)</param>
+        /// <param name="hitNormal">피격면 법선 (실패 시 Vector3.up)</param>
+        /// <returns>착탄 성공 여부</returns>
+        public bool TryGetImpactData(Vector3 muzzlePos, Vector3 muzzleDir,
+            out Vector3 impactPoint, out Vector3 hitNormal)
+        {
+            impactPoint = Vector3.zero;
+            hitNormal   = Vector3.up;
+
+            if (_currentAmmo == null) return false;
+
+            const int maxSteps = 50;
+            float     dt       = GameConst.Ballistic.TrajectoryTimeStep;
+            Vector3   pos      = muzzlePos;
+            Vector3   vel      = muzzleDir * _currentAmmo.MuzzleVelocity;
+            Vector3   prevPos  = pos;
+
+            for (int i = 0; i < maxSteps; i++)
+            {
+                Vector3 nextPos = pos + vel * dt;
+                vel += Vector3.down * GameConst.Physics.Gravity * dt;
+
+                if (i > 0 && Physics.Linecast(prevPos, nextPos, out RaycastHit hit, _hitMask))
+                {
+                    impactPoint = hit.point;
+                    hitNormal   = hit.normal;
+                    return true;
+                }
+
+                prevPos = pos;
+                pos     = nextPos;
+            }
+
+            return false;
+        }
     }
 }
 
