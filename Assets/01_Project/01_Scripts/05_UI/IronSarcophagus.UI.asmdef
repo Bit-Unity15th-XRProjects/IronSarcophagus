@@ -1,0 +1,19 @@
+{
+    "name": "IronSarcophagus.UI",
+    "rootNamespace": "IronSarcophagus.UI",
+    "references": [
+        "IronSarcophagus.Core",
+        "IronSarcophagus.Tank",
+        "IronSarcophagus.Network",
+        "Unity.Netcode.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

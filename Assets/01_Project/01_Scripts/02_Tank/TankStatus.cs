@@ -1,4 +1,5 @@
 using System;
+using IronSarcophagus.Core;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -54,7 +55,7 @@ namespace IronSarcophagus.Tank
         public override void OnNetworkSpawn()
         {
             if (IsServer)
-                _partHP.Value = PartHPState.Full(_maxPartHP - 20);
+                _partHP.Value = PartHPState.Full(_maxPartHP - GameConst.Tank.InitialHPPenalty);
 
             _partHP.OnValueChanged += HandlePartHPChanged;
 

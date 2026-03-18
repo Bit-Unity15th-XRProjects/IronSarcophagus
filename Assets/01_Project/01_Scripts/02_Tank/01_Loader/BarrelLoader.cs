@@ -20,6 +20,7 @@
 // ============================================================
 
 using System;
+using IronSarcophagus.Core;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
@@ -163,7 +164,7 @@ namespace IronSarcophagus.Tank.Gunner
             if (aimController != null)
                 aimController.IsLoaded = true;
 
-            OnAmmoLoaded?.Invoke(data, int.MaxValue, int.MaxValue); // 디버그용 무한 잔탄
+            OnAmmoLoaded?.Invoke(data, GameConst.Debug.DebugAmmoCount, GameConst.Debug.DebugAmmoCount);
 
             Debug.Log($"[BarrelLoader] DEBUG 장전 → {data.name} ({data.Type})");
         }

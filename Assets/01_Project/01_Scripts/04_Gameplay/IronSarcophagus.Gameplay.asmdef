@@ -1,0 +1,19 @@
+{
+    "name": "IronSarcophagus.Gameplay",
+    "rootNamespace": "IronSarcophagus.Gameplay",
+    "references": [
+        "IronSarcophagus.Core",
+        "IronSarcophagus.Tank",
+        "IronSarcophagus.Enemy",
+        "Unity.Netcode.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

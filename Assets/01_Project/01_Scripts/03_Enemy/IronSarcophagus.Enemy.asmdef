@@ -1,0 +1,19 @@
+{
+    "name": "IronSarcophagus.Enemy",
+    "rootNamespace": "IronSarcophagus.Enemy",
+    "references": [
+        "IronSarcophagus.Core",
+        "IronSarcophagus.Tank",
+        "Unity.Netcode.Runtime",
+        "Unity.AI.Navigation"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

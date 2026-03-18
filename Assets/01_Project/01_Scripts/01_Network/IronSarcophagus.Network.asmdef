@@ -1,0 +1,19 @@
+{
+    "name": "IronSarcophagus.Network",
+    "rootNamespace": "IronSarcophagus.Network",
+    "references": [
+        "IronSarcophagus.Core",
+        "Unity.Netcode.Runtime",
+        "Unity.Services.Authentication",
+        "Unity.Services.Multiplayer"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

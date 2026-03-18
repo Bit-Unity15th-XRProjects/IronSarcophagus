@@ -38,6 +38,7 @@
 
 using System;
 using System.Collections;
+using IronSarcophagus.Core;
 using IronSarcophagus.Tank;
 using Unity.Netcode;
 using UnityEngine;
@@ -163,7 +164,7 @@ public class AmmoPack : NetworkBehaviour
         FireFiredEventRpc();
 
         if (_netCurrentRounds.Value <= 0)
-            StartCoroutine(DespawnAfterDelay(1f));  // 빈 탄 박스 — 잠시 후 제거
+            StartCoroutine(DespawnAfterDelay(GameConst.Ammo.EmptyBoxDespawnDelay));
     }
 
     [Rpc(SendTo.ClientsAndHost)]

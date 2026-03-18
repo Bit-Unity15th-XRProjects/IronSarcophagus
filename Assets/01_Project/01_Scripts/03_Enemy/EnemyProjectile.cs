@@ -1,4 +1,5 @@
 using System.Collections;
+using IronSarcophagus.Core;
 using IronSarcophagus.Tank;
 using Unity.Netcode;
 using UnityEngine;
@@ -49,7 +50,7 @@ namespace IronSarcophagus.Enemy
         {
             var col = GetComponent<Collider>();
             if (col != null) col.enabled = false;
-            yield return new WaitForSeconds(0.1f);
+            yield return new WaitForSeconds(GameConst.Enemy.ProjectilePhysicsSettleDelay);
             if (col != null) col.enabled = true;
         }
 
