@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 740438551626527976}
   - component: {fileID: 4358960078801458041}
   - component: {fileID: 8173500590418260682}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Cylinder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -127,7 +127,7 @@ GameObject:
   - component: {fileID: 3946536842540401708}
   - component: {fileID: 5236193631638617553}
   - component: {fileID: 3458594925196596866}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Enemy - Infantry_Normal
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -217,6 +217,12 @@ MonoBehaviour:
   _attackCooldown: 2
   _accuracy: 0.55
   _maxSpreadAngle: 20
+  _projectileType: 2
+  _muzzlePoint: {fileID: 0}
+  _projectileSpeed: 60
+  _hitMask:
+    serializedVersion: 2
+    m_Bits: 0
 --- !u!54 &3458594925196596866
 Rigidbody:
   m_ObjectHideFlags: 0

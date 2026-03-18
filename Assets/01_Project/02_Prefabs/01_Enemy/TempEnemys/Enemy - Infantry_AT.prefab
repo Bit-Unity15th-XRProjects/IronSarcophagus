@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 7847815524833303461}
   - component: {fileID: 8506113324052879530}
   - component: {fileID: 2304490021825454110}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Capsule
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -127,7 +127,7 @@ GameObject:
   - component: {fileID: 7870989951819072981}
   - component: {fileID: 2442951877633007075}
   - component: {fileID: 3411337582010771148}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Enemy - Infantry_AT
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -218,9 +218,12 @@ MonoBehaviour:
   _attackCooldown: 2
   _accuracy: 0.55
   _maxSpreadAngle: 20
-  _projectilePrefab: {fileID: 3987416620784986041, guid: ffcb727a4c3306a4aa707f0a5492e432,
-    type: 3}
+  _projectileType: 2
   _muzzlePoint: {fileID: 6785698166056642994}
+  _projectileSpeed: 60
+  _hitMask:
+    serializedVersion: 2
+    m_Bits: 0
 --- !u!54 &3411337582010771148
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -260,7 +263,7 @@ GameObject:
   - component: {fileID: 267192023252579370}
   - component: {fileID: 4847350017060786187}
   - component: {fileID: 6193987413821415628}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Muzzle
   m_TagString: Untagged
   m_Icon: {fileID: 0}

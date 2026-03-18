@@ -138,7 +138,7 @@ GameObject:
   - component: {fileID: 5071559058736746199}
   - component: {fileID: 3748383887165465805}
   - component: {fileID: 6089660713070912470}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Barrel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -251,7 +251,7 @@ GameObject:
   - component: {fileID: 6539646270300869126}
   - component: {fileID: 6658827643726576793}
   - component: {fileID: 1523049885270567053}
-  m_Layer: 9
+  m_Layer: 8
   m_Name: MuzzlePoint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -489,7 +489,7 @@ GameObject:
   - component: {fileID: 4443765773904016249}
   - component: {fileID: 6693496439452545694}
   - component: {fileID: 3229079470339218928}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Turret
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -861,7 +861,7 @@ GameObject:
   - component: {fileID: 5629577300316567555}
   - component: {fileID: 1028133218602204531}
   - component: {fileID: -4272975764459026489}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Enemy - Tank
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -946,21 +946,38 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::IronSarcophagus.Enemy.EnemyTank
   ShowTopMostFoldoutHeaderGroup: 1
   _maxHP: 100
-  _patrolPoints: []
   _detectionRange: 100
-  _attackRange: 300
+  _fovHalfAngle: 60
+  _nearPerceptionMult: 0.6
+  _awarenessFastRate: 30
+  _awarenessNormRate: 15
+  _awarenessSlowRate: 5
+  _awarenessDecayRate: 10
+  _combatRetainTime: 30
+  _coverMask:
+    serializedVersion: 2
+    m_Bits: 1024
+  _attackRange: 400
   _aimDuration: 2
   _fireCooldown: 10
+  _moveSpeed: 8
+  _alertMoveSpeed: 3
   _accuracy: 0.5
   _maxSpreadAngle: 10
   _turretTransform: {fileID: 9117564416401263039}
   _turretRotateSpeed: 45
   _bodyRotateSpeed: 30
   _bodyAlignThreshold: 20
-  _projectilePrefab: {fileID: 6327958283829673953, guid: 4688d0dbfad5d7245881e200238ad860,
-    type: 3}
+  _repositionRadius: 20
+  _projectileType: 1
   _muzzlePoint: {fileID: 7609559798852317186}
   _ammoData: {fileID: 11400000, guid: 8cd31a5fff65dbb4cbfc5f04f4a8e3ec, type: 2}
+  _hitMask:
+    serializedVersion: 2
+    m_Bits: 2624
+  _splashOcclusionMask:
+    serializedVersion: 2
+    m_Bits: 3072
   _maxHullHP: 200
   _maxPartHP: 100
   _hullArmor:

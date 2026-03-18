@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 5807794793538974402}
   - component: {fileID: 7099657220472055727}
   - component: {fileID: 5057567971960699808}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Camera - Gunner
   m_TagString: MainCamera
   m_Icon: {fileID: 0}
@@ -812,7 +812,7 @@ GameObject:
   - component: {fileID: 4443765773904016249}
   - component: {fileID: 6693496439452545694}
   - component: {fileID: 3229079470339218928}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Turret
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -927,7 +927,7 @@ GameObject:
   - component: {fileID: 3608614593660509297}
   - component: {fileID: 756691226766517429}
   - component: {fileID: 8135979100017465562}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: AimController
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1001,8 +1001,7 @@ MonoBehaviour:
   _aimController: {fileID: 3608614593660509297}
   _ballisticCalc: {fileID: 756691226766517429}
   _barrelLoader: {fileID: 1137128915807660291}
-  _projectilePrefab: {fileID: 6607973727577314631, guid: 86ebbe5d138ef2f419d1f10cad886c56,
-    type: 3}
+  _projectileType: 0
   _muzzleTransform: {fileID: 7609559798852317186}
   _muzzleFlashVFX: {fileID: 0}
   _splashOcclusionMask:
@@ -1275,7 +1274,7 @@ GameObject:
   - component: {fileID: 4842480309330178724}
   - component: {fileID: 271724423504012680}
   - component: {fileID: 4016929759547237332}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Tank_JWT
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1312,7 +1311,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 3374716767
+  GlobalObjectIdHash: 4238294704
   InScenePlacedSourceGlobalObjectIdHash: 4238294704
   DeferredDespawnTick: 0
   Ownership: 1

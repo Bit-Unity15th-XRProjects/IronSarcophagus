@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 946806795246695275}
   - component: {fileID: 1543620150791362658}
   - component: {fileID: 8989641976900123051}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Enemy - LightVehicle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -146,7 +146,7 @@ GameObject:
   - component: {fileID: 1455438023489070930}
   - component: {fileID: 7895881539675980778}
   - component: {fileID: 1894364277731136874}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Cube (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -258,7 +258,7 @@ GameObject:
   - component: {fileID: 6832970902277859573}
   - component: {fileID: 1522612798538871684}
   - component: {fileID: 2988196645231541598}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Cylinder (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -372,7 +372,7 @@ GameObject:
   - component: {fileID: 8618275059737329766}
   - component: {fileID: 901150255594220256}
   - component: {fileID: 3193586586240290888}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Cylinder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -486,7 +486,7 @@ GameObject:
   - component: {fileID: 130835771275528515}
   - component: {fileID: 3124359334514578828}
   - component: {fileID: 6606463048501593540}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Cube
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -598,7 +598,7 @@ GameObject:
   - component: {fileID: 6289535776953350856}
   - component: {fileID: 8772689447280914475}
   - component: {fileID: 395299377228981421}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Cylinder (3)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -709,7 +709,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2680404199003293027}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: GameObject
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -747,7 +747,7 @@ GameObject:
   - component: {fileID: 1909506507695723920}
   - component: {fileID: 2944659932206804319}
   - component: {fileID: 4533347618867777916}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Cylinder (2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
