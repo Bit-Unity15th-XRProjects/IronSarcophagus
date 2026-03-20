@@ -1,7 +1,12 @@
 {
   "permissions": {
     "allow": [
-      "Bash(find /c/Users/Monstera/OneDrive/Desktop/IronSarcophagus/Assets/01_Project/01_Scripts -type f -name \"*.cs\" -exec wc -l {} +)"
+      "Bash(find /c/Users/Monstera/OneDrive/Desktop/IronSarcophagus/Assets/01_Project/01_Scripts -type f -name \"*.cs\" -exec wc -l {} +)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(grep \"\\\\.cs$\")",
+      "Bash(find /c/Users/NullMa/IronSarcophagus/Assets -type f -name *HUD* -o -type f -name *hud*)",
+      "Bash(find /c/Users/NullMa/IronSarcophagus/Assets -type d -name *UI* -o -type d -name *HUD*)"
     ]
   }
 }

@@ -105,8 +105,17 @@ MonoBehaviour:
   - {fileID: 7697242283873621800, guid: bba9de1da04056648b3c33397cc97e10, type: 3}
   - {fileID: 7697242283873621800, guid: bba9de1da04056648b3c33397cc97e10, type: 3}
   - {fileID: 5946742964583067264, guid: 02387f744d8330d44994d143cb0894b4, type: 3}
-  _arrivalDistance: 15
-  _unloadInterval: 1.5
+  _arrivalDistance: 50
+  _unloadInterval: 0.25
+  _infantryBackOffset: 3
+  _infantrySpacing: 3
+  _moveSpeed: 100
+  _slowdownDistance: 30
+  _slowSpeed: 0
+  _retreatSpeed: 100
+  _retreatAngle: 60
+  _turnSpeed: 90
+  _despawnDistance: 800
 --- !u!54 &8989641976900123051
 Rigidbody:
   m_ObjectHideFlags: 0

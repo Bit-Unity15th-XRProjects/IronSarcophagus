@@ -32,8 +32,14 @@ namespace IronSarcophagus.Enemy
 
         protected virtual void Awake()
         {
-            _agent = GetComponent<NavMeshAgent>();
+            _agent     = GetComponent<NavMeshAgent>();
             _currentHP = _maxHP;
+
+            // 적끼리 NavMesh 회피 비활성 — 서로 밀어내는 현상 방지
+            _agent.obstacleAvoidanceType = ObstacleAvoidanceType.NoObstacleAvoidance;
+
+            // 적끼리 물리 충돌 비활성 — 같은 레이어 오브젝트 간 콜라이더 충돌 무시
+            Physics.IgnoreLayerCollision(gameObject.layer, gameObject.layer, true);
         }
 
         public override void OnNetworkSpawn()

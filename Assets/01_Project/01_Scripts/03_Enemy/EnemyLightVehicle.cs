@@ -2,103 +2,95 @@ using System.Collections;
 using IronSarcophagus.Core;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace IronSarcophagus.Enemy
 {
     /// <summary>
     /// 적 경차량 (병력 수송).
-    ///
-    /// 흐름: Moving → Unloading → Done
-    ///   Moving   : NavMesh로 플레이어 전차 방향 이동
-    ///   Unloading: _arrivalDistance 도달 시 보병을 _unloadInterval 간격으로 하차
-    ///   Done     : 모든 보병 하차 후 차량은 후퇴 or 정지
-    ///
-    /// 일망타진 조건:
-    ///   Unloading 시작 전 파괴 → 보병 전원 스폰되지 않음
-    ///   Unloading 중 파괴      → 남은 보병은 스폰 취소
-    ///
-    /// Inspector 설정:
-    ///   - Infantry Prefabs  : EnemyInfantry가 붙은 NetworkObject 프리팹 배열
-    ///   - Arrival Distance  : 하차 시작 거리 (15~20 권장)
-    ///   - Unload Interval   : 보병 하차 간격 (1~2초 권장)
+    /// 흐름: Approach → Stop → Unload → DriveAway → Despawn
     /// </summary>
     public class EnemyLightVehicle : EnemyBase
     {
         [Header("수송 설정")]
         [SerializeField] private GameObject[] _infantryPrefabs;
-        [SerializeField] private float _arrivalDistance = 15f;
-        [SerializeField] private float _unloadInterval  = 1.5f;
+        [SerializeField] private float _arrivalDistance  = 50f;
+        [SerializeField] private float _unloadInterval   = 1.5f;
+        [SerializeField] private float _infantryBackOffset = 3f;
+        [SerializeField] private float _infantrySpacing  = 1.5f;
 
-        private enum State { Moving, Unloading, Done }
-        private State _state = State.Moving;
+        [Header("이동 속도")]
+        [SerializeField] private float _moveSpeed        = 10f;
+        [SerializeField] private float _retreatSpeed     = 14f;
+
+        [Header("이탈")]
+        [SerializeField] private float _retreatAngle     = 60f;
+        [SerializeField] private float _turnSpeed        = 90f;
+        [SerializeField] private float _despawnDistance  = 200f;
+
+        private Vector3 _approachDir;
+
+        // ─── 초기화 ───────────────────────────────────────────────
 
         protected override void OnServerSpawn()
         {
+            _agent.speed = _moveSpeed;
+
+            if (_target != null)
+            {
+                Vector3 d = _target.position - transform.position;
+                d.y = 0f;
+                _approachDir = d.sqrMagnitude > 0f ? d.normalized : transform.forward;
+            }
+            else
+            {
+                _approachDir = transform.forward;
+            }
+
             StartCoroutine(AILoop());
         }
 
-        private void OnDrawGizmos()
-        {
-            // 하차 거리 (초록)
-            Gizmos.color = new Color(0f, 1f, 0.3f, 0.3f);
-            Gizmos.DrawWireSphere(transform.position, _arrivalDistance);
-
-            // 타겟 방향선 (하늘색)
-            if (_target != null)
-            {
-                Gizmos.color = Color.cyan;
-                Gizmos.DrawLine(transform.position + Vector3.up, _target.position);
-            }
-        }
+        // ─── AI 흐름 ──────────────────────────────────────────────
 
         private IEnumerator AILoop()
         {
-            while (!IsDead && _state == State.Moving)
-            {
-                if (_target == null) { yield return null; continue; }
+            yield return StartCoroutine(Approach());
+            if (IsDead) yield break;
 
-                // 씬뷰 런타임 시각화
-                Debug.DrawLine(transform.position + Vector3.up, _target.position, Color.cyan);
+            yield return StartCoroutine(UnloadInfantry());
+            if (IsDead) yield break;
 
-                _agent.SetDestination(_target.position);
+            yield return StartCoroutine(DriveAway());
+        }
 
-                if (Vector3.Distance(transform.position, _target.position) <= _arrivalDistance)
-                {
-                    _agent.isStopped = true;
-                    _state = State.Unloading;
-                    yield return StartCoroutine(UnloadInfantry());
-                }
+        // ─── 단계별 구현 ─────────────────────────────────────────
 
-                yield return null;
-            }
+        private IEnumerator Approach()
+        {
+            yield break;
         }
 
         private IEnumerator UnloadInfantry()
         {
-            foreach (var prefab in _infantryPrefabs)
-            {
-                if (IsDead) yield break;  // 하차 도중 파괴 → 즉시 중단
+            yield break;
+        }
 
-                Vector3 spawnPos = transform.position
-                                 + transform.right * GameConst.Enemy.InfantrySpawnRightOffset
-                                 + Vector3.up      * GameConst.Enemy.InfantrySpawnUpOffset;
+        private IEnumerator DriveAway()
+        {
+            yield break;
+        }
 
-                var go     = Instantiate(prefab, spawnPos, Quaternion.identity);
-                var netObj = go.GetComponent<NetworkObject>();
-                netObj?.Spawn();
+        // ─── 유틸 ─────────────────────────────────────────────────
 
-                if (go.TryGetComponent<EnemyBase>(out var enemy))
-                    enemy.SetTarget(_target);
-
-                yield return new WaitForSeconds(_unloadInterval);
-            }
-
-            _state = State.Done;
+        private void Despawn()
+        {
+            if (IsSpawned) NetworkObject.Despawn();
+            else           Destroy(gameObject);
         }
 
         protected override void Die()
         {
-            _state = State.Done;    // 하차 코루틴 IsDead 체크로 자동 중단
+            StopAllCoroutines();
             base.Die();
         }
     }
