@@ -28,12 +28,22 @@ namespace IronSarcophagus.Enemy
         public enum Role { Rifleman, AntiTank }
 
         [Header("역할")]
-        [SerializeField] private Role _role = Role.Rifleman;
+        [SerializeField] private Role  _role           = Role.Rifleman;
+
+        [Header("이동")]
+        [Tooltip("이동 속도 (m/s)")]
+        [SerializeField] private float _moveSpeed      = 3.5f;
+
+        [Header("탐지")]
+        [Tooltip("플레이어가 이 거리 이내로 들어오면 추적 시작")]
+        [SerializeField] private float _detectionRange = 80f;
 
         [Header("공통 전투")]
-        [SerializeField] private float _attackRange = 3f;
-        [SerializeField] private float _attackDamage = 10f;
+        [SerializeField] private float _attackRange   = 3f;
+        [SerializeField] private float _attackDamage  = 10f;
         [SerializeField] private float _attackCooldown = 2f;
+        [Tooltip("AntiTank 전용: 공격 범위 진입 후 첫 발사까지 조준 딜레이 (초)")]
+        [SerializeField] private float _aimDuration   = 1.5f;
 
         [Header("명중률 (AntiTank 전용)")]
         [Tooltip("0=항상 빗나감, 1=항상 명중")]
@@ -54,11 +64,13 @@ namespace IronSarcophagus.Enemy
         public event Action OnRepairBlocked;
 
         private enum State { Moving, Attacking, Dead }
-        private State _state = State.Moving;
+        private State _state       = State.Moving;
         private float _attackTimer;
+        private bool  _forceAggro; // 피격/근처 착탄 시 거리 무관 즉시 추적
 
         protected override void OnServerSpawn()
         {
+            _agent.speed = _moveSpeed;
             StartCoroutine(AILoop());
         }
 
@@ -80,6 +92,8 @@ namespace IronSarcophagus.Enemy
 
         private IEnumerator AILoop()
         {
+            yield return StartCoroutine(WaitForDetection());
+
             while (!IsDead)
             {
                 if (_target == null) { yield return null; continue; }
@@ -93,9 +107,17 @@ namespace IronSarcophagus.Enemy
                 {
                     case State.Moving:
                         _agent.isStopped = false;
+                        // AntiTank: NavMeshAgent가 사거리에서 자동 정지
+                        // Rifleman: 최대한 근접
+                        _agent.stoppingDistance = _role == Role.AntiTank ? _attackRange : 0f;
                         _agent.SetDestination(_target.position);
                         if (dist <= _attackRange)
+                        {
+                            // AntiTank는 사거리 진입 시 조준 딜레이 적용
+                            // _attackTimer를 음수로 설정 → _aimDuration 만큼 지나야 첫 발사
+                            _attackTimer = _role == Role.AntiTank ? -_aimDuration : 0f;
                             _state = State.Attacking;
+                        }
                         break;
 
                     case State.Attacking:
@@ -108,12 +130,37 @@ namespace IronSarcophagus.Enemy
                         }
                         // 타겟이 사거리 밖으로 나가면 추적 재개
                         if (dist > _attackRange * 1.2f)
+                        {
+                            _agent.stoppingDistance = 0f;
                             _state = State.Moving;
+                        }
                         break;
                 }
 
                 yield return null;
             }
+        }
+
+        private IEnumerator WaitForDetection()
+        {
+            while (!IsDead)
+            {
+                yield return null;
+                if (_target == null) continue;
+                if (_forceAggro) break;
+
+                float dist = Vector3.Distance(transform.position, _target.position);
+                if (dist <= _detectionRange) break;
+            }
+        }
+
+        /// <summary>근처 착탄 시 외부에서 호출. 거리 무관 즉시 추적 시작.</summary>
+        public void ReceiveNearbyImpact() { if (!IsDead) _forceAggro = true; }
+
+        public override void TakeDamage(DamageInfo info)
+        {
+            _forceAggro = true;
+            base.TakeDamage(info);
         }
 
         private void ExecuteAttack()

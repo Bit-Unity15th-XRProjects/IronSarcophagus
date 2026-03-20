@@ -171,7 +171,7 @@ NavMeshAgent:
   m_AutoRepath: 1
   m_Height: 2
   m_BaseOffset: 0
-  m_WalkableMask: 4294967295
+  m_WalkableMask: 3
   m_ObstacleAvoidanceType: 4
 --- !u!114 &7870989951819072981
 MonoBehaviour:
@@ -212,18 +212,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::IronSarcophagus.Enemy.EnemyInfantry
   ShowTopMostFoldoutHeaderGroup: 1
   _maxHP: 100
-  _role: 0
-  _attackRange: 3
+  _role: 1
+  _moveSpeed: 3
+  _detectionRange: 80
+  _attackRange: 60
   _attackDamage: 10
-  _attackCooldown: 2
+  _attackCooldown: 4
+  _aimDuration: 3
   _accuracy: 0.55
   _maxSpreadAngle: 20
   _projectileType: 2
   _muzzlePoint: {fileID: 6785698166056642994}
-  _projectileSpeed: 60
+  _projectileSpeed: 80
   _hitMask:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 4294967295
 --- !u!54 &3411337582010771148
 Rigidbody:
   m_ObjectHideFlags: 0
