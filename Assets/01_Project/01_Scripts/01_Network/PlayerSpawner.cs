@@ -4,7 +4,8 @@ using Unity.Netcode;
 namespace IronSarcophagus.Network
 {
     /// <summary>
-    /// 플레이어 접속 시 XRRig 프리팹을 스폰한다.
+    /// 플레이어 접속 시 XRINetworkPlayer가 부착된 아바타 프리팹을 스폰한다.
+    /// XRRig(XROrigin)은 씬에 그대로 두고, 아바타만 네트워크 오브젝트로 스폰.
     /// 서버에서만 동작.
     ///
     /// 의존 관계:
@@ -14,10 +15,8 @@ namespace IronSarcophagus.Network
     public class PlayerSpawner : NetworkBehaviour
     {
         [Header("스폰 설정")]
-        [SerializeField] private GameObject _playerPrefab;
-
-        [Header("초기 스폰 위치 (임시 — LJY 씬 완성 후 교체)")]
-        [SerializeField] private Transform _spawnPoint;
+        [Tooltip("XRINetworkPlayer + NetworkObject가 붙은 아바타 프리팹")]
+        [SerializeField] private GameObject _avatarPrefab;
 
         public override void OnNetworkSpawn()
         {
@@ -33,12 +32,8 @@ namespace IronSarcophagus.Network
 
         private void OnClientConnected(ulong clientId)
         {
-            GameObject player = Instantiate(
-                _playerPrefab,
-                _spawnPoint.position,
-                _spawnPoint.rotation);
-            
-            //player.GetComponent<NetworkObject>().SpawnAsPlayerObject(clientId);
+            GameObject player = Instantiate(_avatarPrefab);
+            player.GetComponent<NetworkObject>().SpawnAsPlayerObject(clientId);
         }
     }
 }

@@ -1689,7 +1689,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::IronSarcophagus.Tank.TankStatus
   ShowTopMostFoldoutHeaderGroup: 1
   _maxPartHP: 50
+  _maxHullHP: 120
   _repairAmount: 5
+  _hullArmor:
+    FrontMm: 120
+    SideMm: 60
+    RearMm: 40
+  _turretArmor:
+    FrontMm: 100
+    SideMm: 60
+    RearMm: 40
 --- !u!114 &414539913
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4837,6 +4846,79 @@ RectTransform:
     type: 3}
   m_PrefabInstance: {fileID: 1354955213}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1101629060
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1101629063}
+  - component: {fileID: 1101629061}
+  - component: {fileID: 1101629062}
+  m_Layer: 0
+  m_Name: PlayerSpawner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1101629061
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1101629060}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
+  GlobalObjectIdHash: 3341072099
+  InScenePlacedSourceGlobalObjectIdHash: 0
+  DeferredDespawnTick: 0
+  Ownership: 1
+  AlwaysReplicateAsRoot: 0
+  SynchronizeTransform: 1
+  ActiveSceneSynchronization: 0
+  SceneMigrationSynchronization: 0
+  SpawnWithObservers: 1
+  DontDestroyWithOwner: 0
+  AutoObjectParentSync: 1
+  SyncOwnerTransformWhenParented: 1
+  AllowOwnerToParent: 0
+--- !u!114 &1101629062
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1101629060}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e43ff1cdac297c4ca1ac6fce83dbc1d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: IronSarcophagus.Network::IronSarcophagus.Network.PlayerSpawner
+  ShowTopMostFoldoutHeaderGroup: 1
+  _avatarPrefab: {fileID: 8859602443211737891, guid: 600a1d2371eec0f4e9197683cec83ed2,
+    type: 3}
+--- !u!4 &1101629063
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1101629060}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1114115961
 GameObject:
   m_ObjectHideFlags: 0
@@ -4927,10 +5009,12 @@ MonoBehaviour:
   _aimController: {fileID: 1122246046}
   _ballisticCalc: {fileID: 1122246048}
   _barrelLoader: {fileID: 1260657423}
-  _projectilePrefab: {fileID: 6607973727577314631, guid: 86ebbe5d138ef2f419d1f10cad886c56,
-    type: 3}
+  _projectileType: 0
   _muzzleTransform: {fileID: 242657660}
   _muzzleFlashVFX: {fileID: 0}
+  _splashOcclusionMask:
+    serializedVersion: 2
+    m_Bits: 0
 --- !u!114 &1122246048
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4943,22 +5027,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 64f7ab57b26b27845b8eeeb9296c5cd2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IronSarcophagus.Tank.Gunner.BallisticCalc
-  _ammoTypes:
-  - Type: 0
-    MuzzleVelocity: 150
-    Damage: 10
-    BlastRadius: 10
-    PenetrationMm: 30
-  - Type: 1
-    MuzzleVelocity: 150
-    Damage: 10
-    BlastRadius: 10
-    PenetrationMm: 30
-  - Type: 2
-    MuzzleVelocity: 150
-    Damage: 10
-    BlastRadius: 10
-    PenetrationMm: 30
   _hitMask:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -12127,3 +12195,4 @@ SceneRoots:
   - {fileID: 783270273}
   - {fileID: 538967223}
   - {fileID: 1595180976}
+  - {fileID: 1101629063}
