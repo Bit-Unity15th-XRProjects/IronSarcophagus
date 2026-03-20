@@ -42,6 +42,7 @@
 //    핸들을 잡은 동안에만 액션이 활성화됩니다.
 // ============================================================
 
+using IronSarcophagus.Network;
 using Unity.Netcode;
 using Unity.XR.CoreUtils;
 using UnityEngine;
@@ -94,6 +95,7 @@ namespace IronSarcophagus.Tank
         private bool _isDriving;
         private float _lastMoveInput;
         private float _lastTurnInput;
+        private XROrigin _cachedOrigin;
 
         // 서버 전용: 마지막으로 수신한 입력값 (매 프레임 이동에 사용)
         private float _serverMoveInput;
@@ -114,6 +116,9 @@ namespace IronSarcophagus.Tank
 
             handleInteractable.selectEntered.AddListener(OnHandleGrabbed);
             handleInteractable.selectExited.AddListener(OnHandleReleased);
+
+            if (RoleSync.Instance != null)
+                RoleSync.Instance.OnLocalRoleChanged += OnRoleSyncRoleChanged;
         }
 
         public override void OnNetworkDespawn()
@@ -125,6 +130,9 @@ namespace IronSarcophagus.Tank
                 handleInteractable.selectEntered.RemoveListener(OnHandleGrabbed);
                 handleInteractable.selectExited.RemoveListener(OnHandleReleased);
             }
+
+            if (RoleSync.Instance != null)
+                RoleSync.Instance.OnLocalRoleChanged -= OnRoleSyncRoleChanged;
 
             SetActionsEnabled(false);
         }
@@ -169,11 +177,13 @@ namespace IronSarcophagus.Tank
         // ─── XR 이벤트 ────────────────────────────────────────
         private void OnHandleGrabbed(SelectEnterEventArgs args)
         {
+            if (RoleSync.Instance == null || RoleSync.Instance.LocalRole != RoleSync.StationRole.Driver) return;
             // 로컬 XR 인터랙터가 잡은 경우에만 처리 (네트워크 전파 방어)
             var origin = args.interactorObject.transform.GetComponentInParent<XROrigin>();
             if (origin == null) return;
 
-            _isDriving = true;
+            _isDriving    = true;
+            _cachedOrigin = origin;
             SetActionsEnabled(true);
             SetLocomotionEnabled(origin, false);
 
@@ -183,6 +193,9 @@ namespace IronSarcophagus.Tank
 
         private void OnHandleReleased(SelectExitEventArgs args)
         {
+            // 실제 운전 중인 경우에만 처리 (Gunner 등 다른 역할이 핸들을 놓을 때 무시)
+            if (!_isDriving) return;
+
             // 로컬 XR 인터랙터가 놓은 경우에만 처리
             var origin = args.interactorObject.transform.GetComponentInParent<XROrigin>();
             if (origin == null) return;
@@ -194,6 +207,22 @@ namespace IronSarcophagus.Tank
             SetActionsEnabled(false);
             SetInputRpc(0f, 0f);
             SetLocomotionEnabled(origin, true);
+
+            cameraSwitcher?.SwitchPlayerView();
+            onDriveStopped.Invoke();
+        }
+
+        private void OnRoleSyncRoleChanged(RoleSync.StationRole newRole)
+        {
+            if (newRole == RoleSync.StationRole.Driver || !_isDriving) return;
+
+            _isDriving     = false;
+            _lastMoveInput = 0f;
+            _lastTurnInput = 0f;
+
+            SetActionsEnabled(false);
+            SetInputRpc(0f, 0f);
+            if (_cachedOrigin != null) SetLocomotionEnabled(_cachedOrigin, true);
 
             cameraSwitcher?.SwitchPlayerView();
             onDriveStopped.Invoke();
@@ -234,8 +263,13 @@ namespace IronSarcophagus.Tank
         /// 실제 이동은 서버 Update에서 매 프레임 처리한다.
         /// </summary>
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
-        private void SetInputRpc(float moveInput, float turnInput)
+        private void SetInputRpc(float moveInput, float turnInput, RpcParams rpcParams = default)
         {
+            // 서버 검증: Driver 역할 보유자만 허용
+            if (RoleSync.Instance != null &&
+                RoleSync.Instance.GetOccupant(RoleSync.StationRole.Driver) != rpcParams.Receive.SenderClientId)
+                return;
+
             _serverMoveInput = moveInput;
             _serverTurnInput = turnInput;
         }

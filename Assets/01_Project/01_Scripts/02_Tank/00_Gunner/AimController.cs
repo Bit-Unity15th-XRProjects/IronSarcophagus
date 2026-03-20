@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion.Turning;
-
+using IronSarcophagus.Network;
 /*
 **Unity 에디터에서 연결하는 법**
 
@@ -35,6 +35,7 @@ namespace IronSarcophagus.Tank.Gunner
         // ─────────────────────────────────────────────────
         // Inspector
         // ─────────────────────────────────────────────────
+        
         [Header("References")]
         [Tooltip("회전시킬 조준경 Transform (포탑 수평 + 포신 수직 별도 설정 가능)")]
         [SerializeField] private Transform _turretYawTransform;   // 수평 회전 (좌우)
@@ -56,6 +57,10 @@ namespace IronSarcophagus.Tank.Gunner
         [SerializeField] private float _pitchMin = -10f;  // 포신 최소 각도
         [SerializeField] private float _pitchMax =  25f;  // 포신 최대 각도
 
+        [Header("Load Indicator")]
+        [Tooltip("장전 상태를 색으로 표시할 Renderer (초록 = 장전완료, 빨강 = 미장전)")]
+        [SerializeField] private Renderer _loadIndicatorRenderer;
+
         // ─────────────────────────────────────────────────
         // Network Variables — 모든 클라이언트에 동기화
         // ─────────────────────────────────────────────────
@@ -65,9 +70,9 @@ namespace IronSarcophagus.Tank.Gunner
         private readonly NetworkVariable<float> _netPitch = new(
             0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
-        /// <summary>장전 완료 상태. FireSystem에서 설정, HUD가 읽는다. Owner만 쓰기 가능.</summary>
+        /// <summary>장전 완료 상태. BarrelLoader(서버)가 쓰고, HUD/FireSystem이 읽는다.</summary>
         private readonly NetworkVariable<bool> _netIsLoaded = new(
-            false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+            false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
         // ─────────────────────────────────────────────────
         // Public — HUD / FireSystem 이 읽는 데이터
@@ -87,12 +92,12 @@ namespace IronSarcophagus.Tank.Gunner
             get => IsSpawned ? _netIsLoaded.Value : _editorIsLoaded;
             set
             {
-                if (IsSpawned) { if (IsOwner) _netIsLoaded.Value = value; }
+                if (IsSpawned) { if (IsServer) _netIsLoaded.Value = value; }
                 else _editorIsLoaded = value;
             }
 #else
             get => _netIsLoaded.Value;
-            set { if (IsOwner) _netIsLoaded.Value = value; }
+            set { if (IsServer) _netIsLoaded.Value = value; }
 #endif
         }
 
@@ -108,6 +113,7 @@ namespace IronSarcophagus.Tank.Gunner
         // ─────────────────────────────────────────────────
         private Vector2 _aimInput;
         private bool _isGrabbed;
+        private XROrigin _cachedOrigin; // Grab 시 찾은 XROrigin 캐시 (이후 재탐색 실패 대비)
 #if UNITY_EDITOR
         private bool _editorIsLoaded; // NGO 미실행 시 IsLoaded 대용
 #endif
@@ -123,11 +129,18 @@ namespace IronSarcophagus.Tank.Gunner
             _locomotionGrabTarget.trackRotation = false;
             _locomotionGrabTarget.throwOnDetach = false;
             
-            _netYaw.OnValueChanged   += OnYawChanged;
-            _netPitch.OnValueChanged += OnPitchChanged;
+            _netYaw.OnValueChanged      += OnYawChanged;
+            _netPitch.OnValueChanged    += OnPitchChanged;
+            _netIsLoaded.OnValueChanged += OnIsLoadedChanged;
+            UpdateLoadIndicator(_netIsLoaded.Value);
 
-            // 비소유 클라이언트는 입력을 처리하지 않는다
-            if (!IsOwner)
+            if (RoleSync.Instance != null)
+                RoleSync.Instance.OnLocalRoleChanged += OnRoleSyncRoleChanged;
+
+            // Gunner가 아닌 클라이언트는 입력을 처리하지 않는다
+            bool isGunner = RoleSync.Instance != null &&
+                            RoleSync.Instance.LocalRole == RoleSync.StationRole.Gunner;
+            if (!isGunner)
             {
                 if (_aimInputAction != null)  _aimInputAction.action.Disable();
                 if (_fireInputAction != null) _fireInputAction.action.Disable();
@@ -138,8 +151,28 @@ namespace IronSarcophagus.Tank.Gunner
         {
             base.OnNetworkDespawn();
 
-            _netYaw.OnValueChanged   -= OnYawChanged;
-            _netPitch.OnValueChanged -= OnPitchChanged;
+            _netYaw.OnValueChanged      -= OnYawChanged;
+            _netPitch.OnValueChanged    -= OnPitchChanged;
+            _netIsLoaded.OnValueChanged -= OnIsLoadedChanged;
+
+            if (RoleSync.Instance != null)
+                RoleSync.Instance.OnLocalRoleChanged -= OnRoleSyncRoleChanged;
+        }
+
+        private void OnRoleSyncRoleChanged(RoleSync.StationRole newRole)
+        {
+            if (newRole == RoleSync.StationRole.Gunner)
+            {
+                if (_aimInputAction  != null) _aimInputAction.action.Enable();
+                if (_fireInputAction != null) _fireInputAction.action.Enable();
+            }
+            else
+            {
+                if (_isGrabbed && _cachedOrigin != null) SetTurnEnabled(_cachedOrigin, true);
+                _isGrabbed = false;
+                if (_aimInputAction  != null) _aimInputAction.action.Disable();
+                if (_fireInputAction != null) _fireInputAction.action.Disable();
+            }
         }
 
         private void OnYawChanged(float _, float next)
@@ -152,6 +185,14 @@ namespace IronSarcophagus.Tank.Gunner
         {
             if (_barrelPitchTransform != null)
                 _barrelPitchTransform.localRotation = Quaternion.Euler(next, 0f, 0f);
+        }
+
+        private void OnIsLoadedChanged(bool _, bool next) => UpdateLoadIndicator(next);
+
+        private void UpdateLoadIndicator(bool loaded)
+        {
+            if (_loadIndicatorRenderer == null) return;
+            _loadIndicatorRenderer.material.color = loaded ? Color.green : Color.red;
         }
 
         // ─────────────────────────────────────────────────
@@ -235,8 +276,6 @@ namespace IronSarcophagus.Tank.Gunner
             }
 #endif
 
-            // 소유 클라이언트만 입력을 처리한다
-            if (!IsOwner) return;
             if (!_isGrabbed) return;
 
             ReadInput();
@@ -248,20 +287,25 @@ namespace IronSarcophagus.Tank.Gunner
         // ─────────────────────────────────────────────────
         private void OnLocomotionGrabbed(SelectEnterEventArgs args)
         {
-            if (!IsOwner) return;
+            if (RoleSync.Instance == null || RoleSync.Instance.LocalRole != RoleSync.StationRole.Gunner) return;
+            // 로컬 XR 인터랙터가 잡은 경우에만 처리 (네트워크 전파 방어)
             var origin = args.interactorObject.transform.GetComponentInParent<XROrigin>();
             if (origin == null) return;
+
             _isGrabbed = true;
-            SetTurnEnabled(origin, false); // thumbstick → 조준 전용, 플레이어 회전 차단
+            _cachedOrigin = origin;
+            SetTurnEnabled(_cachedOrigin, false);          // thumbstick → 조준 전용
         }
 
         private void OnLocomotionReleased(SelectExitEventArgs args)
         {
-            if (!IsOwner) return;
-            var origin = args.interactorObject.transform.GetComponentInParent<XROrigin>();
-            if (origin == null) return;
-            _isGrabbed = false;            // AimController 비활성
-            SetTurnEnabled(origin, true);  // thumbstick → 플레이어 회전 복원
+            if (!_isGrabbed) return;
+            _isGrabbed = false; // origin 탐색 결과와 무관하게 즉시 해제
+
+            var found = args.interactorObject.transform.GetComponentInParent<XROrigin>();
+            if (found != null) _cachedOrigin = found;
+            if (_cachedOrigin != null)
+                SetTurnEnabled(_cachedOrigin, true);           // thumbstick → 플레이어 회전 복원
         }
 
         /// <summary>
@@ -313,12 +357,14 @@ namespace IronSarcophagus.Tank.Gunner
         /// </summary>
         public void TryFire()
         {
+            if(!_isGrabbed) return;
             if (!IsLoaded) return;
+
             FireServerRpc();
         }
 
-        [Rpc(SendTo.Server)]
-        private void FireServerRpc()
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+        private void FireServerRpc(RpcParams rpcParams = default)
         {
             FireClientRpc();
         }

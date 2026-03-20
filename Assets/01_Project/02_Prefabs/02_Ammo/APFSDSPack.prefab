@@ -308,7 +308,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c1768ec494a4aa14b84db99f0898ad37, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AmmoShell
+  m_EditorClassIdentifier: Assembly-CSharp::AmmoPack
   ShowTopMostFoldoutHeaderGroup: 1
   ammoData: {fileID: 11400000, guid: d2bec4f3d3a35b849abe37de6bd82ae8, type: 2}
   _totalRounds: 3

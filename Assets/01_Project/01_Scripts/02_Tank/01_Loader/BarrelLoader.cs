@@ -26,6 +26,7 @@ using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
+using IronSarcophagus.Network;
 
 namespace IronSarcophagus.Tank.Gunner
 {
@@ -44,6 +45,7 @@ namespace IronSarcophagus.Tank.Gunner
     {
         [Header("References")]
         [SerializeField] private AimController aimController;
+        [SerializeField] private BallisticCalc  ballisticCalc;
         [SerializeField] private Renderer loadedIndicator;
 
         private static readonly Color LoadedColor   = Color.green;
@@ -95,6 +97,8 @@ namespace IronSarcophagus.Tank.Gunner
         // ─── 삽입 ─────────────────────────────────────────────────
         private void OnAmmoInserted(SelectEnterEventArgs args)
         {
+            // Loader 역할인 플레이어만 장전 가능
+            if (RoleSync.Instance == null || RoleSync.Instance.LocalRole != RoleSync.StationRole.Loader) return;
             if (!args.interactableObject.transform.TryGetComponent<AmmoPack>(out var pack))
                 return;
 
@@ -110,6 +114,8 @@ namespace IronSarcophagus.Tank.Gunner
         // ─── 제거 ─────────────────────────────────────────────────
         private void OnAmmoRemoved(SelectExitEventArgs args)
         {
+            // Loader 역할인 플레이어만 처리
+            if (RoleSync.Instance == null || RoleSync.Instance.LocalRole != RoleSync.StationRole.Loader) return;
             if (_loadedPack == null) return;
 
             _loadedPack.CancelLoad();
@@ -120,13 +126,22 @@ namespace IronSarcophagus.Tank.Gunner
 
         // 소유자가 아닌 클라이언트(장전수)도 호출 가능하도록 Everyone 허용
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
-        private void SetLoadedServerRpc(bool loaded)
+        private void SetLoadedServerRpc(bool loaded, RpcParams rpcParams = default)
         {
+            // 서버 검증: Loader 역할 보유자만 허용
+            if (RoleSync.Instance != null &&
+                RoleSync.Instance.GetOccupant(RoleSync.StationRole.Loader) != rpcParams.Receive.SenderClientId)
+                return;
+
             _netIsLoaded.Value = loaded;
 
             // 서버는 항상 AimController NetworkObject의 Owner → IsOwner 가드 통과
             if (aimController != null)
                 aimController.IsLoaded = loaded;
+
+            // 장전된 탄종 데이터를 BallisticCalc에 전달 (발포 시 착탄 판정에 필요)
+            if (ballisticCalc != null)
+                ballisticCalc.SetAmmoData(loaded && _loadedPack != null ? _loadedPack.AmmoData : null);
         }
 
         /// <summary>
