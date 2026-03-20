@@ -242,6 +242,94 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!1 &318752573275814503
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7786899168098177577}
+  - component: {fileID: 518920800824236731}
+  - component: {fileID: 7472773688152420694}
+  m_Layer: 0
+  m_Name: TankDriver
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7786899168098177577
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 318752573275814503}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: -0.1500001, z: 5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4842480309330178724}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &518920800824236731
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 318752573275814503}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
+  GlobalObjectIdHash: 2893158704
+  InScenePlacedSourceGlobalObjectIdHash: 0
+  DeferredDespawnTick: 0
+  Ownership: 1
+  AlwaysReplicateAsRoot: 0
+  SynchronizeTransform: 1
+  ActiveSceneSynchronization: 0
+  SceneMigrationSynchronization: 0
+  SpawnWithObservers: 1
+  DontDestroyWithOwner: 0
+  AutoObjectParentSync: 1
+  SyncOwnerTransformWhenParented: 1
+  AllowOwnerToParent: 0
+--- !u!114 &7472773688152420694
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 318752573275814503}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a03debf61e50d534283a590b45790199, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IronSarcophagus.Tank.TankDriver
+  ShowTopMostFoldoutHeaderGroup: 1
+  cameraSwitcher: {fileID: 0}
+  tankRoot: {fileID: 4842480309330178724}
+  tankBody: {fileID: 5878232711514088250}
+  handleInteractable: {fileID: 0}
+  moveInputAction: {fileID: -60998027439631388, guid: c348712bda248c246b8c49b3db54643f,
+    type: 3}
+  moveSpeed: 20
+  turnSpeed: 60
+  inputDeadzone: 0.08
+  accelTime: 1.5
+  decelTime: 0.5
+  onDriveStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  onDriveStopped:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &1246678284248790870
 GameObject:
   m_ObjectHideFlags: 0
@@ -544,11 +632,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b59c864c8590bdb4dbf8817e7e0d8cb5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IronSarcophagus.Tank.Gunner.BarrelLoader
+  ShowTopMostFoldoutHeaderGroup: 1
   aimController: {fileID: 3608614593660509297}
   ballisticCalc: {fileID: 756691226766517429}
-  _debugAmmo1: {fileID: 11400000, guid: d2bec4f3d3a35b849abe37de6bd82ae8, type: 2}
-  _debugAmmo2: {fileID: 11400000, guid: 147abcd4a6698e84c9056cda4ff4ab63, type: 2}
-  _debugAmmo3: {fileID: 11400000, guid: 8cd31a5fff65dbb4cbfc5f04f4a8e3ec, type: 2}
+  loadedIndicator: {fileID: 0}
 --- !u!114 &5001832935365562436
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -967,10 +1054,12 @@ MonoBehaviour:
   _locomotionGrabTarget: {fileID: 0}
   _aimInputAction: {fileID: -8666952849799569744, guid: c348712bda248c246b8c49b3db54643f,
     type: 3}
+  _fireInputAction: {fileID: 0}
   _yawSpeed: 30
   _pitchSpeed: 20
   _pitchMin: -10
   _pitchMax: 25
+  _loadIndicatorRenderer: {fileID: 0}
 --- !u!114 &756691226766517429
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1170,6 +1259,7 @@ Transform:
   m_Children:
   - {fileID: 7244706121703057605}
   - {fileID: 2914709259620931914}
+  - {fileID: 812149386158791224}
   m_Father: {fileID: 4842480309330178724}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &8258764494308516402
@@ -1289,7 +1379,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5724111681583870622}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.0033448467, y: 0.00027507916, z: -0.0001517637, w: 0.99999434}
+  m_LocalRotation: {x: -0.003342323, y: 0.00027879138, z: -0.00014737049, w: 0.9999944}
   m_LocalPosition: {x: -11.404403, y: 3.6001806, z: -4.9999256}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -1297,6 +1387,7 @@ Transform:
   - {fileID: 9117564416401263039}
   - {fileID: 5878232711514088250}
   - {fileID: 4149855376971590495}
+  - {fileID: 7786899168098177577}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: -0.383, y: 0.032, z: -0.017}
 --- !u!114 &271724423504012680
@@ -1311,7 +1402,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 4238294704
+  GlobalObjectIdHash: 2776407904
   InScenePlacedSourceGlobalObjectIdHash: 4238294704
   DeferredDespawnTick: 0
   Ownership: 1
@@ -1588,3 +1679,34 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &8539958082526840836
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 812149386158791224}
+  m_Layer: 0
+  m_Name: DriverCameraPos
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &812149386158791224
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8539958082526840836}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.2588191, y: -0, z: -0, w: 0.9659258}
+  m_LocalPosition: {x: 0, y: 10, z: -4}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5878232711514088250}
+  m_LocalEulerAnglesHint: {x: 30, y: 0, z: 0}
