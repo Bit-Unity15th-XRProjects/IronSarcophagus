@@ -22,6 +22,10 @@ namespace IronSarcophagus.Network
         {
             if (!IsServer) return;
             NetworkManager.Singleton.OnClientConnectedCallback += OnClientConnected;
+
+            // 씬 전환 시점에 이미 접속된 클라이언트(호스트 포함)는 콜백이 오지 않으므로 직접 순회
+            foreach (ulong clientId in NetworkManager.Singleton.ConnectedClientsIds)
+                OnClientConnected(clientId);
         }
 
         public override void OnNetworkDespawn()

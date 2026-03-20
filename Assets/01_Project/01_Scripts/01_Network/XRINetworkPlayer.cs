@@ -59,6 +59,8 @@ namespace IronSarcophagus.Network
         {
             base.OnNetworkSpawn();
 
+            Debug.Log($"[XRINetworkPlayer] OnNetworkSpawn — clientId={OwnerClientId} IsLocalPlayer={IsLocalPlayer} IsOwner={IsOwner}");
+
             if (IsLocalPlayer)
             {
                 LocalPlayer = this;
@@ -69,6 +71,8 @@ namespace IronSarcophagus.Network
                     _headOrigin      = _xrOrigin.Camera.transform;
                     _leftHandOrigin  = _xrOrigin.transform.Find("Camera Offset/Left Controller");
                     _rightHandOrigin = _xrOrigin.transform.Find("Camera Offset/Right Controller");
+
+                    Debug.Log($"[XRINetworkPlayer] 트래킹 설정 완료 — head={_headOrigin != null} L={_leftHandOrigin != null} R={_rightHandOrigin != null}");
                 }
                 else
                 {

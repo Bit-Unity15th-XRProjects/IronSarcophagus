@@ -699,6 +699,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7704129030594363143}
+  - component: {fileID: 6231500587484296821}
   m_Layer: 0
   m_Name: Avatar_Head
   m_TagString: Untagged
@@ -723,6 +724,53 @@ Transform:
   - {fileID: 8693525434811090589}
   m_Father: {fileID: 6324116679983045098}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6231500587484296821
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1318361857186016809}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25f7d6f3d19b0524d9be4bc50efbc19a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VRMP::XRMultiplayer.ClientNetworkTransform
+  ShowTopMostFoldoutHeaderGroup: 1
+  NetworkTransformExpanded: 0
+  AutoOwnerAuthorityTickOffset: 1
+  PositionInterpolationType: 0
+  RotationInterpolationType: 0
+  ScaleInterpolationType: 0
+  PositionLerpSmoothing: 1
+  PositionMaxInterpolationTime: 0.1
+  RotationLerpSmoothing: 1
+  RotationMaxInterpolationTime: 0.1
+  ScaleLerpSmoothing: 1
+  ScaleMaxInterpolationTime: 0.1
+  AuthorityMode: 0
+  TickSyncChildren: 0
+  UseUnreliableDeltas: 0
+  SyncPositionX: 1
+  SyncPositionY: 1
+  SyncPositionZ: 1
+  SyncRotAngleX: 1
+  SyncRotAngleY: 1
+  SyncRotAngleZ: 1
+  SyncScaleX: 1
+  SyncScaleY: 1
+  SyncScaleZ: 1
+  PositionThreshold: 0.001
+  RotAngleThreshold: 0.01
+  ScaleThreshold: 0.01
+  UseQuaternionSynchronization: 0
+  UseQuaternionCompression: 0
+  UseHalfFloatPrecision: 0
+  InLocalSpace: 0
+  SwitchTransformSpaceWhenParented: 0
+  Interpolate: 1
+  SlerpPosition: 0
+  isServerAuthoritative: 0
 --- !u!1 &1399021502381452667
 GameObject:
   m_ObjectHideFlags: 0
@@ -828,7 +876,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1440734001261336456}
-  - component: {fileID: 2063045984885321493}
   m_Layer: 0
   m_Name: Left Hand
   m_TagString: Untagged
@@ -853,53 +900,6 @@ Transform:
   - {fileID: 4377642387445973580}
   m_Father: {fileID: 6324116679983045098}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2063045984885321493
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1493571714211122803}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 25f7d6f3d19b0524d9be4bc50efbc19a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  ShowTopMostFoldoutHeaderGroup: 1
-  NetworkTransformExpanded: 0
-  AutoOwnerAuthorityTickOffset: 1
-  PositionInterpolationType: 0
-  RotationInterpolationType: 0
-  ScaleInterpolationType: 0
-  PositionLerpSmoothing: 1
-  PositionMaxInterpolationTime: 0.1
-  RotationLerpSmoothing: 1
-  RotationMaxInterpolationTime: 0.1
-  ScaleLerpSmoothing: 1
-  ScaleMaxInterpolationTime: 0.1
-  AuthorityMode: 0
-  TickSyncChildren: 0
-  UseUnreliableDeltas: 0
-  SyncPositionX: 1
-  SyncPositionY: 1
-  SyncPositionZ: 1
-  SyncRotAngleX: 1
-  SyncRotAngleY: 1
-  SyncRotAngleZ: 1
-  SyncScaleX: 1
-  SyncScaleY: 1
-  SyncScaleZ: 1
-  PositionThreshold: 0.001
-  RotAngleThreshold: 0.01
-  ScaleThreshold: 0.01
-  UseQuaternionSynchronization: 0
-  UseQuaternionCompression: 0
-  UseHalfFloatPrecision: 0
-  InLocalSpace: 0
-  SwitchTransformSpaceWhenParented: 0
-  Interpolate: 1
-  SlerpPosition: 0
-  isServerAuthoritative: 0
 --- !u!1 &1502588109508548063
 GameObject:
   m_ObjectHideFlags: 0
@@ -1768,7 +1768,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6839141475347334583}
-  - component: {fileID: 560976298500254731}
   m_Layer: 0
   m_Name: Right Hand
   m_TagString: Untagged
@@ -1793,53 +1792,6 @@ Transform:
   - {fileID: 3156197241759230805}
   m_Father: {fileID: 6324116679983045098}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &560976298500254731
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2248668127926076791}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 25f7d6f3d19b0524d9be4bc50efbc19a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  ShowTopMostFoldoutHeaderGroup: 1
-  NetworkTransformExpanded: 0
-  AutoOwnerAuthorityTickOffset: 1
-  PositionInterpolationType: 0
-  RotationInterpolationType: 0
-  ScaleInterpolationType: 0
-  PositionLerpSmoothing: 1
-  PositionMaxInterpolationTime: 0.1
-  RotationLerpSmoothing: 1
-  RotationMaxInterpolationTime: 0.1
-  ScaleLerpSmoothing: 1
-  ScaleMaxInterpolationTime: 0.1
-  AuthorityMode: 0
-  TickSyncChildren: 0
-  UseUnreliableDeltas: 0
-  SyncPositionX: 1
-  SyncPositionY: 1
-  SyncPositionZ: 1
-  SyncRotAngleX: 1
-  SyncRotAngleY: 1
-  SyncRotAngleZ: 1
-  SyncScaleX: 1
-  SyncScaleY: 0
-  SyncScaleZ: 1
-  PositionThreshold: 0.001
-  RotAngleThreshold: 0.01
-  ScaleThreshold: 0.01
-  UseQuaternionSynchronization: 0
-  UseQuaternionCompression: 0
-  UseHalfFloatPrecision: 0
-  InLocalSpace: 0
-  SwitchTransformSpaceWhenParented: 0
-  Interpolate: 1
-  SlerpPosition: 0
-  isServerAuthoritative: 0
 --- !u!1 &2324636033011464028
 GameObject:
   m_ObjectHideFlags: 0
@@ -1849,7 +1801,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6395774329843743104}
-  - component: {fileID: 6282656064074950026}
   m_Layer: 0
   m_Name: Head
   m_TagString: Untagged
@@ -1873,53 +1824,6 @@ Transform:
   - {fileID: 1237050920026672283}
   m_Father: {fileID: 6324116679983045098}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &6282656064074950026
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2324636033011464028}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 25f7d6f3d19b0524d9be4bc50efbc19a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  ShowTopMostFoldoutHeaderGroup: 1
-  NetworkTransformExpanded: 0
-  AutoOwnerAuthorityTickOffset: 1
-  PositionInterpolationType: 0
-  RotationInterpolationType: 0
-  ScaleInterpolationType: 0
-  PositionLerpSmoothing: 1
-  PositionMaxInterpolationTime: 0.1
-  RotationLerpSmoothing: 1
-  RotationMaxInterpolationTime: 0.1
-  ScaleLerpSmoothing: 1
-  ScaleMaxInterpolationTime: 0.1
-  AuthorityMode: 0
-  TickSyncChildren: 0
-  UseUnreliableDeltas: 0
-  SyncPositionX: 1
-  SyncPositionY: 1
-  SyncPositionZ: 1
-  SyncRotAngleX: 1
-  SyncRotAngleY: 1
-  SyncRotAngleZ: 1
-  SyncScaleX: 1
-  SyncScaleY: 1
-  SyncScaleZ: 1
-  PositionThreshold: 0.001
-  RotAngleThreshold: 0.01
-  ScaleThreshold: 0.01
-  UseQuaternionSynchronization: 0
-  UseQuaternionCompression: 0
-  UseHalfFloatPrecision: 0
-  InLocalSpace: 0
-  SwitchTransformSpaceWhenParented: 0
-  Interpolate: 1
-  SlerpPosition: 0
-  isServerAuthoritative: 0
 --- !u!1 &2408762198817538979
 GameObject:
   m_ObjectHideFlags: 0
@@ -8184,7 +8088,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 823394560607819951}
-  - component: {fileID: 8751772454218473280}
+  - component: {fileID: 7828027576950912660}
   m_Layer: 0
   m_Name: Right Hand Networked
   m_TagString: Untagged
@@ -8209,7 +8113,7 @@ Transform:
   - {fileID: 8064330459679251799}
   m_Father: {fileID: 6839141475347334583}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &8751772454218473280
+--- !u!114 &7828027576950912660
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8218,159 +8122,44 @@ MonoBehaviour:
   m_GameObject: {fileID: 3884773516486267481}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 08e01ea3f1f3e964b9f0ccf246ec3155, type: 3}
+  m_Script: {fileID: 11500000, guid: 25f7d6f3d19b0524d9be4bc50efbc19a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: 
-  m_HandRootQuest: {fileID: 4166869981542747229}
-  m_HandRootAXR: {fileID: 6115542908353680130}
-  m_HandObjectRootQuest: {fileID: 4752987600851318907}
-  m_HandObjectRootAXR: {fileID: 1399021502381452667}
-  m_RotationSpeed: 12
-  m_FingerNames:
-  - Thumb
-  - Index
-  - Middle
-  - Ring
-  - Little
-  m_FingerStartJointIds: 03000000070000000c0000001100000016000000
-  handFidelityOptions:
-  - fingerJoints:
-    - fingerName: Thumb
-      curlAmount: 0
-      jointTransformReferences:
-      - m_XRHandJointID: 3
-        m_JointTransform: {fileID: 4962793292095428936}
-      - m_XRHandJointID: 4
-        m_JointTransform: {fileID: 596843541227762193}
-      - m_XRHandJointID: 5
-        m_JointTransform: {fileID: 8561571758697572758}
-    - fingerName: Index
-      curlAmount: 0
-      jointTransformReferences:
-      - m_XRHandJointID: 7
-        m_JointTransform: {fileID: 1239214679740063664}
-      - m_XRHandJointID: 8
-        m_JointTransform: {fileID: 7780216844585321903}
-      - m_XRHandJointID: 9
-        m_JointTransform: {fileID: 6399720685071953670}
-      - m_XRHandJointID: 10
-        m_JointTransform: {fileID: 1981865930093742649}
-    - fingerName: Middle
-      curlAmount: 0
-      jointTransformReferences:
-      - m_XRHandJointID: 12
-        m_JointTransform: {fileID: 4053398270713022986}
-      - m_XRHandJointID: 13
-        m_JointTransform: {fileID: 5266333883595791857}
-      - m_XRHandJointID: 14
-        m_JointTransform: {fileID: 7575035276449303988}
-      - m_XRHandJointID: 15
-        m_JointTransform: {fileID: 2065991546322924433}
-    - fingerName: Ring
-      curlAmount: 0
-      jointTransformReferences:
-      - m_XRHandJointID: 17
-        m_JointTransform: {fileID: 2294737765878779967}
-      - m_XRHandJointID: 18
-        m_JointTransform: {fileID: 8366240946231614532}
-      - m_XRHandJointID: 19
-        m_JointTransform: {fileID: 2756987911233332693}
-      - m_XRHandJointID: 20
-        m_JointTransform: {fileID: 2870234654639940436}
-    - fingerName: Little
-      curlAmount: 0
-      jointTransformReferences:
-      - m_XRHandJointID: 22
-        m_JointTransform: {fileID: 9179247550014721207}
-      - m_XRHandJointID: 23
-        m_JointTransform: {fileID: 1435673949611084327}
-      - m_XRHandJointID: 24
-        m_JointTransform: {fileID: 4249664207378496158}
-      - m_XRHandJointID: 25
-        m_JointTransform: {fileID: 567235054458489705}
-  - fingerJoints:
-    - fingerName: Thumb
-      curlAmount: 0
-      jointTransformReferences:
-      - m_XRHandJointID: 4
-        m_JointTransform: {fileID: 596843541227762193}
-      - m_XRHandJointID: 5
-        m_JointTransform: {fileID: 8561571758697572758}
-    - fingerName: Index
-      curlAmount: 0
-      jointTransformReferences:
-      - m_XRHandJointID: 8
-        m_JointTransform: {fileID: 7780216844585321903}
-      - m_XRHandJointID: 9
-        m_JointTransform: {fileID: 6399720685071953670}
-      - m_XRHandJointID: 10
-        m_JointTransform: {fileID: 1981865930093742649}
-    - fingerName: Middle
-      curlAmount: 0
-      jointTransformReferences:
-      - m_XRHandJointID: 13
-        m_JointTransform: {fileID: 5266333883595791857}
-      - m_XRHandJointID: 14
-        m_JointTransform: {fileID: 7575035276449303988}
-      - m_XRHandJointID: 15
-        m_JointTransform: {fileID: 2065991546322924433}
-    - fingerName: Ring
-      curlAmount: 0
-      jointTransformReferences:
-      - m_XRHandJointID: 18
-        m_JointTransform: {fileID: 8366240946231614532}
-      - m_XRHandJointID: 19
-        m_JointTransform: {fileID: 2756987911233332693}
-      - m_XRHandJointID: 20
-        m_JointTransform: {fileID: 2870234654639940436}
-    - fingerName: Little
-      curlAmount: 0
-      jointTransformReferences:
-      - m_XRHandJointID: 23
-        m_JointTransform: {fileID: 1435673949611084327}
-      - m_XRHandJointID: 24
-        m_JointTransform: {fileID: 4249664207378496158}
-      - m_XRHandJointID: 25
-        m_JointTransform: {fileID: 567235054458489705}
-  - fingerJoints:
-    - fingerName: Thumb
-      curlAmount: 0
-      jointTransformReferences:
-      - m_XRHandJointID: 4
-        m_JointTransform: {fileID: 596843541227762193}
-      - m_XRHandJointID: 5
-        m_JointTransform: {fileID: 8561571758697572758}
-    - fingerName: Index
-      curlAmount: 0
-      jointTransformReferences:
-      - m_XRHandJointID: 8
-        m_JointTransform: {fileID: 7780216844585321903}
-      - m_XRHandJointID: 9
-        m_JointTransform: {fileID: 6399720685071953670}
-      - m_XRHandJointID: 10
-        m_JointTransform: {fileID: 1981865930093742649}
-    - fingerName: Middle
-      curlAmount: 0
-      jointTransformReferences:
-      - m_XRHandJointID: 13
-        m_JointTransform: {fileID: 5266333883595791857}
-      - m_XRHandJointID: 14
-        m_JointTransform: {fileID: 7575035276449303988}
-      - m_XRHandJointID: 15
-        m_JointTransform: {fileID: 2065991546322924433}
-      - m_XRHandJointID: 18
-        m_JointTransform: {fileID: 8366240946231614532}
-      - m_XRHandJointID: 19
-        m_JointTransform: {fileID: 2756987911233332693}
-      - m_XRHandJointID: 20
-        m_JointTransform: {fileID: 2870234654639940436}
-      - m_XRHandJointID: 23
-        m_JointTransform: {fileID: 1435673949611084327}
-      - m_XRHandJointID: 24
-        m_JointTransform: {fileID: 4249664207378496158}
-      - m_XRHandJointID: 25
-        m_JointTransform: {fileID: 567235054458489705}
-  m_MinMaxEulerX: {x: 0, y: 100}
+  m_EditorClassIdentifier: VRMP::XRMultiplayer.ClientNetworkTransform
+  ShowTopMostFoldoutHeaderGroup: 1
+  NetworkTransformExpanded: 0
+  AutoOwnerAuthorityTickOffset: 1
+  PositionInterpolationType: 0
+  RotationInterpolationType: 0
+  ScaleInterpolationType: 0
+  PositionLerpSmoothing: 1
+  PositionMaxInterpolationTime: 0.1
+  RotationLerpSmoothing: 1
+  RotationMaxInterpolationTime: 0.1
+  ScaleLerpSmoothing: 1
+  ScaleMaxInterpolationTime: 0.1
+  AuthorityMode: 0
+  TickSyncChildren: 0
+  UseUnreliableDeltas: 0
+  SyncPositionX: 1
+  SyncPositionY: 1
+  SyncPositionZ: 1
+  SyncRotAngleX: 1
+  SyncRotAngleY: 1
+  SyncRotAngleZ: 1
+  SyncScaleX: 1
+  SyncScaleY: 1
+  SyncScaleZ: 1
+  PositionThreshold: 0.001
+  RotAngleThreshold: 0.01
+  ScaleThreshold: 0.01
+  UseQuaternionSynchronization: 0
+  UseQuaternionCompression: 0
+  UseHalfFloatPrecision: 0
+  InLocalSpace: 0
+  SwitchTransformSpaceWhenParented: 0
+  Interpolate: 1
+  SlerpPosition: 0
+  isServerAuthoritative: 0
 --- !u!1 &3926803195802827725
 GameObject:
   m_ObjectHideFlags: 0
@@ -16238,7 +16027,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4029683410471437401}
-  - component: {fileID: 7467472799101821871}
+  - component: {fileID: 1754038682120183323}
   m_Layer: 0
   m_Name: Left Hand Networked
   m_TagString: Untagged
@@ -16263,7 +16052,7 @@ Transform:
   - {fileID: 1587766510033313192}
   m_Father: {fileID: 1440734001261336456}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &7467472799101821871
+--- !u!114 &1754038682120183323
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -16272,159 +16061,44 @@ MonoBehaviour:
   m_GameObject: {fileID: 7738411672751175833}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 08e01ea3f1f3e964b9f0ccf246ec3155, type: 3}
+  m_Script: {fileID: 11500000, guid: 25f7d6f3d19b0524d9be4bc50efbc19a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: 
-  m_HandRootQuest: {fileID: 4807277903571020512}
-  m_HandRootAXR: {fileID: 4201372371788009389}
-  m_HandObjectRootQuest: {fileID: 2098471739448530587}
-  m_HandObjectRootAXR: {fileID: 1280242196630377015}
-  m_RotationSpeed: 12
-  m_FingerNames:
-  - Thumb
-  - Index
-  - Middle
-  - Ring
-  - Little
-  m_FingerStartJointIds: 03000000070000000c0000001100000016000000
-  handFidelityOptions:
-  - fingerJoints:
-    - fingerName: Thumb
-      curlAmount: 0
-      jointTransformReferences:
-      - m_XRHandJointID: 3
-        m_JointTransform: {fileID: 1792639509961292514}
-      - m_XRHandJointID: 4
-        m_JointTransform: {fileID: 8988393158880321323}
-      - m_XRHandJointID: 5
-        m_JointTransform: {fileID: 6782499040261812121}
-    - fingerName: Index
-      curlAmount: 0
-      jointTransformReferences:
-      - m_XRHandJointID: 7
-        m_JointTransform: {fileID: 8457717371922941186}
-      - m_XRHandJointID: 8
-        m_JointTransform: {fileID: 5127629898694998987}
-      - m_XRHandJointID: 9
-        m_JointTransform: {fileID: 1601299005804329113}
-      - m_XRHandJointID: 10
-        m_JointTransform: {fileID: 5196071005892783462}
-    - fingerName: Middle
-      curlAmount: 0
-      jointTransformReferences:
-      - m_XRHandJointID: 12
-        m_JointTransform: {fileID: 8084193787774732369}
-      - m_XRHandJointID: 13
-        m_JointTransform: {fileID: 4382863788424163759}
-      - m_XRHandJointID: 14
-        m_JointTransform: {fileID: 5620339728964098477}
-      - m_XRHandJointID: 15
-        m_JointTransform: {fileID: 3552886210774016602}
-    - fingerName: Ring
-      curlAmount: 0
-      jointTransformReferences:
-      - m_XRHandJointID: 17
-        m_JointTransform: {fileID: 2593505583167987631}
-      - m_XRHandJointID: 18
-        m_JointTransform: {fileID: 8668117088674720528}
-      - m_XRHandJointID: 19
-        m_JointTransform: {fileID: 1980810999750087368}
-      - m_XRHandJointID: 20
-        m_JointTransform: {fileID: 6917340725712945560}
-    - fingerName: Little
-      curlAmount: 0
-      jointTransformReferences:
-      - m_XRHandJointID: 22
-        m_JointTransform: {fileID: 6219661306556503034}
-      - m_XRHandJointID: 23
-        m_JointTransform: {fileID: 8758892551661866902}
-      - m_XRHandJointID: 24
-        m_JointTransform: {fileID: 6657592091428721374}
-      - m_XRHandJointID: 25
-        m_JointTransform: {fileID: 7694190125352429379}
-  - fingerJoints:
-    - fingerName: Thumb
-      curlAmount: 0
-      jointTransformReferences:
-      - m_XRHandJointID: 4
-        m_JointTransform: {fileID: 8988393158880321323}
-      - m_XRHandJointID: 5
-        m_JointTransform: {fileID: 6782499040261812121}
-    - fingerName: Index
-      curlAmount: 0
-      jointTransformReferences:
-      - m_XRHandJointID: 8
-        m_JointTransform: {fileID: 5127629898694998987}
-      - m_XRHandJointID: 9
-        m_JointTransform: {fileID: 1601299005804329113}
-      - m_XRHandJointID: 10
-        m_JointTransform: {fileID: 5196071005892783462}
-    - fingerName: Middle
-      curlAmount: 0
-      jointTransformReferences:
-      - m_XRHandJointID: 13
-        m_JointTransform: {fileID: 4382863788424163759}
-      - m_XRHandJointID: 14
-        m_JointTransform: {fileID: 5620339728964098477}
-      - m_XRHandJointID: 15
-        m_JointTransform: {fileID: 3552886210774016602}
-    - fingerName: Ring
-      curlAmount: 0
-      jointTransformReferences:
-      - m_XRHandJointID: 18
-        m_JointTransform: {fileID: 8668117088674720528}
-      - m_XRHandJointID: 19
-        m_JointTransform: {fileID: 1980810999750087368}
-      - m_XRHandJointID: 20
-        m_JointTransform: {fileID: 6917340725712945560}
-    - fingerName: Little
-      curlAmount: 0
-      jointTransformReferences:
-      - m_XRHandJointID: 23
-        m_JointTransform: {fileID: 8758892551661866902}
-      - m_XRHandJointID: 24
-        m_JointTransform: {fileID: 6657592091428721374}
-      - m_XRHandJointID: 25
-        m_JointTransform: {fileID: 7694190125352429379}
-  - fingerJoints:
-    - fingerName: Thumb
-      curlAmount: 0
-      jointTransformReferences:
-      - m_XRHandJointID: 4
-        m_JointTransform: {fileID: 8988393158880321323}
-      - m_XRHandJointID: 5
-        m_JointTransform: {fileID: 6782499040261812121}
-    - fingerName: Index
-      curlAmount: 0
-      jointTransformReferences:
-      - m_XRHandJointID: 8
-        m_JointTransform: {fileID: 5127629898694998987}
-      - m_XRHandJointID: 9
-        m_JointTransform: {fileID: 1601299005804329113}
-      - m_XRHandJointID: 10
-        m_JointTransform: {fileID: 5196071005892783462}
-    - fingerName: Middle
-      curlAmount: 0
-      jointTransformReferences:
-      - m_XRHandJointID: 13
-        m_JointTransform: {fileID: 4382863788424163759}
-      - m_XRHandJointID: 14
-        m_JointTransform: {fileID: 5620339728964098477}
-      - m_XRHandJointID: 15
-        m_JointTransform: {fileID: 3552886210774016602}
-      - m_XRHandJointID: 18
-        m_JointTransform: {fileID: 8668117088674720528}
-      - m_XRHandJointID: 19
-        m_JointTransform: {fileID: 1980810999750087368}
-      - m_XRHandJointID: 20
-        m_JointTransform: {fileID: 6917340725712945560}
-      - m_XRHandJointID: 23
-        m_JointTransform: {fileID: 8758892551661866902}
-      - m_XRHandJointID: 24
-        m_JointTransform: {fileID: 6657592091428721374}
-      - m_XRHandJointID: 25
-        m_JointTransform: {fileID: 7694190125352429379}
-  m_MinMaxEulerX: {x: 0, y: 125}
+  m_EditorClassIdentifier: VRMP::XRMultiplayer.ClientNetworkTransform
+  ShowTopMostFoldoutHeaderGroup: 1
+  NetworkTransformExpanded: 0
+  AutoOwnerAuthorityTickOffset: 1
+  PositionInterpolationType: 0
+  RotationInterpolationType: 0
+  ScaleInterpolationType: 0
+  PositionLerpSmoothing: 1
+  PositionMaxInterpolationTime: 0.1
+  RotationLerpSmoothing: 1
+  RotationMaxInterpolationTime: 0.1
+  ScaleLerpSmoothing: 1
+  ScaleMaxInterpolationTime: 0.1
+  AuthorityMode: 0
+  TickSyncChildren: 0
+  UseUnreliableDeltas: 0
+  SyncPositionX: 1
+  SyncPositionY: 1
+  SyncPositionZ: 1
+  SyncRotAngleX: 1
+  SyncRotAngleY: 1
+  SyncRotAngleZ: 1
+  SyncScaleX: 1
+  SyncScaleY: 1
+  SyncScaleZ: 1
+  PositionThreshold: 0.001
+  RotAngleThreshold: 0.01
+  ScaleThreshold: 0.01
+  UseQuaternionSynchronization: 0
+  UseQuaternionCompression: 0
+  UseHalfFloatPrecision: 0
+  InLocalSpace: 0
+  SwitchTransformSpaceWhenParented: 0
+  Interpolate: 1
+  SlerpPosition: 0
+  isServerAuthoritative: 0
 --- !u!1 &7791303763753668885
 GameObject:
   m_ObjectHideFlags: 0
@@ -17249,7 +16923,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  GlobalObjectIdHash: 229020352
+  GlobalObjectIdHash: 4041630486
   InScenePlacedSourceGlobalObjectIdHash: 1795334012
   DeferredDespawnTick: 0
   Ownership: 0
@@ -17275,9 +16949,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: IronSarcophagus.Network::IronSarcophagus.Network.XRINetworkPlayer
   ShowTopMostFoldoutHeaderGroup: 1
-  _head: {fileID: 6395774329843743104}
-  _leftHand: {fileID: 1440734001261336456}
-  _rightHand: {fileID: 6839141475347334583}
+  _head: {fileID: 7704129030594363143}
+  _leftHand: {fileID: 4029683410471437401}
+  _rightHand: {fileID: 823394560607819951}
   _handObjects:
   - {fileID: 9073792000851225018}
   - {fileID: 1946804999571721259}
