@@ -62,7 +62,7 @@ using System;
 using Unity.Netcode;
 using UnityEngine;
 
-namespace IronSarcophagus
+namespace IronSarcophagus.Network
 {
     /// <summary>
     /// 전차 스테이션 탑승/이탈 이벤트를 기반으로 역할과 권한을 네트워크 동기화합니다.
@@ -292,7 +292,8 @@ namespace IronSarcophagus
         }
 
         /// <summary>
-        /// 서버에서만 호출. 해당 스테이션의 NetworkObject Ownership을 이전합니다.
+        /// 서버에서만 호출. NetworkVariable 쓰기 권한(WritePermission.Owner)을 위해 Ownership을 이전합니다.
+        /// game logic 권한 판단은 LocalRole / OnLocalRoleChanged를 사용하세요.
         /// clientId == k_EmptySeat이면 서버(Host)로 반환합니다.
         /// </summary>
         void TransferStationOwnership(StationRole role, ulong clientId)

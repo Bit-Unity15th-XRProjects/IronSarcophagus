@@ -54,8 +54,9 @@ using Unity.Netcode;
 using Unity.XR.CoreUtils;
 using UnityEngine;
 using UnityEngine.UI;
+using IronSarcophagus.Network;
 
-namespace IronSarcophagus
+namespace IronSarcophagus.UI
 {
     /// <summary>
     /// 전차 내부 플로팅 미니맵 UI.

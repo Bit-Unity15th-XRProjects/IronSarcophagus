@@ -4994,6 +4994,7 @@ MonoBehaviour:
   _pitchSpeed: 20
   _pitchMin: -10
   _pitchMax: 25
+  _loadIndicatorRenderer: {fileID: 457372312}
 --- !u!114 &1122246047
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5938,6 +5939,7 @@ GameObject:
   - component: {fileID: 1260657424}
   - component: {fileID: 1260657423}
   - component: {fileID: 1260657422}
+  - component: {fileID: 1260657425}
   m_Layer: 0
   m_Name: BarrelSocket
   m_TagString: Untagged
@@ -6000,6 +6002,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::IronSarcophagus.Tank.Gunner.BarrelLoader
   ShowTopMostFoldoutHeaderGroup: 1
   aimController: {fileID: 1122246046}
+  ballisticCalc: {fileID: 1122246048}
   loadedIndicator: {fileID: 1990840739}
 --- !u!114 &1260657424
 MonoBehaviour:
@@ -6050,6 +6053,31 @@ MonoBehaviour:
   m_SocketScaleMode: 0
   m_FixedScale: {x: 1, y: 1, z: 1}
   m_TargetBoundsSize: {x: 1, y: 1, z: 1}
+--- !u!114 &1260657425
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1260657420}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
+  GlobalObjectIdHash: 3710943001
+  InScenePlacedSourceGlobalObjectIdHash: 0
+  DeferredDespawnTick: 0
+  Ownership: 1
+  AlwaysReplicateAsRoot: 0
+  SynchronizeTransform: 1
+  ActiveSceneSynchronization: 0
+  SceneMigrationSynchronization: 0
+  SpawnWithObservers: 1
+  DontDestroyWithOwner: 0
+  AutoObjectParentSync: 1
+  SyncOwnerTransformWhenParented: 1
+  AllowOwnerToParent: 0
 --- !u!1 &1267917035
 GameObject:
   m_ObjectHideFlags: 0
@@ -8250,6 +8278,66 @@ Transform:
   - {fileID: 1175540495}
   m_Father: {fileID: 564368872}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1672235112
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1672235114}
+  - component: {fileID: 1672235113}
+  m_Layer: 0
+  m_Name: ProjectilePoolManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1672235113
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1672235112}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d69e0a9809b3f2b42b91f3b484a6ad5f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: IronSarcophagus.Tank::IronSarcophagus.Tank.ProjectilePoolManager
+  _configs:
+  - Type: 0
+    Prefab: {fileID: 6607973727577314631, guid: 86ebbe5d138ef2f419d1f10cad886c56,
+      type: 3}
+    DefaultCapacity: 5
+    MaxSize: 20
+  - Type: 1
+    Prefab: {fileID: 6607973727577314631, guid: 86ebbe5d138ef2f419d1f10cad886c56,
+      type: 3}
+    DefaultCapacity: 5
+    MaxSize: 20
+  - Type: 2
+    Prefab: {fileID: 3987416620784986041, guid: ffcb727a4c3306a4aa707f0a5492e432,
+      type: 3}
+    DefaultCapacity: 5
+    MaxSize: 20
+--- !u!4 &1672235114
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1672235112}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1676601957
 GameObject:
   m_ObjectHideFlags: 0
@@ -9791,7 +9879,7 @@ MonoBehaviour:
     roleObjects: []
     seatTransform: {fileID: 1829482950}
   - role: 3
-    stationNetworkObject: {fileID: 0}
+    stationNetworkObject: {fileID: 1260657425}
     roleObjects: []
     seatTransform: {fileID: 2044877260}
   - role: 4
@@ -12196,3 +12284,4 @@ SceneRoots:
   - {fileID: 538967223}
   - {fileID: 1595180976}
   - {fileID: 1101629063}
+  - {fileID: 1672235114}

@@ -59,7 +59,10 @@ namespace IronSarcophagus.Tank.Gunner
 
         private void HandleFireRequested()
         {
+            Debug.Log($"[FireSystem] HandleFireRequested. IsLoaded={_aimController.IsLoaded}");
             if (!_aimController.IsLoaded) return;
+
+            Debug.Log($"[FireSystem] muzzle={_muzzleTransform}, ballisticCalc={_ballisticCalc}, barrelLoader={_barrelLoader}, poolMgr={ProjectilePoolManager.Instance}");
 
             // 포구 화염 VFX (미구현)
             //_muzzleFlashVFX?.Play();
@@ -73,7 +76,10 @@ namespace IronSarcophagus.Tank.Gunner
                     _muzzleTransform.forward,
                     out Vector3 impactPoint,
                     out Vector3 hitNormal))
+            {
+                Debug.Log("[FireSystem] TryGetImpactData = false (허공 발사)");
                 return;
+            }
 
             float tof = _ballisticCalc.CalculateTimeOfFlight(
                 _muzzleTransform.position, impactPoint);
