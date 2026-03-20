@@ -47,7 +47,7 @@ NavMeshAgent:
   m_GameObject: {fileID: 2707668148606089386}
   m_Enabled: 1
   m_AgentTypeID: 0
-  m_Radius: 0.5
+  m_Radius: 10
   m_Speed: 3.5
   m_Acceleration: 8
   avoidancePriority: 50
@@ -58,7 +58,7 @@ NavMeshAgent:
   m_AutoRepath: 1
   m_Height: 2
   m_BaseOffset: 0
-  m_WalkableMask: 4294967295
+  m_WalkableMask: 3
   m_ObstacleAvoidanceType: 4
 --- !u!114 &946806795246695275
 MonoBehaviour:
@@ -109,13 +109,14 @@ MonoBehaviour:
   _unloadInterval: 0.25
   _infantryBackOffset: 3
   _infantrySpacing: 3
-  _moveSpeed: 100
-  _slowdownDistance: 30
-  _slowSpeed: 0
-  _retreatSpeed: 100
+  _moveSpeed: 30
+  _retreatSpeed: 30
+  _turnSpeed: 60
+  _minSpeedRatio: 0.3
+  _detectionRange: 150
   _retreatAngle: 60
-  _turnSpeed: 90
   _despawnDistance: 800
+  _despawnTolerance: 10
 --- !u!54 &8989641976900123051
 Rigidbody:
   m_ObjectHideFlags: 0
