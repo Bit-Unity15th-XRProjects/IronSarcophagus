@@ -1,26 +1,27 @@
 // ============================================================
-// [유니티 설정 방법]
+// BarrelLoader — XR 소켓에 AmmoPack 삽입/제거를 감지하여
+//               장전 상태를 서버 권한으로 동기화합니다.
 //
-// 1. 포신(Barrel) 오브젝트 또는 약실(Chamber) 위치의 빈 GameObject 선택
-//    Inspector > Add Component > BarrelLoader
-//    Inspector > Add Component > XRSocketInteractor
+// [씬 / 프리팹 셋업]
 //
-// 2. XRSocketInteractor 설정
-//    - Interaction Layer Mask : AmmoPack이 속한 레이어 (기본 Default 가능)
-//    - Socket Active : true
-//    - Attach Transform     : 포탄이 정렬될 위치/방향의 빈 자식 GameObject
+// 1. 소켓 GameObject에 XRSocketInteractor 추가
+//    - Interaction Layer Mask : 탄 박스와 동일한 레이어
 //    - Show Interactable Hover Meshes : true (삽입 위치 미리보기)
 //
-// 3. BarrelLoader 컴포넌트 인스펙터 설정
-//    - Aim Controller : AimController 컴포넌트 연결 (포수 GameObject)
-//    - Socket         : 이 GameObject에 달린 XRSocketInteractor 자동 연결됨
+// 2. BarrelLoader 컴포넌트 인스펙터 설정
+//    - Aim Controller    : AimController 컴포넌트 연결 (포수 GameObject)
+//    - Loaded Indicator  : 색상을 표시할 Renderer 연결 (장전:초록 / 미장전:빨강)
+//    - Socket            : 이 GameObject에 달린 XRSocketInteractor 자동 연결됨
 //
-// 4. AmmoPack 프리팹 설정 확인
+// 3. AmmoPack 프리팹 설정 확인
 //    - InteractionLayerMask가 소켓과 일치해야 삽입됩니다.
+//
+// [네트워크 동작]
+//    - XR 소켓 이벤트는 로컬에서 발생 → SetLoadedServerRpc 로 서버에 전달
+//    - 서버가 _netIsLoaded(NetworkVariable) 를 갱신
+//    - 모든 클라이언트가 OnValueChanged 콜백으로 색상 동기화
 // ============================================================
 
-using System;
-using IronSarcophagus.Core;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
@@ -29,32 +30,29 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 namespace IronSarcophagus.Tank.Gunner
 {
     /// <summary>
-    /// 포신 약실 소켓 — AmmoPack 삽입/제거를 감지해 AimController의 장전 상태를 갱신합니다.
+    /// 포신 약실 소켓 — AmmoPack 삽입/제거를 감지해 AimController의 장전 상태를 갱신하고
+    /// NetworkVariable 로 장전 표시 색상을 모든 클라이언트에 동기화합니다.
     ///
     /// 의존 관계:
     ///   - XRSocketInteractor  → selectEntered / selectExited 이벤트 구독
     ///   - AmmoPack            → NotifyLoaded() / CancelLoad() 호출 (서버에서만)
     ///   - AimController       → IsLoaded 플래그 설정
+    ///   - NetworkVariable     → _netIsLoaded 로 색상 상태 전파
     /// </summary>
     [RequireComponent(typeof(XRSocketInteractor))]
-    public class BarrelLoader : MonoBehaviour
+    public class BarrelLoader : NetworkBehaviour
     {
         [Header("References")]
         [SerializeField] private AimController aimController;
-        [SerializeField] private BallisticCalc ballisticCalc;
+        [SerializeField] private Renderer loadedIndicator;
 
-        // ─── HUD 구독용 이벤트 ────────────────────────────────────
-        // GunnerHUD 등은 AmmoPack 대신 BarrelLoader 이벤트만 구독하면 됩니다.
-        // AmmoPack은 교체/소진될 수 있지만 BarrelLoader는 항상 고정된 참조입니다.
+        private static readonly Color LoadedColor   = Color.green;
+        private static readonly Color UnloadedColor = Color.red;
 
-        /// <summary>새 탄 박스가 삽입됐을 때. (ammoData, currentRounds, totalRounds)</summary>
-        public event Action<AmmoData, int, int> OnAmmoLoaded;
-
-        /// <summary>탄 박스가 제거/소진됐을 때.</summary>
-        public event Action OnAmmoUnloaded;
-
-        /// <summary>1발 발사 후 잔탄이 갱신됐을 때. (currentRounds, totalRounds)</summary>
-        public event Action<int, int> OnRoundFired;
+        // 서버에서만 쓰고, 모든 클라이언트가 읽습니다.
+        // 값이 바뀌면 OnValueChanged 로 자동 전파되어 색상을 동기화합니다.
+        private readonly NetworkVariable<bool> _netIsLoaded = new(false,
+            NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
         private XRSocketInteractor _socket;
         private AmmoPack _loadedPack;
@@ -64,13 +62,34 @@ namespace IronSarcophagus.Tank.Gunner
             _socket = GetComponent<XRSocketInteractor>();
             _socket.selectEntered.AddListener(OnAmmoInserted);
             _socket.selectExited.AddListener(OnAmmoRemoved);
+            SetIndicatorColor(false); // 네트워크 스폰 전 초기값
         }
 
-        private void OnDestroy()
+        public override void OnNetworkSpawn()
+        {
+            _netIsLoaded.OnValueChanged += OnLoadedNetworkChanged;
+            // 스폰 시점의 초기값으로 즉시 동기화
+            SetIndicatorColor(_netIsLoaded.Value);
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            _netIsLoaded.OnValueChanged -= OnLoadedNetworkChanged;
+        }
+
+        public override void OnDestroy()
         {
             if (_socket == null) return;
             _socket.selectEntered.RemoveListener(OnAmmoInserted);
             _socket.selectExited.RemoveListener(OnAmmoRemoved);
+        }
+
+        private void OnLoadedNetworkChanged(bool prev, bool current) => SetIndicatorColor(current);
+
+        private void SetIndicatorColor(bool loaded)
+        {
+            if (loadedIndicator == null) return;
+            loadedIndicator.material.color = loaded ? LoadedColor : UnloadedColor;
         }
 
         // ─── 삽입 ─────────────────────────────────────────────────
@@ -82,19 +101,10 @@ namespace IronSarcophagus.Tank.Gunner
             _loadedPack = pack;
 
             // AmmoPack.NotifyLoaded()는 서버에서만 유효합니다.
-            // 클라이언트에서 호출해도 내부에서 IsServer 체크 후 무시합니다.
             pack.NotifyLoaded();
 
-            // AimController는 로컬 판정이므로 모든 클라이언트에서 설정합니다.
-            if (aimController != null)
-                aimController.IsLoaded = true;
-
-            if (ballisticCalc != null)
-                ballisticCalc.SetAmmoData(pack.AmmoData);
-
-            // 잔탄 변경 이벤트 구독 — HUD로 중계합니다.
-            pack.OnRoundsChanged += OnPackRoundsChanged;
-            OnAmmoLoaded?.Invoke(pack.AmmoData, pack.CurrentRounds, pack.TotalRounds);
+            // 서버 RPC에서 색상 동기화 + AimController.IsLoaded 설정을 함께 처리합니다.
+            SetLoadedServerRpc(true);
         }
 
         // ─── 제거 ─────────────────────────────────────────────────
@@ -102,72 +112,35 @@ namespace IronSarcophagus.Tank.Gunner
         {
             if (_loadedPack == null) return;
 
-            _loadedPack.OnRoundsChanged -= OnPackRoundsChanged;
             _loadedPack.CancelLoad();
             _loadedPack = null;
 
-            if (aimController != null)
-                aimController.IsLoaded = false;
-
-            if (ballisticCalc != null)
-                ballisticCalc.SetAmmoData(null);
-
-            OnAmmoUnloaded?.Invoke();
+            SetLoadedServerRpc(false);
         }
 
-        private void OnPackRoundsChanged(int current, int total)
+        // 소유자가 아닌 클라이언트(장전수)도 호출 가능하도록 Everyone 허용
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+        private void SetLoadedServerRpc(bool loaded)
         {
-            OnRoundFired?.Invoke(current, total);
+            _netIsLoaded.Value = loaded;
+
+            // 서버는 항상 AimController NetworkObject의 Owner → IsOwner 가드 통과
+            if (aimController != null)
+                aimController.IsLoaded = loaded;
         }
 
         /// <summary>
         /// FireSystem이 발사 완료 후 호출합니다.
-        /// 잔탄을 1 감소시킵니다. 소진 시 AmmoPack이 자체 Despawn → OnAmmoRemoved에서 자동 정리됩니다.
+        /// AmmoPack.NotifyFired()를 서버에서 실행하고 소켓을 비웁니다.
         /// </summary>
         public void NotifyFired()
         {
             if (_loadedPack == null) return;
+
             _loadedPack.NotifyFired(); // 서버에서만 실질 처리됨 (내부 IsServer 체크)
-            // _loadedPack은 유지 — 잔탄이 남아 있으면 계속 장전 상태
+            _loadedPack = null;
+
+            SetLoadedServerRpc(false);
         }
-
-#if UNITY_EDITOR
-        // ─── 에디터 디버그 ────────────────────────────────────────
-        // 1·2·3 키로 미리 등록한 탄종을 즉시 장전합니다.
-        // AmmoPack 없이 BallisticCalc / AimController / HUD 이벤트를 직접 구동합니다.
-
-        [Header("Debug (Editor Only)")]
-        [SerializeField] private AmmoData _debugAmmo1;
-        [SerializeField] private AmmoData _debugAmmo2;
-        [SerializeField] private AmmoData _debugAmmo3;
-
-        private void Update()
-        {
-            var kb = UnityEngine.InputSystem.Keyboard.current;
-            if (kb == null) return;
-            if (kb.digit1Key.wasPressedThisFrame) DebugLoadAmmo(_debugAmmo1);
-            if (kb.digit2Key.wasPressedThisFrame) DebugLoadAmmo(_debugAmmo2);
-            if (kb.digit3Key.wasPressedThisFrame) DebugLoadAmmo(_debugAmmo3);
-        }
-
-        private void DebugLoadAmmo(AmmoData data)
-        {
-            if (data == null)
-            {
-                Debug.LogWarning("[BarrelLoader] 디버그 탄종이 인스펙터에 등록되지 않았습니다.");
-                return;
-            }
-
-            if (ballisticCalc != null)
-                ballisticCalc.SetAmmoData(data);
-
-            if (aimController != null)
-                aimController.IsLoaded = true;
-
-            OnAmmoLoaded?.Invoke(data, GameConst.Debug.DebugAmmoCount, GameConst.Debug.DebugAmmoCount);
-
-            Debug.Log($"[BarrelLoader] DEBUG 장전 → {data.name} ({data.Type})");
-        }
-#endif
     }
 }

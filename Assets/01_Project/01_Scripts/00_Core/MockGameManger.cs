@@ -78,7 +78,7 @@ namespace IronSarcophagus.Core
                         {
                             // Host가 WaitingRoom 씬 로드 → NGO SceneManager가 모든 클라이언트에 동기화
                             if (NetworkManager.Singleton.IsHost)
-                                NetworkManager.Singleton.SceneManager.LoadScene("11_Temp_LJY", LoadSceneMode.Single);
+                                NetworkManager.Singleton.SceneManager.LoadScene("03_Game", LoadSceneMode.Single);
 
                             State = GameState.InLobby;
                         }

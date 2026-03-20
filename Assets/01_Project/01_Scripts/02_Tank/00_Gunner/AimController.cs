@@ -45,7 +45,8 @@ namespace IronSarcophagus.Tank.Gunner
         [SerializeField] private XRGrabInteractable _locomotionGrabTarget;
 
         [Header("Input Actions")]
-        [SerializeField] private InputActionReference _aimInputAction; // XR thumbstick / 조준 축
+        [SerializeField] private InputActionReference _aimInputAction;  // XR thumbstick / 조준 축
+        [SerializeField] private InputActionReference _fireInputAction; // XR trigger / 발사
 
         [Header("Sensitivity")]
         [SerializeField] private float _yawSpeed   = 30f; // 수평 회전 속도 (도/초)
@@ -126,8 +127,11 @@ namespace IronSarcophagus.Tank.Gunner
             _netPitch.OnValueChanged += OnPitchChanged;
 
             // 비소유 클라이언트는 입력을 처리하지 않는다
-            if (!IsOwner && _aimInputAction != null)
-                _aimInputAction.action.Disable();
+            if (!IsOwner)
+            {
+                if (_aimInputAction != null)  _aimInputAction.action.Disable();
+                if (_fireInputAction != null) _fireInputAction.action.Disable();
+            }
         }
 
         public override void OnNetworkDespawn()
@@ -158,6 +162,12 @@ namespace IronSarcophagus.Tank.Gunner
             if (_aimInputAction != null)
                 _aimInputAction.action.Enable();
 
+            if (_fireInputAction != null)
+            {
+                _fireInputAction.action.Enable();
+                _fireInputAction.action.performed += OnFirePerformed;
+            }
+
             if (_locomotionGrabTarget != null)
             {
                 _locomotionGrabTarget.selectEntered.AddListener(OnLocomotionGrabbed);
@@ -169,6 +179,12 @@ namespace IronSarcophagus.Tank.Gunner
         {
             if (_aimInputAction != null)
                 _aimInputAction.action.Disable();
+
+            if (_fireInputAction != null)
+            {
+                _fireInputAction.action.performed -= OnFirePerformed;
+                _fireInputAction.action.Disable();
+            }
 
             if (_locomotionGrabTarget != null)
             {
@@ -191,11 +207,22 @@ namespace IronSarcophagus.Tank.Gunner
             var kb = UnityEngine.InputSystem.Keyboard.current;
             if (kb != null)
             {
-                // 방향키: 포탑(좌우) / 포신(상하) 회전
+                // L: 장전 상태 토글 (NGO 미실행 시 _editorIsLoaded 사용)
+                if (kb.lKey.wasPressedThisFrame)
+                {
+                    IsLoaded = !IsLoaded;
+                    Debug.Log($"[Editor] IsLoaded = {IsLoaded}");
+                }
+
+                // 스페이스: 강제 발사 (NGO 없이 직접 이벤트 발행 — IsOwner/Rpc 경로 우회)
+                // NetworkVariable 쓰기보다 먼저 체크해야 NGO 미실행 시 예외로 중단되지 않음
+                if (kb.spaceKey.wasPressedThisFrame)
+                    OnFireRequested?.Invoke();
+
                 float keyYaw   = (kb.rightArrowKey.isPressed ? 1f : 0f)
-                               - (kb.leftArrowKey.isPressed  ? 1f : 0f);
+                                - (kb.leftArrowKey.isPressed  ? 1f : 0f);
                 float keyPitch = (kb.downArrowKey.isPressed  ? 1f : 0f)
-                               - (kb.upArrowKey.isPressed    ? 1f : 0f);
+                                - (kb.upArrowKey.isPressed    ? 1f : 0f);
 
                 _netYaw.Value += keyYaw * _yawSpeed * Time.deltaTime;
                 if (_turretYawTransform != null)
@@ -205,17 +232,6 @@ namespace IronSarcophagus.Tank.Gunner
                     _netPitch.Value + keyPitch * _pitchSpeed * Time.deltaTime, _pitchMin, _pitchMax);
                 if (_barrelPitchTransform != null)
                     _barrelPitchTransform.localRotation = Quaternion.Euler(_netPitch.Value, 0f, 0f);
-
-                // L: 장전 상태 토글 (NGO 미실행 시 _editorIsLoaded 사용)
-                if (kb.lKey.wasPressedThisFrame)
-                {
-                    IsLoaded = !IsLoaded;
-                    Debug.Log($"[Editor] IsLoaded = {IsLoaded}");
-                }
-
-                // 스페이스: 강제 발사 (NGO 없이 직접 이벤트 발행 — IsOwner/Rpc 경로 우회)
-                if (kb.spaceKey.wasPressedThisFrame)
-                    OnFireRequested?.Invoke();
             }
 #endif
 
@@ -263,6 +279,8 @@ namespace IronSarcophagus.Tank.Gunner
         // ─────────────────────────────────────────────────
         // Input
         // ─────────────────────────────────────────────────
+        private void OnFirePerformed(InputAction.CallbackContext _) => TryFire();
+
         private void ReadInput()
         {
             if (_aimInputAction != null)

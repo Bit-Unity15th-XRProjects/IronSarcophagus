@@ -11511,6 +11511,7 @@ GameObject:
   - component: {fileID: 1302011060}
   - component: {fileID: 1302011058}
   - component: {fileID: 1302011063}
+  - component: {fileID: 1302011064}
   m_Layer: 0
   m_Name: LobbiesUI
   m_TagString: Untagged
@@ -11634,6 +11635,23 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   m_RaycastTriggerInteraction: 1
+--- !u!114 &1302011064
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1302011057}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.GraphicRaycaster
+  m_IgnoreReversedGraphics: 1
+  m_BlockingObjects: 0
+  m_BlockingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!1 &1304369606
 GameObject:
   m_ObjectHideFlags: 0
@@ -15532,8 +15550,8 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents:
+    - {fileID: 0}
     - {fileID: 3869678149750712152, guid: f23c8497a2675d745957c7456f00867e, type: 3}
-    - {fileID: 8191152038625266637, guid: f23c8497a2675d745957c7456f00867e, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
