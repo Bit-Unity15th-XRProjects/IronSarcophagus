@@ -586,7 +586,7 @@ Transform:
   m_GameObject: {fileID: 120768300}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 1051, y: 4, z: 1097}
+  m_LocalPosition: {x: 1156, y: 4, z: 1097}
   m_LocalScale: {x: 30, y: 50, z: 20}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4092,7 +4092,7 @@ MonoBehaviour:
     - {fileID: 5724111681583870622, guid: c13e60d257955f24392056921b594aec, type: 3}
     - {fileID: 5724111681583870622, guid: c13e60d257955f24392056921b594aec, type: 3}
     spawnInterval: 0.5
-    infantryHeightOffset: 5
+    infantryHeightOffset: 10
     lightVehicleHeightOffset: 5
     tankHeightOffset: 5
   _spawnPoints:
@@ -4179,13 +4179,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1105345847}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 941.1, y: 4, z: 1115}
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 876, y: 4, z: 1267}
   m_LocalScale: {x: 200, y: 50, z: 20}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 175196103}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
 --- !u!65 &1105345849
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -5618,7 +5618,7 @@ Transform:
   m_GameObject: {fileID: 1319915492}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 1051, y: 4, z: 1033}
+  m_LocalPosition: {x: 1095, y: 4, z: 1173}
   m_LocalScale: {x: 30, y: 50, z: 20}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -6615,7 +6615,7 @@ Transform:
   m_GameObject: {fileID: 1735211237}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 1051, y: 4, z: 1064}
+  m_LocalPosition: {x: 1163, y: 4, z: 1221}
   m_LocalScale: {x: 30, y: 50, z: 20}
   m_ConstrainProportionsScale: 0
   m_Children: []

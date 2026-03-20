@@ -109,8 +109,8 @@ MonoBehaviour:
   _unloadInterval: 0.25
   _infantryBackOffset: 3
   _infantrySpacing: 3
-  _moveSpeed: 30
-  _retreatSpeed: 30
+  _moveSpeed: 10
+  _retreatSpeed: 10
   _turnSpeed: 60
   _minSpeedRatio: 0.3
   _detectionRange: 150

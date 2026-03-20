@@ -195,18 +195,25 @@ namespace IronSarcophagus.Enemy
                 float backDepth = _infantryBackOffset
                                 + Random.Range(0f, _infantryBackOffset * 0.5f);
 
+                // 차량 후방 스폰 후보 위치 계산
                 Vector3 spawnPos = transform.position
                                  - transform.forward * backDepth
-                                 + transform.right   * lateral
-                                 + Vector3.up        * 0.1f;
+                                 + transform.right   * lateral;
 
-                if (NavMesh.SamplePosition(spawnPos, out NavMeshHit hit, 3f, NavMesh.AllAreas))
-                    spawnPos = hit.position;
+                // NavMesh 표면 위치 탐색
+                Vector3 navPos = NavMesh.SamplePosition(spawnPos, out NavMeshHit hit, 3f, NavMesh.AllAreas)
+                    ? hit.position
+                    : spawnPos;
 
-                var go     = Instantiate(prefab, spawnPos, transform.rotation);
+                var go     = Instantiate(prefab, navPos, transform.rotation);
                 var netObj = go.GetComponent<NetworkObject>();
                 if (netObj != null && IsServer && IsSpawned)
                     netObj.Spawn();
+
+                // WaveManager와 동일하게 agent.Warp로 NavMesh 표면에 정확히 배치
+                // (baseOffset은 프리팹 설정값을 유지, Warp가 그 오프셋을 반영해 배치)
+                if (go.TryGetComponent<NavMeshAgent>(out var spawnedAgent))
+                    spawnedAgent.Warp(navPos);
 
                 if (go.TryGetComponent<EnemyBase>(out var enemy))
                     enemy.SetTarget(_target);
