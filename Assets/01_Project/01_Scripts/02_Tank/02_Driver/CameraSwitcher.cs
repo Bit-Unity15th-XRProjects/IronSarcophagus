@@ -15,9 +15,9 @@
 //
 // 3. 카메라 전환 흐름
 //    Player : XR Origin 자유  → HMD가 카메라 위치/회전 제어
-//    Driver : XR Origin을 매 프레임 보정 → 카메라 위치를 driverCameraPos에 고정
+//    Driver : XR Origin을 매 프레임 보정 → 카메라 위치를 _driverCameraPos에 고정
 //             TrackedPoseDriver는 항상 ON → 고개 회전 유지
-//             Avatar는 driverCameraPos에 매 프레임 고정 (중력 무시)
+//             Avatar는 _driverCameraPos에 매 프레임 고정 (중력 무시)
 //
 // 4. 이벤트 연결 예시 (Inspector)
 //    DriverController.onDriveStarted → CameraSwitcher.SwitchDriverView
@@ -34,18 +34,18 @@ namespace IronSarcophagus.Tank
     /// Driver ↔ Player 카메라 전환을 처리한다.
     ///
     /// TrackedPoseDriver는 항상 ON 상태 유지 (고개 회전 기능 보존).
-    /// Driver 뷰 : XR Origin 위치를 매 프레임 보정해 카메라를 driverCameraPos에 고정.
-    ///             아바타는 driverCameraPos에 고정, Rigidbody isKinematic 처리.
+    /// Driver 뷰 : XR Origin 위치를 매 프레임 보정해 카메라를 _driverCameraPos에 고정.
+    ///             아바타는 _driverCameraPos에 고정, Rigidbody isKinematic 처리.
     /// Player 뷰 : XR Origin을 자유롭게 두어 HMD가 카메라를 제어.
     /// </summary>
     public class CameraSwitcher : MonoBehaviour
     {
         [Header("References")]
-        [SerializeField] private XROrigin xrOrigin;
+        [SerializeField] private XROrigin _xrOrigin;
 
         [Tooltip("조종수 시점 위치 기준 Transform (TankRoot 하위 빈 오브젝트)")]
-        [SerializeField] private Transform driverCameraPos;
-        [SerializeField] private Transform driverSeatPos;
+        [SerializeField] private Transform _driverCameraPos;
+        [SerializeField] private Transform _driverSeatPos;
 
         private bool _isDriving;
         private Quaternion _prevDriverCameraRot;
@@ -62,16 +62,16 @@ namespace IronSarcophagus.Tank
 
         private void LateUpdate()
         {
-            if (!_isDriving || driverCameraPos == null || xrOrigin == null || xrOrigin.Camera == null) return;
+            if (!_isDriving || _driverCameraPos == null || _xrOrigin == null || _xrOrigin.Camera == null) return;
 
-            // driverCameraPos 회전 델타를 XR Origin에 적용 (전차 회전 반영, 고개 회전 유지).
-            Quaternion rotDelta = driverCameraPos.rotation * Quaternion.Inverse(_prevDriverCameraRot);
-            xrOrigin.transform.rotation = rotDelta * xrOrigin.transform.rotation;
-            _prevDriverCameraRot = driverCameraPos.rotation;
+            // _driverCameraPos 회전 델타를 XR Origin에 적용 (전차 회전 반영, 고개 회전 유지).
+            Quaternion rotDelta = _driverCameraPos.rotation * Quaternion.Inverse(_prevDriverCameraRot);
+            _xrOrigin.transform.rotation = rotDelta * _xrOrigin.transform.rotation;
+            _prevDriverCameraRot = _driverCameraPos.rotation;
 
-            // XR Origin을 이동해 카메라 world position을 driverCameraPos에 고정.
-            Vector3 delta = driverCameraPos.position - xrOrigin.Camera.transform.position;
-            xrOrigin.transform.position += delta;
+            // XR Origin을 이동해 카메라 world position을 _driverCameraPos에 고정.
+            Vector3 delta = _driverCameraPos.position - _xrOrigin.Camera.transform.position;
+            _xrOrigin.transform.position += delta;
         }
 
         // ── 공개 메서드 (UnityEvent 연결용) ────────────────────────────
@@ -82,11 +82,11 @@ namespace IronSarcophagus.Tank
 
             EnsureReferences();
 
-            // Grab을 뗐을 때 driverSeatPos 위치로 복귀.
-            if (xrOrigin != null && driverSeatPos != null)
+            // Grab을 뗐을 때 _driverSeatPos 위치로 복귀.
+            if (_xrOrigin != null && _driverSeatPos != null)
             {
-                xrOrigin.transform.position = driverSeatPos.position;
-                xrOrigin.transform.rotation = driverSeatPos.rotation;
+                _xrOrigin.transform.position = _driverSeatPos.position;
+                _xrOrigin.transform.rotation = _driverSeatPos.rotation;
             }
         }
 
@@ -97,16 +97,16 @@ namespace IronSarcophagus.Tank
 
             EnsureReferences();
 
-            _prevDriverCameraRot = driverCameraPos.rotation;
+            _prevDriverCameraRot = _driverCameraPos.rotation;
         }
 
         /// <summary>null인 참조를 재탐색합니다.</summary>
         private void EnsureReferences()
         {
-            if (xrOrigin == null)
-                xrOrigin = FindAnyObjectByType<XROrigin>();
+            if (_xrOrigin == null)
+                _xrOrigin = FindAnyObjectByType<XROrigin>();
 
-            if (xrOrigin == null) return;
+            if (_xrOrigin == null) return;
         }
     }
 }

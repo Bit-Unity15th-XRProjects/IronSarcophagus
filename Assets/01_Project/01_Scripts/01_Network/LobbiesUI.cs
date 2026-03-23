@@ -45,11 +45,11 @@ namespace IronSarcophagus.Netowork
 
         GameObject _activePanel;
 
-        const int MAX_PLAYERS_MIN = 2;
-        const int MAX_PLAYERS_MAX = 12;
+        const int k_maxPlayersMin = 2;
+        const int k_maxPlayersMax = 12;
 
         #region Custom properties
-        const string LEVEL_IDENTIFIER = "Level";
+        const string k_levelIdentifier = "Level";
 
         #endregion
         private void OnEnable()
@@ -58,8 +58,8 @@ namespace IronSarcophagus.Netowork
             _showCreateRoomPanel.onClick.AddListener(ShowCreateRoomPanel);
             _createRoomOptionMaxPlayerIncrement.onClick.AddListener(IncreaseCreateRoomOptionMaxPlayerCount);
             _createRoomOptionMaxPlayerDecrement.onClick.AddListener(DecreaseCreateRoomOptionMaxPlayerCount);
-            _createRoomOptionMaxPlayerCountValue = MAX_PLAYERS_MIN;
-            _createRoomOptionMaxPlayerCount.text = MAX_PLAYERS_MIN.ToString();
+            _createRoomOptionMaxPlayerCountValue = k_maxPlayersMin;
+            _createRoomOptionMaxPlayerCount.text = k_maxPlayersMin.ToString();
             _confirmCreateRoom.onClick.AddListener(OnConfirmCreateRoom);
             _cancelCreateRoom.onClick.AddListener(ShowConnectionPanel);
             // _refreshLobbies.onClick.AddListener(RefreshLobbies);
@@ -106,13 +106,13 @@ namespace IronSarcophagus.Netowork
 
         void IncreaseCreateRoomOptionMaxPlayerCount()
         {
-            _createRoomOptionMaxPlayerCountValue = Mathf.Min(_createRoomOptionMaxPlayerCountValue + 1, MAX_PLAYERS_MAX);
+            _createRoomOptionMaxPlayerCountValue = Mathf.Min(_createRoomOptionMaxPlayerCountValue + 1, k_maxPlayersMax);
             _createRoomOptionMaxPlayerCount.text = _createRoomOptionMaxPlayerCountValue.ToString();
         }
 
         void DecreaseCreateRoomOptionMaxPlayerCount()
         {
-            _createRoomOptionMaxPlayerCountValue = Mathf.Max(_createRoomOptionMaxPlayerCountValue - 1, MAX_PLAYERS_MIN);
+            _createRoomOptionMaxPlayerCountValue = Mathf.Max(_createRoomOptionMaxPlayerCountValue - 1, k_maxPlayersMin);
             _createRoomOptionMaxPlayerCount.text = _createRoomOptionMaxPlayerCountValue.ToString();
         }
         

@@ -11,18 +11,18 @@
  *   [Canvas] (Render Mode: World Space, 전차 내부 적당한 위치에 배치)
  *    └─ [StationMapUI]  ← 이 스크립트 부착
  *        ├─ GunnerSlot
- *        │   ├─ Button        ← m_Slots[0].button
- *        │   └─ StatusImage   ← m_Slots[0].statusIndicator
+ *        │   ├─ Button        ← _slots[0].button
+ *        │   └─ StatusImage   ← _slots[0].statusIndicator
  *        ├─ DriverSlot
- *        │   ├─ Button        ← m_Slots[1].button
- *        │   └─ StatusImage   ← m_Slots[1].statusIndicator
+ *        │   ├─ Button        ← _slots[1].button
+ *        │   └─ StatusImage   ← _slots[1].statusIndicator
  *        ├─ LoaderSlot
- *        │   ├─ Button        ← m_Slots[2].button
- *        │   └─ StatusImage   ← m_Slots[2].statusIndicator
+ *        │   ├─ Button        ← _slots[2].button
+ *        │   └─ StatusImage   ← _slots[2].statusIndicator
  *        ├─ RepairSlot
- *        │   ├─ Button        ← m_Slots[3].button
- *        │   └─ StatusImage   ← m_Slots[3].statusIndicator
- *        └─ LeaveButton       ← m_LeaveButton (현재 자리 이탈)
+ *        │   ├─ Button        ← _slots[3].button
+ *        │   └─ StatusImage   ← _slots[3].statusIndicator
+ *        └─ LeaveButton       ← _leaveButton (현재 자리 이탈)
  *
  * ▣ 인스펙터 설정
  *   [Stations Slots] 배열
@@ -79,10 +79,10 @@ namespace IronSarcophagus.UI
         }
 
         [Header("스테이션 슬롯")]
-        [SerializeField] List<StationSlot> m_Slots;
+        [SerializeField] List<StationSlot> _slots;
 
         [Header("이탈 버튼 (현재 자리에서 나가기)")]
-        [SerializeField] Button m_LeaveButton;
+        [SerializeField] Button _leaveButton;
 
         [Header("색 설정")]
         public Color colorEmpty    = new Color(0.4f, 1f, 0.4f, 1f);   // 초록 — 빈 자리
@@ -90,24 +90,24 @@ namespace IronSarcophagus.UI
         public Color colorOccupied = new Color(1f, 0.3f, 0.3f, 1f);   // 빨강 — 점유중
 
         // XROrigin 캐시
-        XROrigin m_XROrigin;
+        XROrigin _xrOrigin;
 
         // ─────────────────────────────────────────
         // 라이프사이클
         // ─────────────────────────────────────────
         void Start()
         {
-            m_XROrigin = FindFirstObjectByType<XROrigin>();
+            _xrOrigin = FindFirstObjectByType<XROrigin>();
 
             // 버튼 이벤트 연결
-            foreach (var slot in m_Slots)
+            foreach (var slot in _slots)
             {
                 var capturedRole = slot.role;
                 slot.button.onClick.AddListener(() => OnSlotClicked(capturedRole));
             }
 
-            if (m_LeaveButton != null)
-                m_LeaveButton.onClick.AddListener(OnLeaveClicked);
+            if (_leaveButton != null)
+                _leaveButton.onClick.AddListener(OnLeaveClicked);
 
             // RoleSync 이벤트 구독
             if (RoleSync.Instance != null)
@@ -160,14 +160,14 @@ namespace IronSarcophagus.UI
 
         void TeleportToSeat(RoleSync.StationRole role)
         {
-            if (m_XROrigin == null) return;
+            if (_xrOrigin == null) return;
 
             Transform seat = RoleSync.Instance?.GetSeatTransform(role);
             if (seat == null) return;
 
             // XR Origin을 좌석 위치로 이동
-            m_XROrigin.MoveCameraToWorldLocation(seat.position);
-            m_XROrigin.MatchOriginUpCameraForward(seat.up, seat.forward);
+            _xrOrigin.MoveCameraToWorldLocation(seat.position);
+            _xrOrigin.MatchOriginUpCameraForward(seat.up, seat.forward);
         }
 
         // ─────────────────────────────────────────
@@ -188,7 +188,7 @@ namespace IronSarcophagus.UI
 
         void RefreshAllSlots()
         {
-            foreach (var slot in m_Slots)
+            foreach (var slot in _slots)
                 RefreshSlot(slot.role);
         }
 
@@ -196,7 +196,7 @@ namespace IronSarcophagus.UI
         {
             if (RoleSync.Instance == null) return;
 
-            StationSlot slot = m_Slots.Find(s => s.role == role);
+            StationSlot slot = _slots.Find(s => s.role == role);
             if (slot == null) return;
 
             bool isEmpty = RoleSync.Instance.IsEmpty(role);

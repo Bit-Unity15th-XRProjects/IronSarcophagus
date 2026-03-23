@@ -40,38 +40,38 @@ namespace IronSarcophagus.Tank
     {
         // ─── 참조 ─────────────────────────────────────────────
         [Header("References")]
-        [SerializeField] private TankStatus tankStatus;
+        [SerializeField] private TankStatus _tankStatus;
 
         // ─── 슬롯 ─────────────────────────────────────────────
         [Header("Part Slots")]
-        [SerializeField] private PartRepairSlot[] slots;
+        [SerializeField] private PartRepairSlot[] _slots;
 
         // ─── 생애주기 ─────────────────────────────────────────
         private void OnEnable()
         {
-            if (tankStatus == null) return;
-            tankStatus.OnPartHPChanged += RefreshAll;
+            if (_tankStatus == null) return;
+            _tankStatus.OnPartHPChanged += RefreshAll;
 
-            foreach (var slot in slots)
-                slot.Button.onClick.AddListener(slot.CreateRepairAction(tankStatus));
+            foreach (var slot in _slots)
+                slot.Button.onClick.AddListener(slot.CreateRepairAction(_tankStatus));
 
-            RefreshAll(tankStatus.PartHP);
+            RefreshAll(_tankStatus.PartHP);
         }
 
         private void OnDisable()
         {
-            if (tankStatus != null)
-                tankStatus.OnPartHPChanged -= RefreshAll;
+            if (_tankStatus != null)
+                _tankStatus.OnPartHPChanged -= RefreshAll;
 
-            foreach (var slot in slots)
+            foreach (var slot in _slots)
                 slot.Button.onClick.RemoveAllListeners();
         }
 
         // ─── 갱신 ─────────────────────────────────────────────
         private void RefreshAll(PartHPState state)
         {
-            foreach (var slot in slots)
-                slot.Refresh(state, tankStatus.MaxPartHP);
+            foreach (var slot in _slots)
+                slot.Refresh(state, _tankStatus.MaxPartHP);
         }
     }
 

@@ -105,18 +105,18 @@ namespace IronSarcophagus.Network
         }
 
         [Header("스테이션 설정")]
-        [SerializeField] StationConfig[] m_Stations;
+        [SerializeField] private StationConfig[] _stations;
 
         // ─────────────────────────────────────────
         // 네트워크 변수: 각 스테이션의 점유 클라이언트 ID
         // ulong.MaxValue = 빈 자리
         // ─────────────────────────────────────────
-        static readonly ulong k_EmptySeat = ulong.MaxValue;
+        private static readonly ulong k_emptySeat = ulong.MaxValue;
 
-        readonly NetworkVariable<ulong> m_GunnerClientId  = new(k_EmptySeat, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
-        readonly NetworkVariable<ulong> m_DriverClientId  = new(k_EmptySeat, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
-        readonly NetworkVariable<ulong> m_LoaderClientId  = new(k_EmptySeat, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
-        readonly NetworkVariable<ulong> m_RepairClientId  = new(k_EmptySeat, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        private readonly NetworkVariable<ulong> _netGunnerClientId = new(k_emptySeat, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        private readonly NetworkVariable<ulong> _netDriverClientId = new(k_emptySeat, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        private readonly NetworkVariable<ulong> _netLoaderClientId = new(k_emptySeat, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        private readonly NetworkVariable<ulong> _netRepairClientId = new(k_emptySeat, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
         // ─────────────────────────────────────────
         // 이벤트 (StationMapUI 등 외부에서 구독)
@@ -151,19 +151,19 @@ namespace IronSarcophagus.Network
         {
             base.OnNetworkSpawn();
 
-            m_GunnerClientId.OnValueChanged += (_, v) => HandleOccupancyChanged(StationRole.Gunner, v);
-            m_DriverClientId.OnValueChanged  += (_, v) => HandleOccupancyChanged(StationRole.Driver,  v);
-            m_LoaderClientId.OnValueChanged  += (_, v) => HandleOccupancyChanged(StationRole.Loader,  v);
-            m_RepairClientId.OnValueChanged  += (_, v) => HandleOccupancyChanged(StationRole.Repair,  v);
+            _netGunnerClientId.OnValueChanged += (_, v) => HandleOccupancyChanged(StationRole.Gunner, v);
+            _netDriverClientId.OnValueChanged  += (_, v) => HandleOccupancyChanged(StationRole.Driver,  v);
+            _netLoaderClientId.OnValueChanged  += (_, v) => HandleOccupancyChanged(StationRole.Loader,  v);
+            _netRepairClientId.OnValueChanged  += (_, v) => HandleOccupancyChanged(StationRole.Repair,  v);
 
             // 초기 상태 적용
-            HandleOccupancyChanged(StationRole.Gunner, m_GunnerClientId.Value);
-            HandleOccupancyChanged(StationRole.Driver,  m_DriverClientId.Value);
-            HandleOccupancyChanged(StationRole.Loader,  m_LoaderClientId.Value);
-            HandleOccupancyChanged(StationRole.Repair,  m_RepairClientId.Value);
+            HandleOccupancyChanged(StationRole.Gunner, _netGunnerClientId.Value);
+            HandleOccupancyChanged(StationRole.Driver,  _netDriverClientId.Value);
+            HandleOccupancyChanged(StationRole.Loader,  _netLoaderClientId.Value);
+            HandleOccupancyChanged(StationRole.Repair,  _netRepairClientId.Value);
 
             // 초기 상태: UI 오브젝트 전부 비활성화
-            foreach (var station in m_Stations)
+            foreach (var station in _stations)
             {
                 foreach (var obj in station.roleObjects)
                 {
@@ -177,10 +177,10 @@ namespace IronSarcophagus.Network
         {
             base.OnNetworkDespawn();
 
-            m_GunnerClientId.OnValueChanged -= (_, v) => HandleOccupancyChanged(StationRole.Gunner, v);
-            m_DriverClientId.OnValueChanged  -= (_, v) => HandleOccupancyChanged(StationRole.Driver,  v);
-            m_LoaderClientId.OnValueChanged  -= (_, v) => HandleOccupancyChanged(StationRole.Loader,  v);
-            m_RepairClientId.OnValueChanged  -= (_, v) => HandleOccupancyChanged(StationRole.Repair,  v);
+            _netGunnerClientId.OnValueChanged -= (_, v) => HandleOccupancyChanged(StationRole.Gunner, v);
+            _netDriverClientId.OnValueChanged  -= (_, v) => HandleOccupancyChanged(StationRole.Driver,  v);
+            _netLoaderClientId.OnValueChanged  -= (_, v) => HandleOccupancyChanged(StationRole.Loader,  v);
+            _netRepairClientId.OnValueChanged  -= (_, v) => HandleOccupancyChanged(StationRole.Repair,  v);
         }
 
         // ─────────────────────────────────────────
@@ -211,7 +211,7 @@ namespace IronSarcophagus.Network
         // ─────────────────────────────────────────
 
         /// <summary>해당 스테이션이 비어 있는지 반환합니다.</summary>
-        public bool IsEmpty(StationRole role) => GetOccupant(role) == k_EmptySeat;
+        public bool IsEmpty(StationRole role) => GetOccupant(role) == k_emptySeat;
 
         /// <summary>로컬 플레이어가 해당 스테이션에 앉아 있는지 반환합니다.</summary>
         public bool IsOccupiedByLocalPlayer(StationRole role)
@@ -220,11 +220,11 @@ namespace IronSarcophagus.Network
         /// <summary>해당 스테이션의 점유 클라이언트 ID를 반환합니다. (빈 자리 = ulong.MaxValue)</summary>
         public ulong GetOccupant(StationRole role) => role switch
         {
-            StationRole.Gunner => m_GunnerClientId.Value,
-            StationRole.Driver => m_DriverClientId.Value,
-            StationRole.Loader => m_LoaderClientId.Value,
-            StationRole.Repair => m_RepairClientId.Value,
-            _ => k_EmptySeat
+            StationRole.Gunner => _netGunnerClientId.Value,
+            StationRole.Driver => _netDriverClientId.Value,
+            StationRole.Loader => _netLoaderClientId.Value,
+            StationRole.Repair => _netRepairClientId.Value,
+            _ => k_emptySeat
         };
 
         // ─────────────────────────────────────────
@@ -248,32 +248,32 @@ namespace IronSarcophagus.Network
         void RequestLeaveServerRpc(StationRole role, ulong clientId)
         {
             if (GetOccupantOnServer(role) == clientId)
-                SetOccupantOnServer(role, k_EmptySeat);
+                SetOccupantOnServer(role, k_emptySeat);
         }
 
         // ─────────────────────────────────────────
         // 서버 전용 헬퍼
         // ─────────────────────────────────────────
 
-        bool IsEmptyOnServer(StationRole role) => GetOccupantOnServer(role) == k_EmptySeat;
+        bool IsEmptyOnServer(StationRole role) => GetOccupantOnServer(role) == k_emptySeat;
 
         ulong GetOccupantOnServer(StationRole role) => role switch
         {
-            StationRole.Gunner => m_GunnerClientId.Value,
-            StationRole.Driver => m_DriverClientId.Value,
-            StationRole.Loader => m_LoaderClientId.Value,
-            StationRole.Repair => m_RepairClientId.Value,
-            _ => k_EmptySeat
+            StationRole.Gunner => _netGunnerClientId.Value,
+            StationRole.Driver => _netDriverClientId.Value,
+            StationRole.Loader => _netLoaderClientId.Value,
+            StationRole.Repair => _netRepairClientId.Value,
+            _ => k_emptySeat
         };
 
         void SetOccupantOnServer(StationRole role, ulong clientId)
         {
             switch (role)
             {
-                case StationRole.Gunner: m_GunnerClientId.Value = clientId; break;
-                case StationRole.Driver: m_DriverClientId.Value = clientId; break;
-                case StationRole.Loader: m_LoaderClientId.Value = clientId; break;
-                case StationRole.Repair: m_RepairClientId.Value = clientId; break;
+                case StationRole.Gunner: _netGunnerClientId.Value = clientId; break;
+                case StationRole.Driver: _netDriverClientId.Value = clientId; break;
+                case StationRole.Loader: _netLoaderClientId.Value = clientId; break;
+                case StationRole.Repair: _netRepairClientId.Value = clientId; break;
             }
 
             // Station NetworkObject의 Ownership 이전
@@ -287,23 +287,23 @@ namespace IronSarcophagus.Network
             {
                 if (role == StationRole.None) continue;
                 if (GetOccupantOnServer(role) == clientId)
-                    SetOccupantOnServer(role, k_EmptySeat);
+                    SetOccupantOnServer(role, k_emptySeat);
             }
         }
 
         /// <summary>
         /// 서버에서만 호출. NetworkVariable 쓰기 권한(WritePermission.Owner)을 위해 Ownership을 이전합니다.
         /// game logic 권한 판단은 LocalRole / OnLocalRoleChanged를 사용하세요.
-        /// clientId == k_EmptySeat이면 서버(Host)로 반환합니다.
+        /// clientId == k_emptySeat이면 서버(Host)로 반환합니다.
         /// </summary>
         void TransferStationOwnership(StationRole role, ulong clientId)
         {
-            foreach (var station in m_Stations)
+            foreach (var station in _stations)
             {
                 if (station.role != role) continue;
                 if (station.stationNetworkObject == null) break;
 
-                ulong ownerId = clientId == k_EmptySeat
+                ulong ownerId = clientId == k_emptySeat
                     ? NetworkManager.ServerClientId
                     : clientId;
 
@@ -328,7 +328,7 @@ namespace IronSarcophagus.Network
                 SetRoleObjectsActive(role, true);
                 OnLocalRoleChanged?.Invoke(role);
             }
-            else if (LocalRole == role && newClientId == k_EmptySeat)
+            else if (LocalRole == role && newClientId == k_emptySeat)
             {
                 LocalRole = StationRole.None;
                 SetRoleObjectsActive(role, false);
@@ -344,7 +344,7 @@ namespace IronSarcophagus.Network
         /// </summary>
         void SetRoleObjectsActive(StationRole role, bool active)
         {
-            foreach (var station in m_Stations)
+            foreach (var station in _stations)
             {
                 if (station.role != role) continue;
                 foreach (var obj in station.roleObjects)
@@ -362,7 +362,7 @@ namespace IronSarcophagus.Network
         /// <summary>해당 역할의 좌석 Transform을 반환합니다. (텔레포트용)</summary>
         public Transform GetSeatTransform(StationRole role)
         {
-            foreach (var station in m_Stations)
+            foreach (var station in _stations)
             {
                 if (station.role == role)
                     return station.seatTransform;

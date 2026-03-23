@@ -51,7 +51,7 @@ using UnityEngine.XR.Interaction.Toolkit;
 public class AmmoPack : NetworkBehaviour
 {
     [Header("Ammo Info")]
-    [SerializeField] private AmmoData ammoData;
+    [SerializeField] private AmmoData _ammoData;
     [SerializeField] private int _totalRounds = 20;     // 탄 박스 초기 발수 (프리팹별 설정)
 
     [Header("Events")]
@@ -71,7 +71,7 @@ public class AmmoPack : NetworkBehaviour
     /// <summary>잔탄 변경 시 발생. (currentRounds, totalRounds) — BarrelLoader를 통해 HUD로 전달됩니다.</summary>
     public event Action<int, int> OnRoundsChanged;
 
-    public AmmoData AmmoData       => ammoData;
+    public AmmoData AmmoData       => _ammoData;
     public int      TotalRounds    => _totalRounds;
     public int      CurrentRounds  => _netCurrentRounds.Value;
     public bool     IsEmpty        => _netCurrentRounds.Value <= 0;

@@ -36,7 +36,7 @@
 //    XRGrabInteractable > Movement Type : Instantaneous 권장
 //    trackPosition / trackRotation / throwOnDetach : OnNetworkSpawn에서 자동 false 처리
 //
-// 5. 입력 축 (moveInputAction 하나로 통합)
+// 5. 입력 축 (_moveInputAction 하나로 통합)
 //    Thumbstick Y(위/아래) → 전진(+1) / 후진(-1) — Tank Root(this) 이동
 //    Thumbstick X(좌/우)   → 우회전(+1) / 좌회전(-1) — Tank Body 회전
 //    핸들을 잡은 동안에만 액션이 활성화됩니다.
@@ -55,12 +55,12 @@ using UnityEngine.XR.Interaction.Toolkit.Locomotion;
 namespace IronSarcophagus.Tank
 {
     /// <summary>
-    /// Tank 산하 오브젝트에 부착. tankRoot/tankBody/handleInteractable을 참조로 받아 조종 입력을 처리한다.
+    /// Tank 산하 오브젝트에 부착. _tankRoot/_tankBody/_handleInteractable을 참조로 받아 조종 입력을 처리한다.
     ///
     /// 흐름:
     ///   핸들 Grab → CameraSwitcher.SwitchDriverView + 액션 활성화
     ///   입력 변화 시 → SetInputRpc(서버 입력 상태 갱신)
-    ///   서버 Update  → 저장된 입력으로 tankRoot 이동 / tankBody 회전
+    ///   서버 Update  → 저장된 입력으로 _tankRoot 이동 / _tankBody 회전
     ///   핸들 Release → SetInputRpc(0,0) + CameraSwitcher.SwitchPlayerView
     ///   위치/회전 동기화는 Tank Root/Body의 NetworkTransform이 담당.
     /// </summary>
@@ -69,22 +69,22 @@ namespace IronSarcophagus.Tank
     {
         // ─── 참조 ─────────────────────────────────────────────
         [Header("References")]
-        [SerializeField] private CameraSwitcher cameraSwitcher;
-        [SerializeField] private Transform tankRoot;          // 이동 대상
-        [SerializeField] private Transform tankBody;          // 회전 대상 (바디만)
-        [SerializeField] private XRGrabInteractable handleInteractable; // 조종 핸들
+        [SerializeField] private CameraSwitcher _cameraSwitcher;
+        [SerializeField] private Transform _tankRoot;          // 이동 대상
+        [SerializeField] private Transform _tankBody;          // 회전 대상 (바디만)
+        [SerializeField] private XRGrabInteractable _handleInteractable; // 조종 핸들
 
         // ─── 입력 액션 ────────────────────────────────────────
         [Header("Input Actions")]
-        [SerializeField] private InputActionReference moveInputAction; // XR Thumbstick Vector2
+        [SerializeField] private InputActionReference _moveInputAction; // XR Thumbstick Vector2
 
         // ─── 설정값 ───────────────────────────────────────────
         [Header("Drive Settings")]
-        [SerializeField] private float moveSpeed = 5f;
-        [SerializeField] private float turnSpeed = 60f;
-        [SerializeField, Range(0f, 0.3f)] private float inputDeadzone = 0.08f;
-        [SerializeField] private float accelTime = 1.5f;  // 0→MaxSpeed 도달 시간 (초)
-        [SerializeField] private float decelTime = 0.5f;  // MaxSpeed→0 도달 시간 (초)
+        [SerializeField] private float _moveSpeed = 5f;
+        [SerializeField] private float _turnSpeed = 60f;
+        [SerializeField, Range(0f, 0.3f)] private float _inputDeadzone = 0.08f;
+        [SerializeField] private float _accelTime = 1.5f;  // 0→MaxSpeed 도달 시간 (초)
+        [SerializeField] private float _decelTime = 0.5f;  // MaxSpeed→0 도달 시간 (초)
 
         // ─── 이벤트 ──────────────────────────────────────────
         [Header("Events")]
@@ -110,12 +110,12 @@ namespace IronSarcophagus.Tank
             base.OnNetworkSpawn();
 
             // 핸들은 고정 오브젝트 — 손을 따라 움직이지 않습니다.
-            handleInteractable.trackPosition = false;
-            handleInteractable.trackRotation = false;
-            handleInteractable.throwOnDetach  = false;
+            _handleInteractable.trackPosition = false;
+            _handleInteractable.trackRotation = false;
+            _handleInteractable.throwOnDetach  = false;
 
-            handleInteractable.selectEntered.AddListener(OnHandleGrabbed);
-            handleInteractable.selectExited.AddListener(OnHandleReleased);
+            _handleInteractable.selectEntered.AddListener(OnHandleGrabbed);
+            _handleInteractable.selectExited.AddListener(OnHandleReleased);
 
             if (RoleSync.Instance != null)
                 RoleSync.Instance.OnLocalRoleChanged += OnRoleSyncRoleChanged;
@@ -125,10 +125,10 @@ namespace IronSarcophagus.Tank
         {
             base.OnNetworkDespawn();
 
-            if (handleInteractable != null)
+            if (_handleInteractable != null)
             {
-                handleInteractable.selectEntered.RemoveListener(OnHandleGrabbed);
-                handleInteractable.selectExited.RemoveListener(OnHandleReleased);
+                _handleInteractable.selectEntered.RemoveListener(OnHandleGrabbed);
+                _handleInteractable.selectExited.RemoveListener(OnHandleReleased);
             }
 
             if (RoleSync.Instance != null)
@@ -142,10 +142,10 @@ namespace IronSarcophagus.Tank
             // 클라이언트: 입력이 바뀔 때만 RPC로 서버에 전달
             if (_isDriving)
             {
-                Vector2 stick = ReadActionVector2(moveInputAction);
+                Vector2 stick = ReadActionVector2(_moveInputAction);
 
-                float moveInput = Mathf.Abs(stick.y) > inputDeadzone ? Mathf.Clamp(stick.y, -1f, 1f) : 0f;
-                float turnInput = Mathf.Abs(stick.x) > inputDeadzone ? Mathf.Clamp(stick.x, -1f, 1f) : 0f;
+                float moveInput = Mathf.Abs(stick.y) > _inputDeadzone ? Mathf.Clamp(stick.y, -1f, 1f) : 0f;
+                float turnInput = Mathf.Abs(stick.x) > _inputDeadzone ? Mathf.Clamp(stick.x, -1f, 1f) : 0f;
 
                 if (!Mathf.Approximately(moveInput, _lastMoveInput) ||
                     !Mathf.Approximately(turnInput, _lastTurnInput))
@@ -159,19 +159,19 @@ namespace IronSarcophagus.Tank
             // 서버: 저장된 입력으로 매 프레임 이동 적용
             if (!IsServer) return;
 
-            if (tankRoot != null && tankBody != null)
+            if (_tankRoot != null && _tankBody != null)
             {
-                float targetSpeed = _serverMoveInput * moveSpeed;
+                float targetSpeed = _serverMoveInput * _moveSpeed;
                 bool isDecelerating = Mathf.Abs(targetSpeed) < Mathf.Abs(_currentSpeed)
                                    || (targetSpeed != 0f && Mathf.Sign(targetSpeed) != Mathf.Sign(_currentSpeed));
-                float rate = isDecelerating ? moveSpeed / decelTime : moveSpeed / accelTime;
+                float rate = isDecelerating ? _moveSpeed / _decelTime : _moveSpeed / _accelTime;
                 _currentSpeed = Mathf.MoveTowards(_currentSpeed, targetSpeed, rate * Time.deltaTime);
 
-                tankRoot.Translate(tankBody.forward * (_currentSpeed * Time.deltaTime), Space.World);
+                _tankRoot.Translate(_tankBody.forward * (_currentSpeed * Time.deltaTime), Space.World);
             }
 
-            if (tankBody != null)
-                tankBody.Rotate(Vector3.up, _serverTurnInput * turnSpeed * Time.deltaTime, Space.Self);
+            if (_tankBody != null)
+                _tankBody.Rotate(Vector3.up, _serverTurnInput * _turnSpeed * Time.deltaTime, Space.Self);
         }
 
         // ─── XR 이벤트 ────────────────────────────────────────
@@ -187,7 +187,7 @@ namespace IronSarcophagus.Tank
             SetActionsEnabled(true);
             SetLocomotionEnabled(origin, false);
 
-            cameraSwitcher?.SwitchDriverView();
+            _cameraSwitcher?.SwitchDriverView();
             onDriveStarted.Invoke();
         }
 
@@ -208,7 +208,7 @@ namespace IronSarcophagus.Tank
             SetInputRpc(0f, 0f);
             SetLocomotionEnabled(origin, true);
 
-            cameraSwitcher?.SwitchPlayerView();
+            _cameraSwitcher?.SwitchPlayerView();
             onDriveStopped.Invoke();
         }
 
@@ -224,7 +224,7 @@ namespace IronSarcophagus.Tank
             SetInputRpc(0f, 0f);
             if (_cachedOrigin != null) SetLocomotionEnabled(_cachedOrigin, true);
 
-            cameraSwitcher?.SwitchPlayerView();
+            _cameraSwitcher?.SwitchPlayerView();
             onDriveStopped.Invoke();
         }
 
@@ -238,10 +238,10 @@ namespace IronSarcophagus.Tank
 
         private void SetActionsEnabled(bool enabled)
         {
-            if (moveInputAction != null && moveInputAction.action != null)
+            if (_moveInputAction != null && _moveInputAction.action != null)
             {
-                if (enabled) moveInputAction.action.Enable();
-                else         moveInputAction.action.Disable();
+                if (enabled) _moveInputAction.action.Enable();
+                else         _moveInputAction.action.Disable();
             }
         }
 

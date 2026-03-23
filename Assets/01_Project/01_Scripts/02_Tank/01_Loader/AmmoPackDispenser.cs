@@ -47,17 +47,17 @@ using UnityEngine.XR.Interaction.Toolkit;
 public class AmmoPackDispenser : NetworkBehaviour
 {
     [Header("Shell")]
-    [SerializeField] private GameObject shellPrefab;
-    [SerializeField] private Transform shellSpawnPoint;
+    [SerializeField] private GameObject _shellPrefab;
+    [SerializeField] private Transform _shellSpawnPoint;
 
     [Header("Refill")]
-    [SerializeField] private float refillDelay = 3f;
-    [SerializeField] private bool infiniteAmmo = true;
+    [SerializeField] private float _refillDelay = 3f;
+    [SerializeField] private bool _infiniteAmmo = true;
 
     [Header("State Feedback (Optional)")]
-    [SerializeField] private Renderer readyIndicator;
-    [SerializeField] private Color readyColor = Color.green;
-    [SerializeField] private Color emptyColor = Color.red;
+    [SerializeField] private Renderer _readyIndicator;
+    [SerializeField] private Color _readyColor = Color.green;
+    [SerializeField] private Color _emptyColor = Color.red;
 
     private UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable _rackInteractable;
     private XRInteractionManager _interactionManager;
@@ -134,7 +134,7 @@ public class AmmoPackDispenser : NetworkBehaviour
             return;
         }
 
-        if (infiniteAmmo)
+        if (_infiniteAmmo)
             StartCoroutine(Refill());
         else
             _netIsReady.Value = false;
@@ -191,22 +191,22 @@ public class AmmoPackDispenser : NetworkBehaviour
             }
         }
 
-        if (shellPrefab == null)
+        if (_shellPrefab == null)
         {
-            Debug.LogWarning($"[AmmoRack] shellPrefab이 설정되지 않았습니다. ({name})", this);
+            Debug.LogWarning($"[AmmoRack] _shellPrefab이 설정되지 않았습니다. ({name})", this);
             return null;
         }
 
-        if (shellPrefab.GetComponent<NetworkObject>() == null)
+        if (_shellPrefab.GetComponent<NetworkObject>() == null)
         {
-            Debug.LogError($"[AmmoRack] shellPrefab에 NetworkObject 컴포넌트가 없습니다.", this);
+            Debug.LogError($"[AmmoRack] _shellPrefab에 NetworkObject 컴포넌트가 없습니다.", this);
             return null;
         }
 
-        Vector3 pos = shellSpawnPoint != null ? shellSpawnPoint.position : transform.position;
-        Quaternion rot = shellSpawnPoint != null ? shellSpawnPoint.rotation : transform.rotation;
+        Vector3 pos = _shellSpawnPoint != null ? _shellSpawnPoint.position : transform.position;
+        Quaternion rot = _shellSpawnPoint != null ? _shellSpawnPoint.rotation : transform.rotation;
 
-        var go = Instantiate(shellPrefab, pos, rot);
+        var go = Instantiate(_shellPrefab, pos, rot);
         // NetworkObject.Spawn(true) : 네트워크에 등록하고, 씬 언로드 시 함께 파괴합니다.
         //                             Instantiate 후 반드시 서버에서 Spawn()을 호출해야
         //                             모든 클라이언트에 오브젝트가 나타납니다.
@@ -232,7 +232,7 @@ public class AmmoPackDispenser : NetworkBehaviour
     private IEnumerator Refill()
     {
         _netIsReady.Value = false;
-        yield return new WaitForSeconds(refillDelay);
+        yield return new WaitForSeconds(_refillDelay);
         _netIsReady.Value = true;
     }
 
@@ -245,8 +245,8 @@ public class AmmoPackDispenser : NetworkBehaviour
 
     private void SetIndicator(bool ready)
     {
-        if (readyIndicator == null) return;
-        readyIndicator.material.color = ready ? readyColor : emptyColor;
+        if (_readyIndicator == null) return;
+        _readyIndicator.material.color = ready ? _readyColor : _emptyColor;
     }
 
     private void OnDestroy()

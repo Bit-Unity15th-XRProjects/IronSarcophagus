@@ -44,12 +44,12 @@ namespace IronSarcophagus.Tank.Gunner
     public class BarrelLoader : NetworkBehaviour
     {
         [Header("References")]
-        [SerializeField] private AimController aimController;
-        [SerializeField] private BallisticCalc  ballisticCalc;
-        [SerializeField] private Renderer loadedIndicator;
+        [SerializeField] private AimController _aimController;
+        [SerializeField] private BallisticCalc  _ballisticCalc;
+        [SerializeField] private Renderer _loadedIndicator;
 
-        private static readonly Color LoadedColor   = Color.green;
-        private static readonly Color UnloadedColor = Color.red;
+        private static readonly Color k_loadedColor   = Color.green;
+        private static readonly Color k_unloadedColor = Color.red;
 
         // 서버에서만 쓰고, 모든 클라이언트가 읽습니다.
         // 값이 바뀌면 OnValueChanged 로 자동 전파되어 색상을 동기화합니다.
@@ -90,8 +90,8 @@ namespace IronSarcophagus.Tank.Gunner
 
         private void SetIndicatorColor(bool loaded)
         {
-            if (loadedIndicator == null) return;
-            loadedIndicator.material.color = loaded ? LoadedColor : UnloadedColor;
+            if (_loadedIndicator == null) return;
+            _loadedIndicator.material.color = loaded ? k_loadedColor : k_unloadedColor;
         }
 
         // ─── 삽입 ─────────────────────────────────────────────────
@@ -136,12 +136,12 @@ namespace IronSarcophagus.Tank.Gunner
             _netIsLoaded.Value = loaded;
 
             // 서버는 항상 AimController NetworkObject의 Owner → IsOwner 가드 통과
-            if (aimController != null)
-                aimController.IsLoaded = loaded;
+            if (_aimController != null)
+                _aimController.IsLoaded = loaded;
 
             // 장전된 탄종 데이터를 BallisticCalc에 전달 (발포 시 착탄 판정에 필요)
-            if (ballisticCalc != null)
-                ballisticCalc.SetAmmoData(loaded && _loadedPack != null ? _loadedPack.AmmoData : null);
+            if (_ballisticCalc != null)
+                _ballisticCalc.SetAmmoData(loaded && _loadedPack != null ? _loadedPack.AmmoData : null);
         }
 
         /// <summary>
