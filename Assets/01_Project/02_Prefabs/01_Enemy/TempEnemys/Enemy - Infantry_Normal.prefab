@@ -129,7 +129,7 @@ GameObject:
   - component: {fileID: 3458594925196596866}
   m_Layer: 8
   m_Name: Enemy - Infantry_Normal
-  m_TagString: Untagged
+  m_TagString: Enemy_Infantry
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -212,9 +212,12 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   _maxHP: 100
   _role: 0
+  _moveSpeed: 3.5
+  _detectionRange: 80
   _attackRange: 3
   _attackDamage: 10
   _attackCooldown: 2
+  _aimDuration: 1.5
   _accuracy: 0.55
   _maxSpreadAngle: 20
   _projectileType: 2

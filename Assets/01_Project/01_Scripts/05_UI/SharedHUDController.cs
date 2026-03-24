@@ -27,6 +27,8 @@
 //    │                        Tag: Enemy_LightVehicle         │
 //    │  Tank Dot Prefab     : 전차 마커 (없으면 주황 원)      │
 //    │                        Tag: Enemy_Tank                 │
+//    │  AT Dot Prefab       : 대전차포 마커 (없으면 보라 원)  │
+//    │                        Tag: Enemy_AntiTank             │
 //    │  Minimap Radius      : UI 반지름 (픽셀), 기본값 80     │
 //    │  Minimap Range       : 월드 감지 거리 (m), 기본값 200  │
 //    ├─ 좌석 상태 (Seat Status) ──────────────────────────────┤
@@ -45,9 +47,10 @@
 //   각 적 프리팹에 설정해야 미니맵에 표시된다.
 //
 // [피해 상태 색상 규칙]
-//   HP > 50%  → 녹색(정상)
-//   HP 1~50%  → 적색(손상)
-//   HP = 0    → 흑색(파괴)
+//   HP 100% → 녹색 / HP 50% → 황색 / HP 1% → 적색 (그라데이션 보간)
+//   HP = 0  → 흑색(파괴, _colorDestroyed)
+//   Inspector의 Health Gradient에서 색상 정지점을 자유롭게 조정 가능
+//   컴포넌트 최초 추가 시 Reset()에서 기본값(녹→황→적) 자동 세팅됨
 //
 // [스패너 점멸]
 //   RepairInteraction 완성 후 SetRepairIndicator(TankPart, bool)를 외부에서 호출한다.
@@ -118,8 +121,9 @@ namespace IronSarcophagus.Tank.UI
         [SerializeField] private PartDamageUI[] _partDamageUIs;
 
         [Header("피해 색상")]
-        [SerializeField] private Color _colorHealthy   = new Color(0.2f, 0.8f, 0.2f);    // 녹
-        [SerializeField] private Color _colorDamaged   = new Color(0.9f, 0.2f, 0.2f);    // 적
+        [Tooltip("HP 비율(0=적, 0.5=황, 1=녹)에 따른 그라데이션\n컴포넌트 추가 시 기본값 자동 세팅됨")]
+        [SerializeField] private Gradient _healthGradient;
+        [Tooltip("HP = 0 일 때 색상 (파괴 상태)")]
         [SerializeField] private Color _colorDestroyed = new Color(0.15f, 0.15f, 0.15f); // 흑
 
         [Tooltip("스패너 아이콘 점멸 간격 (초)")]
@@ -141,11 +145,15 @@ namespace IronSarcophagus.Tank.UI
         [SerializeField] private GameObject _lightVehicleDotPrefab;
         [Tooltip("전차 마커 프리팹 — 없으면 주황 원 자동 생성\nTag: Enemy_Tank")]
         [SerializeField] private GameObject _tankDotPrefab;
+        [Tooltip("대전차포 마커 프리팹 — 없으면 보라 원 자동 생성\nTag: Enemy_AntiTank")]
+        [SerializeField] private GameObject _atDotPrefab;
 
         [Tooltip("미니맵 UI 반지름 (픽셀)")]
         [SerializeField] private float _minimapRadius = 80f;
         [Tooltip("미니맵 표시 범위 (월드 m)")]
         [SerializeField] private float _minimapRange  = 200f;
+        [Tooltip("적 마커 공통 색상 (프리팹 미할당 시 fallback 원 색상에도 적용)")]
+        [SerializeField] private Color _colorEnemyMarker = new Color(0.9f, 0.15f, 0.15f); // 기본 적색
 
         // ─── 좌석 상태 ───────────────────────────────────────────
 
@@ -171,6 +179,7 @@ namespace IronSarcophagus.Tank.UI
         private const string k_TagInfantry     = "Enemy_Infantry";
         private const string k_TagLightVehicle = "Enemy_LightVehicle";
         private const string k_TagTank         = "Enemy_Tank";
+        private const string k_TagAntiTank     = "Enemy_AntiTank";
         private const float  k_EnemyScanInterval = 1f;
 
         private readonly struct EnemyMarker
@@ -187,14 +196,45 @@ namespace IronSarcophagus.Tank.UI
         // 생애주기
         // ─────────────────────────────────────────────────────────
 
+#if UNITY_EDITOR
+        /// <summary>컴포넌트를 Inspector에서 처음 추가할 때 기본 그라데이션을 세팅합니다.</summary>
+        private void Reset()
+        {
+            _healthGradient = new Gradient();
+            _healthGradient.SetKeys(
+                new GradientColorKey[]
+                {
+                    new GradientColorKey(new Color(0.9f, 0.15f, 0.15f), 0f),   // 적 (HP 0%)
+                    new GradientColorKey(new Color(1f,   0.75f, 0f),    0.5f),  // 황 (HP 50%)
+                    new GradientColorKey(new Color(0.2f, 0.85f, 0.2f),  1f),   // 녹 (HP 100%)
+                },
+                new GradientAlphaKey[]
+                {
+                    new GradientAlphaKey(1f, 0f),
+                    new GradientAlphaKey(1f, 1f),
+                }
+            );
+        }
+#endif
+
         private void Start()
         {
             _blinkCoroutines = new Coroutine[_partDamageUIs?.Length ?? 0];
 
+            // 모든 Repair Indicator 초기 비활성화 (수리 시작 시에만 점멸)
+            if (_partDamageUIs != null)
+                foreach (var ui in _partDamageUIs)
+                    if (ui.repairIndicator != null)
+                        ui.repairIndicator.SetActive(false);
+
             if (_tankStatus != null)
             {
                 _tankStatus.OnPartHPChanged += HandlePartHPChanged;
-                HandlePartHPChanged(_tankStatus.PartHP);
+
+                // PartHP가 초기화된 경우에만 즉시 반영
+                // 네트워크 미실행 시 default(PartHPState)는 전부 0 → 오표시 방지
+                if (_tankStatus.PartHP.Hull > 0f)
+                    HandlePartHPChanged(_tankStatus.PartHP);
             }
 
             if (RoleSync.Instance != null)
@@ -272,9 +312,9 @@ namespace IronSarcophagus.Tank.UI
 
         private Color GetDamageColor(float hp, float maxHP)
         {
-            if (hp <= 0f)                          return _colorDestroyed;
-            if (maxHP > 0f && hp / maxHP <= 0.5f)  return _colorDamaged;
-            return _colorHealthy;
+            if (hp <= 0f) return _colorDestroyed;
+            float ratio = maxHP > 0f ? Mathf.Clamp01(hp / maxHP) : 1f;
+            return _healthGradient.Evaluate(ratio);
         }
 
         // ─────────────────────────────────────────────────────────
@@ -338,7 +378,13 @@ namespace IronSarcophagus.Tank.UI
                 // North-up: 월드 X(동) → UI X, 월드 Z(북) → UI Y
                 float mapX = delta.x / _minimapRange * _minimapRadius;
                 float mapY = delta.z / _minimapRange * _minimapRadius;
-                m.Dot.GetComponent<RectTransform>().anchoredPosition = new Vector2(mapX, mapY);
+
+                var dotRect = m.Dot.GetComponent<RectTransform>();
+                dotRect.anchoredPosition = new Vector2(mapX, mapY);
+
+                // 적이 바라보는 방향 → 아이콘 회전 (North-up 기준)
+                float enemyYaw = m.Target.eulerAngles.y;
+                dotRect.localRotation = Quaternion.Euler(0f, 0f, -enemyYaw);
             }
         }
 
@@ -349,9 +395,10 @@ namespace IronSarcophagus.Tank.UI
                 if (m.Dot != null) m.Dot.SetActive(false);
             _markers.Clear();
 
-            ScanByTag(k_TagInfantry,     _infantryDotPrefab,     Color.red);
-            ScanByTag(k_TagLightVehicle, _lightVehicleDotPrefab, Color.yellow);
-            ScanByTag(k_TagTank,         _tankDotPrefab,         new Color(1f, 0.5f, 0f));
+            ScanByTag(k_TagInfantry,     _infantryDotPrefab,     _colorEnemyMarker);
+            ScanByTag(k_TagLightVehicle, _lightVehicleDotPrefab, _colorEnemyMarker);
+            ScanByTag(k_TagTank,         _tankDotPrefab,         _colorEnemyMarker);
+            ScanByTag(k_TagAntiTank,     _atDotPrefab,           _colorEnemyMarker);
         }
 
         private void ScanByTag(string tag, GameObject prefab, Color fallbackColor)
