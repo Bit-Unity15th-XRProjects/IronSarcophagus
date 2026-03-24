@@ -12,7 +12,7 @@ namespace IronSarcophagus.Network
     ///   - GameNetworkManager → 씬 전환 후 OnNetworkSpawn 호출됨
     ///   - RoleSync (LJY)     → 스폰 이후 역할 배정 담당
     /// </summary>
-    public class PlayerSpawner : NetworkBehaviour
+    public class PlayerAvataSpawner : NetworkBehaviour
     {
         [Header("스폰 설정")]
         [Tooltip("XRINetworkPlayer + NetworkObject가 붙은 아바타 프리팹")]

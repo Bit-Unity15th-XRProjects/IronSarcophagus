@@ -137,10 +137,7 @@ namespace IronSarcophagus.Tank.Gunner
             if (RoleSync.Instance != null)
                 RoleSync.Instance.OnLocalRoleChanged += OnRoleSyncRoleChanged;
 
-            // Gunner가 아닌 클라이언트는 입력을 처리하지 않는다
-            bool isGunner = RoleSync.Instance != null &&
-                            RoleSync.Instance.LocalRole == RoleSync.StationRole.Gunner;
-            if (!isGunner)
+            if (RoleSync.Instance == null || RoleSync.Instance.LocalRole != RoleSync.StationRole.Gunner)
             {
                 if (_aimInputAction != null)  _aimInputAction.action.Disable();
                 if (_fireInputAction != null) _fireInputAction.action.Disable();

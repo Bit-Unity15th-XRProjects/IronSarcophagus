@@ -22,15 +22,12 @@ namespace IronSarcophagus.Systems
         InGamePlaying
     }
 
-
     public class GameManager : MonoBehaviour
     {
         public GameState State { get; private set; }
 
-        private void Awake()
-        {
-            DontDestroyOnLoad(gameObject);
-        }
+        // 현재 활성화된 비-Boot 씬 (Additive로 로드된 씬)
+        private Scene _activeScene;
 
         private async void Start()
         {
@@ -43,10 +40,9 @@ namespace IronSarcophagus.Systems
                 catch (Exception ex)
                 {
                     Debug.LogError($"초기화 실패. {ex.Message}");
-
                 }
             }
-            
+
             StartCoroutine(Workflow());
         }
 
@@ -58,111 +54,122 @@ namespace IronSarcophagus.Systems
                 {
                     case GameState.None:
                         {
-                            AsyncOperation op = SceneManager.LoadSceneAsync("01_Title");
-
-                            while (!op.isDone)
-                            {
-                                Debug.Log($"Title 씬 로딩중 .. 진행률. {op.progress}");
-                                yield return null;
-                            }
-
+                            yield return LoadLocal("01_Title");
                             State = GameState.Authenticating;
                         }
                         break;
+
                     case GameState.Authenticating:
                         {
                             if (AuthenticationService.Instance.IsSignedIn)
-                            {
                                 State = GameState.Authenticated;
-                            }
                         }
                         break;
+
                     case GameState.Authenticated:
                         {
-
                             State = GameState.Connecting;
                         }
                         break;
+
                     case GameState.Connecting:
                         {
                             if (SessionBlackboard.CurrentSession != null)
                                 State = GameState.Lobby;
                         }
                         break;
+
                     case GameState.Lobby:
                         {
-                            // Host가 WaitingRoom 씬 로드 → NGO SceneManager가 모든 클라이언트에 동기화
+                            // 모든 클라이언트: 01_Title 언로드 후 NGO가 02_Lobby를 Additive 로드
+                            yield return UnloadActive();
+
                             if (NetworkManager.Singleton.IsHost)
-                                NetworkManager.Singleton.SceneManager.LoadScene("02_Lobby", LoadSceneMode.Single);
+                                NetworkManager.Singleton.SceneManager.LoadScene("02_Lobby", LoadSceneMode.Additive);
 
                             State = GameState.InLobby;
                         }
                         break;
+
                     case GameState.InLobby:
                         {
-                            // 세션 끊김 → NGO 종료 후 Title 씬으로 복귀
+                            // 02_Lobby 로드 완료 감지 (NGO가 모든 클라이언트에 동기화)
+                            if (!_activeScene.IsValid())
+                            {
+                                Scene lobby = SceneManager.GetSceneByName("02_Lobby");
+                                if (lobby.isLoaded)
+                                {
+                                    _activeScene = lobby;
+                                    SceneManager.SetActiveScene(_activeScene);
+                                }
+                            }
+
+                            // 세션 끊김 → NGO 종료 후 01_Title 복귀
                             if (SessionBlackboard.CurrentSession == null
                                 || !SessionBlackboard.CurrentSession.IsMember)
                             {
                                 if (NetworkManager.Singleton != null)
-                                    NetworkManager.Singleton.Shutdown();
-
+                                NetworkManager.Singleton.Shutdown();
                                 yield return null; // Shutdown 대기
 
-                                AsyncOperation op = SceneManager.LoadSceneAsync("01_Title");
-                                while (!op.isDone) { yield return null; }
+                                yield return UnloadActive();
+                                yield return LoadLocal("01_Title");
 
                                 SessionBlackboard.CurrentSession = null;
                                 State = GameState.Connecting;
                             }
-                            // StartGame() 호출 시 → Connected 로 전환
                         }
                         break;
+
                     case GameState.Connected:
                         {
+                            // Host가 03_Game을 Additive 로드 → NGO가 모든 클라이언트에 동기화
                             if (NetworkManager.Singleton.IsHost)
-                                NetworkManager.Singleton.SceneManager.LoadScene("03_Game", LoadSceneMode.Single);
+                                NetworkManager.Singleton.SceneManager.LoadScene("03_Game", LoadSceneMode.Additive);
 
                             State = GameState.InGameInitializing;
                         }
                         break;
+
                     case GameState.InGameInitializing:
                         {
-                            if (SceneManager.GetSceneByName("03_Game").isLoaded)
+                            Scene game = SceneManager.GetSceneByName("03_Game");
+                            if (game.isLoaded)
                             {
+                                // 03_Game 로드 완료 후 02_Lobby 언로드 (Host가 NGO 통해 처리 → 모든 클라이언트 동기화)
+                                if (NetworkManager.Singleton.IsHost && _activeScene.IsValid() && _activeScene.isLoaded)
+                                    NetworkManager.Singleton.SceneManager.UnloadScene(_activeScene);
+
+                                _activeScene = game;
+                                SceneManager.SetActiveScene(_activeScene);
                                 State = GameState.InGameInitialized;
                             }
                         }
                         break;
+
                     case GameState.InGameInitialized:
                         {
                             State = GameState.InGamePlaying;
                         }
                         break;
+
                     case GameState.InGamePlaying:
                         {
                             if (SessionBlackboard.CurrentSession == null || !SessionBlackboard.CurrentSession.IsMember)
                             {
                                 if (NetworkManager.Singleton != null)
-                                    NetworkManager.Singleton.Shutdown();
+                                NetworkManager.Singleton.Shutdown();
+                                yield return null; // Shutdown 대기
 
-                                yield return null;
-
-                                if (SceneManager.GetSceneByName("03_Game").isLoaded)
-                                {
-                                    AsyncOperation op = SceneManager.UnloadSceneAsync("03_Game", UnloadSceneOptions.None);
-                                    while (!op.isDone)
-                                    {
-                                        Debug.Log($"Game 씬 언로딩중 .. 진행률. {op.progress}");
-                                        yield return null;
-                                    }
-                                }
+                                yield return UnloadActive();
+                                yield return LoadLocal("01_Title");
 
                                 SessionBlackboard.CurrentSession = null;
                                 State = GameState.Authenticated;
                             }
                         }
                         break;
+
                     default:
                         break;
                 }
@@ -170,6 +177,32 @@ namespace IronSarcophagus.Systems
                 yield return null;
             }
         }
+
+        /// <summary>씬을 Additive로 로드하고 활성 씬으로 설정한다.</summary>
+        private IEnumerator LoadLocal(string sceneName)
+        {
+            AsyncOperation op = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
+            while (!op.isDone)
+            {
+                Debug.Log($"{sceneName} 로딩중... {op.progress:P0}");
+                yield return null;
+            }
+            _activeScene = SceneManager.GetSceneByName(sceneName);
+            SceneManager.SetActiveScene(_activeScene);
+        }
+
+        /// <summary>현재 활성 씬을 언로드한다.</summary>
+        private IEnumerator UnloadActive()
+        {
+            if (!_activeScene.IsValid() || !_activeScene.isLoaded)
+                yield break;
+
+            AsyncOperation op = SceneManager.UnloadSceneAsync(_activeScene);
+            while (!op.isDone) yield return null;
+
+            _activeScene = default;
+        }
+
         public void StartGame()
         {
             State = GameState.Connected;

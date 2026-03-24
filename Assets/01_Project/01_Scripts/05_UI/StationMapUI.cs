@@ -49,6 +49,7 @@
  * ═══════════════════════════════════════════════════════════════
  */
 
+using System.Collections;
 using System.Collections.Generic;
 using Unity.Netcode;
 using Unity.XR.CoreUtils;
@@ -91,6 +92,8 @@ namespace IronSarcophagus.UI
 
         // XROrigin 캐시
         XROrigin _xrOrigin;
+        bool _roleSyncSubscribed;
+        static readonly WaitForSeconds k_pollInterval = new(0.5f);
 
         // ─────────────────────────────────────────
         // 라이프사이클
@@ -109,17 +112,9 @@ namespace IronSarcophagus.UI
             if (_leaveButton != null)
                 _leaveButton.onClick.AddListener(OnLeaveClicked);
 
-            // RoleSync 이벤트 구독
-            if (RoleSync.Instance != null)
-            {
-                RoleSync.Instance.OnStationOccupancyChanged += OnOccupancyChanged;
-                RefreshAllSlots();
-            }
-            else
-            {
-                // RoleSync 스폰 대기
-                NetworkManager.Singleton.OnClientConnectedCallback += _ => TrySubscribeRoleSync();
-            }
+            // RoleSync 이벤트 구독 (Game씬에서 Tank 스폰 후 생길 수 있으므로 폴링)
+            if (!TrySubscribeRoleSync())
+                StartCoroutine(WaitForRoleSync());
         }
 
         void OnDestroy()
@@ -179,11 +174,22 @@ namespace IronSarcophagus.UI
             RefreshSlot(role);
         }
 
-        void TrySubscribeRoleSync()
+        bool TrySubscribeRoleSync()
         {
-            if (RoleSync.Instance == null) return;
+            if (RoleSync.Instance == null) return false;
             RoleSync.Instance.OnStationOccupancyChanged += OnOccupancyChanged;
+            _roleSyncSubscribed = true;
             RefreshAllSlots();
+            return true;
+        }
+
+        IEnumerator WaitForRoleSync()
+        {
+            while (!_roleSyncSubscribed)
+            {
+                yield return k_pollInterval;
+                TrySubscribeRoleSync();
+            }
         }
 
         void RefreshAllSlots()

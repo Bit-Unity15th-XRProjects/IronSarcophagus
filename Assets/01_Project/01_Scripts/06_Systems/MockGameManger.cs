@@ -12,10 +12,8 @@ namespace IronSarcophagus.Systems
     {
         public GameState State { get; private set; }
 
-        private void Awake()
-        {
-            DontDestroyOnLoad(gameObject);
-        }
+        // 현재 활성화된 비-Boot 씬
+        private Scene _activeScene;
 
         private async void Start()
         {
@@ -28,10 +26,9 @@ namespace IronSarcophagus.Systems
                 catch (Exception ex)
                 {
                     Debug.LogError($"초기화 실패. {ex.Message}");
-
                 }
             }
-            
+
             StartCoroutine(Workflow());
         }
 
@@ -43,49 +40,57 @@ namespace IronSarcophagus.Systems
                 {
                     case GameState.None:
                         {
-                            AsyncOperation op = SceneManager.LoadSceneAsync("01_Title");
-
-                            while (!op.isDone)
-                            {
-                                Debug.Log($"Title 씬 로딩중 .. 진행률. {op.progress}");
-                                yield return null;
-                            }
-
+                            yield return LoadLocal("01_Title");
                             State = GameState.Authenticating;
                         }
                         break;
+
                     case GameState.Authenticating:
                         {
                             if (AuthenticationService.Instance.IsSignedIn)
-                            {
                                 State = GameState.Authenticated;
-                            }
                         }
                         break;
+
                     case GameState.Authenticated:
                         {
-
                             State = GameState.Connecting;
                         }
                         break;
+
                     case GameState.Connecting:
                         {
                             if (SessionBlackboard.CurrentSession != null)
                                 State = GameState.Lobby;
                         }
                         break;
+
                     case GameState.Lobby:
                         {
-                            // Host가 WaitingRoom 씬 로드 → NGO SceneManager가 모든 클라이언트에 동기화
+                            // 01_Title 언로드 후 Host가 NGO 통해 03_Game Additive 로드
+                            yield return UnloadActive();
+
                             if (NetworkManager.Singleton.IsHost)
-                                NetworkManager.Singleton.SceneManager.LoadScene("03_Game", LoadSceneMode.Single);
+                                NetworkManager.Singleton.SceneManager.LoadScene("03_Game", LoadSceneMode.Additive);
 
                             State = GameState.InLobby;
                         }
                         break;
+
                     case GameState.InLobby:
                         {
-                            // 세션 끊김 → NGO 종료 후 Title 씬으로 복귀
+                            // 03_Game 로드 완료 감지
+                            if (!_activeScene.IsValid())
+                            {
+                                Scene game = SceneManager.GetSceneByName("03_Game");
+                                if (game.isLoaded)
+                                {
+                                    _activeScene = game;
+                                    SceneManager.SetActiveScene(_activeScene);
+                                }
+                            }
+
+                            // 세션 끊김 → NGO 종료 후 01_Title 복귀
                             if (SessionBlackboard.CurrentSession == null
                                 || !SessionBlackboard.CurrentSession.IsMember)
                             {
@@ -94,15 +99,15 @@ namespace IronSarcophagus.Systems
 
                                 yield return null; // Shutdown 대기
 
-                                AsyncOperation op = SceneManager.LoadSceneAsync("01_Title");
-                                while (!op.isDone) { yield return null; }
+                                yield return UnloadActive();
+                                yield return LoadLocal("01_Title");
 
                                 SessionBlackboard.CurrentSession = null;
                                 State = GameState.Connecting;
                             }
-                            // StartGame() 호출 시 → Connected 로 전환
                         }
                         break;
+
                     default:
                         break;
                 }
@@ -110,6 +115,32 @@ namespace IronSarcophagus.Systems
                 yield return null;
             }
         }
+
+        /// <summary>씬을 Additive로 로드하고 활성 씬으로 설정한다.</summary>
+        private IEnumerator LoadLocal(string sceneName)
+        {
+            AsyncOperation op = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
+            while (!op.isDone)
+            {
+                Debug.Log($"{sceneName} 로딩중... {op.progress:P0}");
+                yield return null;
+            }
+            _activeScene = SceneManager.GetSceneByName(sceneName);
+            SceneManager.SetActiveScene(_activeScene);
+        }
+
+        /// <summary>현재 활성 씬을 언로드한다.</summary>
+        private IEnumerator UnloadActive()
+        {
+            if (!_activeScene.IsValid() || !_activeScene.isLoaded)
+                yield break;
+
+            AsyncOperation op = SceneManager.UnloadSceneAsync(_activeScene);
+            while (!op.isDone) yield return null;
+
+            _activeScene = default;
+        }
+
         public void StartGame()
         {
             State = GameState.Connected;

@@ -82,12 +82,8 @@ namespace IronSarcophagus.Tank
 
             EnsureReferences();
 
-            // Grab을 뗐을 때 _driverSeatPos 위치로 복귀.
-            if (_xrOrigin != null && _driverSeatPos != null)
-            {
-                _xrOrigin.transform.position = _driverSeatPos.position;
-                _xrOrigin.transform.rotation = _driverSeatPos.rotation;
-            }
+            _xrOrigin.MoveCameraToWorldLocation(_driverSeatPos.position);
+            _xrOrigin.MatchOriginUpCameraForward(Vector3.up, _driverSeatPos.forward);
         }
 
         public void SwitchDriverView()
@@ -96,8 +92,8 @@ namespace IronSarcophagus.Tank
             _isDriving = true;
 
             EnsureReferences();
-
-            _prevDriverCameraRot = _driverCameraPos.rotation;
+            _xrOrigin.MoveCameraToWorldLocation(_driverCameraPos.position);
+            _xrOrigin.MatchOriginUpCameraForward(Vector3.up, _driverCameraPos.forward);
         }
 
         /// <summary>null인 참조를 재탐색합니다.</summary>
