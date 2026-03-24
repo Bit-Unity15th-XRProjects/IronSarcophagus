@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 218741104436607014}
   - component: {fileID: 6097325379933402060}
   - component: {fileID: 1661261958062851078}
-  - component: {fileID: 962225435247354410}
+  - component: {fileID: -7285073389781635725}
   - component: {fileID: 7562803992962437012}
   m_Layer: 0
   m_Name: APFSDSPack
@@ -218,7 +218,7 @@ MonoBehaviour:
   AutoObjectParentSync: 1
   SyncOwnerTransformWhenParented: 1
   AllowOwnerToParent: 0
---- !u!114 &962225435247354410
+--- !u!114 &-7285073389781635725
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -229,10 +229,10 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c1768ec494a4aa14b84db99f0898ad37, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AmmoPack
+  m_EditorClassIdentifier: IronSarcophagus.Tank::AmmoPack
   ShowTopMostFoldoutHeaderGroup: 1
   _ammoData: {fileID: 11400000, guid: d2bec4f3d3a35b849abe37de6bd82ae8, type: 2}
-  _totalRounds: 3
+  _totalRounds: 5
   onLoaded:
     m_PersistentCalls:
       m_Calls: []
@@ -261,9 +261,9 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.2
-  m_Height: 2
-  m_Direction: 0
+  m_Radius: 0.1
+  m_Height: 1
+  m_Direction: 2
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &426212541522957053
 PrefabInstance:
@@ -273,6 +273,21 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1095878547043780618}
     m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: a59fff71968128a45a2eab3d99bf1941,
+        type: 3}
+      propertyPath: m_LocalScale.x
+      value: 50
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a59fff71968128a45a2eab3d99bf1941,
+        type: 3}
+      propertyPath: m_LocalScale.y
+      value: 50
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a59fff71968128a45a2eab3d99bf1941,
+        type: 3}
+      propertyPath: m_LocalScale.z
+      value: 50
+      objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a59fff71968128a45a2eab3d99bf1941,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -291,22 +306,22 @@ PrefabInstance:
     - target: {fileID: -8679921383154817045, guid: a59fff71968128a45a2eab3d99bf1941,
         type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.5
+      value: 0.7071068
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a59fff71968128a45a2eab3d99bf1941,
         type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.5
+      value: -0.7071068
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a59fff71968128a45a2eab3d99bf1941,
         type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a59fff71968128a45a2eab3d99bf1941,
         type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a59fff71968128a45a2eab3d99bf1941,
         type: 3}
@@ -321,7 +336,7 @@ PrefabInstance:
     - target: {fileID: -8679921383154817045, guid: a59fff71968128a45a2eab3d99bf1941,
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 90
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: a59fff71968128a45a2eab3d99bf1941,
         type: 3}

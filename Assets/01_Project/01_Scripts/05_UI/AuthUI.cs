@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using System;
 using UnityEngine.UI;
 
-namespace IronSarcophagus.Netowork
+namespace IronSarcophagus.UI
 {
     public class AuthUI : MonoBehaviour
     {
