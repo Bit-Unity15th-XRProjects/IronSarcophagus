@@ -247,10 +247,7 @@ namespace IronSarcophagus.Tank.Gunner
             {
                 // L: 장전 상태 토글 (NGO 미실행 시 _editorIsLoaded 사용)
                 if (kb.lKey.wasPressedThisFrame)
-                {
                     IsLoaded = !IsLoaded;
-                    Debug.Log($"[Editor] IsLoaded = {IsLoaded}");
-                }
 
                 // 스페이스: 강제 발사 (NGO 없이 직접 이벤트 발행 — IsOwner/Rpc 경로 우회)
                 // NetworkVariable 쓰기보다 먼저 체크해야 NGO 미실행 시 예외로 중단되지 않음
@@ -354,9 +351,8 @@ namespace IronSarcophagus.Tank.Gunner
         /// </summary>
         public void TryFire()
         {
-            if(!_isGrabbed) return;
+            if (!_isGrabbed) return;
             if (!IsLoaded) return;
-
             FireServerRpc();
         }
 

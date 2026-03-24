@@ -70,13 +70,19 @@ namespace IronSarcophagus.Tank.Gunner
         public override void OnNetworkSpawn()
         {
             _netIsLoaded.OnValueChanged += OnLoadedNetworkChanged;
-            // 스폰 시점의 초기값으로 즉시 동기화
             SetIndicatorColor(_netIsLoaded.Value);
+
+            // 서버에서만 발사 이벤트 구독 — FireSystem._barrelLoader 인스턴스 불일치 문제 우회
+            if (IsServer && _aimController != null)
+                _aimController.OnFireRequested += NotifyFired;
         }
 
         public override void OnNetworkDespawn()
         {
             _netIsLoaded.OnValueChanged -= OnLoadedNetworkChanged;
+
+            if (_aimController != null)
+                _aimController.OnFireRequested -= NotifyFired;
         }
 
         public override void OnDestroy()
@@ -102,13 +108,15 @@ namespace IronSarcophagus.Tank.Gunner
             if (!args.interactableObject.transform.TryGetComponent<AmmoPack>(out var pack))
                 return;
 
+            // 이미 다른 탄이 구독 중이면 해제 후 교체
+            if (_loadedPack != null)
+                _loadedPack.OnRoundsChanged -= OnLoadedPackRoundsChanged;
+
             _loadedPack = pack;
+            _loadedPack.OnRoundsChanged += OnLoadedPackRoundsChanged;
 
-            // AmmoPack.NotifyLoaded()는 서버에서만 유효합니다.
             pack.NotifyLoaded();
-
-            // 서버 RPC에서 색상 동기화 + AimController.IsLoaded 설정을 함께 처리합니다.
-            SetLoadedServerRpc(true);
+            SetLoadedServerRpc(true, pack.NetworkObjectId);
         }
 
         // ─── 제거 ─────────────────────────────────────────────────
@@ -118,44 +126,75 @@ namespace IronSarcophagus.Tank.Gunner
             if (RoleSync.Instance == null || RoleSync.Instance.LocalRole != RoleSync.StationRole.Loader) return;
             if (_loadedPack == null) return;
 
+            _loadedPack.OnRoundsChanged -= OnLoadedPackRoundsChanged;
             _loadedPack.CancelLoad();
             _loadedPack = null;
 
-            SetLoadedServerRpc(false);
+            SetLoadedServerRpc(false, 0);
+        }
+
+        // ─── 잔탄 소진 감지 ───────────────────────────────────────
+        private void OnLoadedPackRoundsChanged(int current, int total)
+        {
+            if (current > 0) return;
+
+            _loadedPack.OnRoundsChanged -= OnLoadedPackRoundsChanged;
+            _loadedPack = null;
+            SetLoadedServerRpc(false, 0);
         }
 
         // 소유자가 아닌 클라이언트(장전수)도 호출 가능하도록 Everyone 허용
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
-        private void SetLoadedServerRpc(bool loaded, RpcParams rpcParams = default)
+        private void SetLoadedServerRpc(bool loaded, ulong ammoPackId, RpcParams rpcParams = default)
         {
             // 서버 검증: Loader 역할 보유자만 허용
             if (RoleSync.Instance != null &&
                 RoleSync.Instance.GetOccupant(RoleSync.StationRole.Loader) != rpcParams.Receive.SenderClientId)
                 return;
 
+            // 이미 장전된 상태에서 중복 장전 요청 무시
+            if (loaded && _netIsLoaded.Value) return;
+
+            if (loaded)
+            {
+                if (!NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(ammoPackId, out var netObj)) return;
+                _loadedPack = netObj.GetComponent<AmmoPack>();
+                if (_loadedPack != null) _loadedPack.NotifyLoaded();
+            }
+            else
+            {
+                if (_loadedPack != null) _loadedPack.CancelLoad();
+                _loadedPack = null;
+            }
+
             _netIsLoaded.Value = loaded;
 
-            // 서버는 항상 AimController NetworkObject의 Owner → IsOwner 가드 통과
             if (_aimController != null)
                 _aimController.IsLoaded = loaded;
 
-            // 장전된 탄종 데이터를 BallisticCalc에 전달 (발포 시 착탄 판정에 필요)
             if (_ballisticCalc != null)
                 _ballisticCalc.SetAmmoData(loaded && _loadedPack != null ? _loadedPack.AmmoData : null);
         }
 
         /// <summary>
-        /// FireSystem이 발사 완료 후 호출합니다.
-        /// AmmoPack.NotifyFired()를 서버에서 실행하고 소켓을 비웁니다.
+        /// AimController.OnFireRequested 구독 콜백 (서버에서만 실행).
+        /// 잔탄을 1 차감하고, 소진 시 즉시 장전 상태를 해제합니다.
         /// </summary>
-        public void NotifyFired()
+        private void NotifyFired()
         {
-            if (_loadedPack == null) return;
+            if (!IsServer || _loadedPack == null) return;
 
-            _loadedPack.NotifyFired(); // 서버에서만 실질 처리됨 (내부 IsServer 체크)
-            _loadedPack = null;
+            // OnRoundsChanged 콜백이 동기적으로 _loadedPack을 null로 만들 수 있으므로 미리 저장
+            var pack = _loadedPack;
+            pack.NotifyFired();
 
-            SetLoadedServerRpc(false);
+            if (pack.IsEmpty)
+            {
+                _netIsLoaded.Value = false;
+                if (_aimController != null) _aimController.IsLoaded = false;
+                if (_ballisticCalc != null) _ballisticCalc.SetAmmoData(null);
+                _loadedPack = null;
+            }
         }
     }
 }

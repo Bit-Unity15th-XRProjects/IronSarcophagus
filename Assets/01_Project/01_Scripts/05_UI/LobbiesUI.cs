@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using IronSarcophagus.Systems;
 
-namespace IronSarcophagus.Netowork
+namespace IronSarcophagus.UI
 {
     public class LobbiesUI : MonoBehaviour
     {
