@@ -3,6 +3,7 @@
     "rootNamespace": "IronSarcophagus.Tank",
     "references": [
         "IronSarcophagus.Core",
+        "IronSarcophagus.Network",
         "Unity.Netcode.Runtime",
         "Unity.XR.Interaction.Toolkit",
         "Unity.XR.CoreUtils",

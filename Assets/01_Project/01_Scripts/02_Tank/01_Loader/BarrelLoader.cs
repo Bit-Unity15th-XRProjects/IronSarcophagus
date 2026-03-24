@@ -22,6 +22,7 @@
 //    - 모든 클라이언트가 OnValueChanged 콜백으로 색상 동기화
 // ============================================================
 
+using IronSarcophagus.Core;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
@@ -58,6 +59,16 @@ namespace IronSarcophagus.Tank.Gunner
 
         private XRSocketInteractor _socket;
         private AmmoPack _loadedPack;
+
+        // ─── HUD 공개 프로퍼티 ────────────────────────────────────
+        /// <summary>현재 장전된 탄종. 미장전 시 default(APFSDS).</summary>
+        public AmmoType CurrentAmmoType   => _loadedPack != null ? _loadedPack.AmmoData.Type : default;
+
+        /// <summary>현재 장전된 탄 박스의 잔탄. 미장전 시 0.</summary>
+        public int      CurrentAmmoRounds => _loadedPack != null ? _loadedPack.CurrentRounds : 0;
+
+        /// <summary>현재 장전된 탄 박스의 총 장탄수. 미장전 시 0.</summary>
+        public int      TotalAmmoRounds   => _loadedPack != null ? _loadedPack.TotalRounds   : 0;
 
         private void Awake()
         {
