@@ -1,6 +1,6 @@
 using Unity.Services.Multiplayer;
 
-namespace IronSarcophagus.Core
+namespace IronSarcophagus.Systems
 {
 	public static class SessionBlackboard
 	{

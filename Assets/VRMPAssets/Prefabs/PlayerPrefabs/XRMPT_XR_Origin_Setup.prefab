@@ -38933,6 +38933,7 @@ MonoBehaviour:
   m_UseGravity: 1
   m_GravityApplicationMode: 0
   m_ForwardSource: {fileID: 4686249927818140351}
+  m_HeadTransform: {fileID: 4686249927818140351}
   m_LeftHandMoveAction:
     m_UseReference: 1
     m_Action:

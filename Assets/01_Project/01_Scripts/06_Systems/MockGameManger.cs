@@ -6,24 +6,9 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using Unity.Netcode;
 
-namespace IronSarcophagus.Core
+namespace IronSarcophagus.Systems
 {
-    public enum GameState
-    {
-        None,
-        Authenticating,
-        Authenticated,
-        Connecting,
-        Lobby,            // 세션 참가 직후 → Lobby 씬 로드 요청
-        InLobby,          // Lobby 씬 안에서 플레이어가 대기 중
-        Connected,
-        InGameInitializing,
-        InGameInitialized,
-        InGamePlaying
-    }
-
-
-    public class GameManager : MonoBehaviour
+    public class MockGameManager : MonoBehaviour
     {
         public GameState State { get; private set; }
 
@@ -93,7 +78,7 @@ namespace IronSarcophagus.Core
                         {
                             // Host가 WaitingRoom 씬 로드 → NGO SceneManager가 모든 클라이언트에 동기화
                             if (NetworkManager.Singleton.IsHost)
-                                NetworkManager.Singleton.SceneManager.LoadScene("02_Lobby", LoadSceneMode.Single);
+                                NetworkManager.Singleton.SceneManager.LoadScene("03_Game", LoadSceneMode.Single);
 
                             State = GameState.InLobby;
                         }
@@ -116,51 +101,6 @@ namespace IronSarcophagus.Core
                                 State = GameState.Connecting;
                             }
                             // StartGame() 호출 시 → Connected 로 전환
-                        }
-                        break;
-                    case GameState.Connected:
-                        {
-                            if (NetworkManager.Singleton.IsHost)
-                                NetworkManager.Singleton.SceneManager.LoadScene("03_Game", LoadSceneMode.Single);
-
-                            State = GameState.InGameInitializing;
-                        }
-                        break;
-                    case GameState.InGameInitializing:
-                        {
-                            if (SceneManager.GetSceneByName("03_Game").isLoaded)
-                            {
-                                State = GameState.InGameInitialized;
-                            }
-                        }
-                        break;
-                    case GameState.InGameInitialized:
-                        {
-                            State = GameState.InGamePlaying;
-                        }
-                        break;
-                    case GameState.InGamePlaying:
-                        {
-                            if (SessionBlackboard.CurrentSession == null || !SessionBlackboard.CurrentSession.IsMember)
-                            {
-                                if (NetworkManager.Singleton != null)
-                                    NetworkManager.Singleton.Shutdown();
-
-                                yield return null;
-
-                                if (SceneManager.GetSceneByName("03_Game").isLoaded)
-                                {
-                                    AsyncOperation op = SceneManager.UnloadSceneAsync("03_Game", UnloadSceneOptions.None);
-                                    while (!op.isDone)
-                                    {
-                                        Debug.Log($"Game 씬 언로딩중 .. 진행률. {op.progress}");
-                                        yield return null;
-                                    }
-                                }
-
-                                SessionBlackboard.CurrentSession = null;
-                                State = GameState.Authenticated;
-                            }
                         }
                         break;
                     default:

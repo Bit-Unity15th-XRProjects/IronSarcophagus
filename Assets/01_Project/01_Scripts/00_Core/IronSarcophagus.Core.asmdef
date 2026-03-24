@@ -1,12 +1,7 @@
 {
     "name": "IronSarcophagus.Core",
     "rootNamespace": "IronSarcophagus.Core",
-    "references": [
-        "Unity.Netcode.Runtime",
-        "Unity.Services.Core",
-        "Unity.Services.Authentication",
-        "Unity.Services.Multiplayer"
-    ],
+    "references": [],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

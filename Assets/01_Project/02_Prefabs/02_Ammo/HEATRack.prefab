@@ -263,7 +263,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AmmoPackDispenser
   ShowTopMostFoldoutHeaderGroup: 1
-  _shellPrefab: {fileID: 4503070182346430621, guid: 0383ed4778e0b204fabc579c1828d486,
+  _shellPrefab: {fileID: 6220782919865574325, guid: b0ed10b047b8dd546bf4cdfd917f1477,
     type: 3}
   _shellSpawnPoint: {fileID: 8844902600154861451}
   _refillDelay: 3

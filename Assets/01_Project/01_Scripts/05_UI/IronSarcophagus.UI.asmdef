@@ -6,7 +6,12 @@
         "IronSarcophagus.Tank",
         "IronSarcophagus.Network",
         "Unity.Netcode.Runtime",
-        "Unity.XR.CoreUtils"
+        "Unity.XR.CoreUtils",
+        "Unity.Services.Authentication",
+        "Unity.Services.Core",
+        "Unity.TextMeshPro",
+        "Unity.Services.Multiplayer",
+        "IronSarcophagus.Systems"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -5,7 +5,7 @@ using TMPro;
 using Unity.Services.Multiplayer;
 using UnityEngine;
 using UnityEngine.UI;
-using IronSarcophagus.Core;
+using IronSarcophagus.Systems;
 
 namespace IronSarcophagus.Netowork
 {

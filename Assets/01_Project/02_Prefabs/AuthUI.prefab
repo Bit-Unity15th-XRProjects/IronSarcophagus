@@ -836,7 +836,8 @@ MonoBehaviour:
           m_MethodName: PlayOneShot
           m_Mode: 2
           m_Arguments:
-            m_ObjectArgument: {fileID: 8300000, guid: 4aa5e83ae912c46409c45fc3f4f5cfe4, type: 3}
+            m_ObjectArgument: {fileID: 8300000, guid: 4aa5e83ae912c46409c45fc3f4f5cfe4,
+              type: 3}
             m_ObjectArgumentAssemblyTypeName: UnityEngine.AudioClip, UnityEngine
             m_IntArgument: 0
             m_FloatArgument: 0
@@ -996,7 +997,6 @@ GameObject:
   - component: {fileID: 6416266882383469522}
   - component: {fileID: 2674963828518832425}
   - component: {fileID: 8191152038625266637}
-  - component: {fileID: 3869678149750712152}
   m_Layer: 0
   m_Name: AuthUI
   m_TagString: Untagged
@@ -1088,21 +1088,6 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
---- !u!114 &3869678149750712152
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5367984950608670560}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6255905578cf8a74dbee56b150e6b8ed, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: BioBreach.UI::BioBreach.UI.AuthUI
-  _confirm: {fileID: 3872376855322725076}
-  _successAlert: {fileID: 8265827863729115274}
-  _failureAlert: {fileID: 3207044024522268331}
 --- !u!1 &6826558483113798419
 GameObject:
   m_ObjectHideFlags: 0
