@@ -65,9 +65,11 @@ MonoBehaviour:
   _aimBarDown: {fileID: 4338774480325643169}
   _aimDot: {fileID: 3733591186865530441}
   _aimDotBG: {fileID: 2889364041481757049}
-  _aimBarBG: {fileID: 8173054691188922292}
   _guideLines: {fileID: 8012089307946553234}
   _loadAnimDuration: 2
+  _colorUnloaded: {r: 0, g: 0, b: 0, a: 0.2}
+  _colorLoading: {r: 0, g: 0, b: 0, a: 0.2}
+  _colorLoaded: {r: 1, g: 0.94117653, b: 0.10588236, a: 1}
   _compassController: {fileID: 8612330094278396498}
   _ammoIcon: {fileID: 3937686959272171829}
   _ammoCountText: {fileID: 4022581356003666496}
@@ -269,7 +271,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 100, y: -169.99997}
-  m_SizeDelta: {x: 50, y: 3}
+  m_SizeDelta: {x: 50, y: 5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6060590844611338167
 CanvasRenderer:
@@ -490,7 +492,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &8274505832941732221
 RectTransform:
   m_ObjectHideFlags: 0
@@ -583,7 +585,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 100, y: -76.99997}
-  m_SizeDelta: {x: 50, y: 3}
+  m_SizeDelta: {x: 50, y: 5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7371155240290947489
 CanvasRenderer:
@@ -1214,7 +1216,7 @@ GameObject:
   - component: {fileID: 1344081003904028323}
   - component: {fileID: 670901841850621524}
   m_Layer: 5
-  m_Name: Raw Image - DisplayPanel
+  m_Name: Raw Image - GunnerHUDPanel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1386,7 +1388,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 100, y: -218.00005}
-  m_SizeDelta: {x: 50, y: 3}
+  m_SizeDelta: {x: 50, y: 5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2488177406861853350
 CanvasRenderer:
@@ -1536,7 +1538,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 100, y: -99.99997}
-  m_SizeDelta: {x: 50, y: 3}
+  m_SizeDelta: {x: 50, y: 5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1891847093599609259
 CanvasRenderer:
@@ -1800,7 +1802,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 100, y: -123.000046}
-  m_SizeDelta: {x: 50, y: 3}
+  m_SizeDelta: {x: 50, y: 5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2056022711924697390
 CanvasRenderer:
@@ -1875,7 +1877,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 100, y: -145.99997}
-  m_SizeDelta: {x: 50, y: 3}
+  m_SizeDelta: {x: 50, y: 5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1604745771544690714
 CanvasRenderer:
@@ -2676,7 +2678,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 100, y: -193.00005}
-  m_SizeDelta: {x: 50, y: 3}
+  m_SizeDelta: {x: 50, y: 5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1640367700916664706
 CanvasRenderer:

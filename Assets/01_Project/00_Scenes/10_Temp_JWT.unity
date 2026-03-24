@@ -7811,16 +7811,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1323765805}
     m_Modifications:
-    - target: {fileID: 57338097522899316, guid: 05d8fe5f39c28cc49a7b3438db99eb9c,
-        type: 3}
-      propertyPath: m_SizeDelta.y
-      value: 5
-      objectReference: {fileID: 0}
-    - target: {fileID: 64029560560962043, guid: 05d8fe5f39c28cc49a7b3438db99eb9c,
-        type: 3}
-      propertyPath: m_SizeDelta.y
-      value: 5
-      objectReference: {fileID: 0}
     - target: {fileID: 409059130973648381, guid: 05d8fe5f39c28cc49a7b3438db99eb9c,
         type: 3}
       propertyPath: m_AnchorMax.x
@@ -7830,21 +7820,6 @@ PrefabInstance:
         type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 916483885985374067, guid: 05d8fe5f39c28cc49a7b3438db99eb9c,
-        type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2086507944274232491, guid: 05d8fe5f39c28cc49a7b3438db99eb9c,
-        type: 3}
-      propertyPath: m_SizeDelta.y
-      value: 5
-      objectReference: {fileID: 0}
-    - target: {fileID: 2494269948359065934, guid: 05d8fe5f39c28cc49a7b3438db99eb9c,
-        type: 3}
-      propertyPath: m_SizeDelta.y
-      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 3178647038799366105, guid: 05d8fe5f39c28cc49a7b3438db99eb9c,
         type: 3}
@@ -7949,7 +7924,7 @@ PrefabInstance:
     - target: {fileID: 4177890345379263742, guid: 05d8fe5f39c28cc49a7b3438db99eb9c,
         type: 3}
       propertyPath: m_Name
-      value: Raw Image - DisplayPanel
+      value: Raw Image - GunnerHUDPanel
       objectReference: {fileID: 0}
     - target: {fileID: 4425554745593665930, guid: 05d8fe5f39c28cc49a7b3438db99eb9c,
         type: 3}
@@ -7971,41 +7946,6 @@ PrefabInstance:
       propertyPath: _aimController
       value: 
       objectReference: {fileID: 2101757740}
-    - target: {fileID: 4425554745593665930, guid: 05d8fe5f39c28cc49a7b3438db99eb9c,
-        type: 3}
-      propertyPath: _colorLoaded.b
-      value: 0.10588236
-      objectReference: {fileID: 0}
-    - target: {fileID: 4425554745593665930, guid: 05d8fe5f39c28cc49a7b3438db99eb9c,
-        type: 3}
-      propertyPath: _colorLoaded.g
-      value: 0.94117653
-      objectReference: {fileID: 0}
-    - target: {fileID: 4425554745593665930, guid: 05d8fe5f39c28cc49a7b3438db99eb9c,
-        type: 3}
-      propertyPath: _colorLoaded.r
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 4425554745593665930, guid: 05d8fe5f39c28cc49a7b3438db99eb9c,
-        type: 3}
-      propertyPath: _colorLoading.a
-      value: 0.2
-      objectReference: {fileID: 0}
-    - target: {fileID: 4425554745593665930, guid: 05d8fe5f39c28cc49a7b3438db99eb9c,
-        type: 3}
-      propertyPath: _colorLoading.b
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4425554745593665930, guid: 05d8fe5f39c28cc49a7b3438db99eb9c,
-        type: 3}
-      propertyPath: _colorLoading.g
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4425554745593665930, guid: 05d8fe5f39c28cc49a7b3438db99eb9c,
-        type: 3}
-      propertyPath: _colorLoading.r
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 5428506592642871205, guid: 05d8fe5f39c28cc49a7b3438db99eb9c,
         type: 3}
       propertyPath: m_AnchorMax.x
@@ -8015,21 +7955,6 @@ PrefabInstance:
         type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5555788298023606286, guid: 05d8fe5f39c28cc49a7b3438db99eb9c,
-        type: 3}
-      propertyPath: m_SizeDelta.y
-      value: 5
-      objectReference: {fileID: 0}
-    - target: {fileID: 5777761483130271251, guid: 05d8fe5f39c28cc49a7b3438db99eb9c,
-        type: 3}
-      propertyPath: m_SizeDelta.y
-      value: 5
-      objectReference: {fileID: 0}
-    - target: {fileID: 6154297185582671716, guid: 05d8fe5f39c28cc49a7b3438db99eb9c,
-        type: 3}
-      propertyPath: m_SizeDelta.y
-      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 6715756538194164651, guid: 05d8fe5f39c28cc49a7b3438db99eb9c,
         type: 3}
@@ -8061,11 +7986,6 @@ PrefabInstance:
       propertyPath: _cameraTf
       value: 
       objectReference: {fileID: 90420127}
-    - target: {fileID: 8813403484838325308, guid: 05d8fe5f39c28cc49a7b3438db99eb9c,
-        type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

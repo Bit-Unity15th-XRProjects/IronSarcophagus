@@ -22,16 +22,11 @@
 //    │  Ammo Icon       : 탄종 아이콘 Image                  │
 //    │  Ammo Count Text : "잔탄 / 총탄" TMP 텍스트           │
 //    │  Ammo Icon Sprites[0]=APFSDS [1]=HEAT [2]=HE         │
-//    ├─ Tank Position Indicator ─────────────────────────────┤
-//    │  Hull Indicator Tf : "Image - Body" RectTransform     │
-//    │  (포탑 이미지는 고정, 차체 이미지만 상대 각도로 회전) │
-//    └─ Minimap ─────────────────────────────────────────────┘
-//       Minimap Root          : "Image - miniMap" RectTransform
-//       Infantry Dot Prefab   : 보병 마커 (없으면 빨간 원)   Tag: Enemy_Infantry
-//       LightVehicle Dot Prefab: 경차량 마커 (없으면 노란 원) Tag: Enemy_LightVehicle
-//       Tank Dot Prefab       : 전차 마커 (없으면 주황 원)   Tag: Enemy_Tank
-//       Minimap Radius        : 미니맵 UI 반지름(픽셀) 기본값 80
-//       Minimap Range         : 실제 월드 감지 거리(m) 기본값 200
+//    └─ Tank Position Indicator ─────────────────────────────┘
+//       Hull Indicator Tf : "Image - Body" RectTransform
+//       (포탑 이미지는 고정, 차체 이미지만 상대 각도로 회전)
+//
+//       ※ 미니맵은 SharedHUDController로 통합됨
 //
 // [Tag 등록]  Unity > Edit > Project Settings > Tags and Layers 에서
 //   Enemy_Infantry / Enemy_LightVehicle / Enemy_Tank 세 태그를 추가하고
@@ -43,7 +38,6 @@
 //   장전완 : _colorLoaded   (Inspector), fill = 1, AimDot ON
 // ============================================================
 
-using System.Collections.Generic;
 using IronSarcophagus.Core;
 using IronSarcophagus.Tank.Gunner;
 using TMPro;
@@ -104,18 +98,6 @@ namespace IronSarcophagus.Tank.UI
         [Tooltip("차체(Body) 이미지 RectTransform — 포탑 기준 상대 각도로 회전 (포탑 이미지는 항상 고정)")]
         [SerializeField] private RectTransform _hullIndicatorTf;
 
-        [Header("Minimap")]
-        [SerializeField] private RectTransform _minimapRoot;
-        [Tooltip("보병 마커 프리팹 — 없으면 빨간 원 자동 생성\n프리팹 Tag: Enemy_Infantry")]
-        [SerializeField] private GameObject    _infantryDotPrefab;
-        [Tooltip("경차량 마커 프리팹 — 없으면 노란 원 자동 생성\n프리팹 Tag: Enemy_LightVehicle")]
-        [SerializeField] private GameObject    _lightVehicleDotPrefab;
-        [Tooltip("전차 마커 프리팹 — 없으면 주황 원 자동 생성\n프리팹 Tag: Enemy_Tank")]
-        [SerializeField] private GameObject    _tankDotPrefab;
-        [Tooltip("미니맵 UI 반지름 (픽셀)")]
-        [SerializeField] private float         _minimapRadius = 80f;
-        [Tooltip("미니맵 표시 범위 (월드 m)")]
-        [SerializeField] private float         _minimapRange  = 200f;
 
         // ─────────────────────────────────────────────────────────
         // 내부 상태
@@ -126,21 +108,6 @@ namespace IronSarcophagus.Tank.UI
 
         private Image[] _guideLineImages;
 
-        // 적 타입별 Tag 상수 — Unity Tag Manager에 동일 이름으로 등록 필요
-        private const string TagInfantry     = "Enemy_Infantry";
-        private const string TagLightVehicle = "Enemy_LightVehicle";
-        private const string TagTank         = "Enemy_Tank";
-
-        private readonly struct EnemyMarker
-        {
-            public readonly Transform  Target;
-            public readonly GameObject Dot;
-            public EnemyMarker(Transform t, GameObject d) { Target = t; Dot = d; }
-        }
-
-        private readonly List<EnemyMarker> _markers = new();
-        private float _enemyScanTimer;
-        private const float EnemyScanInterval = 1f;
 
         // ─────────────────────────────────────────────────────────
         // Unity Lifecycle
@@ -152,8 +119,7 @@ namespace IronSarcophagus.Tank.UI
                 _guideLineImages = _guideLines.GetComponentsInChildren<Image>();
 
             SetCrosshairState(0f, _colorUnloaded);
-            _prevIsLoaded   = false;
-            _enemyScanTimer = 0f;
+            _prevIsLoaded = false;
         }
 
         private void Update()
@@ -161,7 +127,6 @@ namespace IronSarcophagus.Tank.UI
             UpdateCrosshair();
             UpdateTankIndicator();
             UpdateAmmoInfo();
-            UpdateMinimap();
             UpdateBarrelAngle();
         }
 
@@ -294,78 +259,5 @@ namespace IronSarcophagus.Tank.UI
             }
         }
 
-        // ─────────────────────────────────────────────────────────
-        // 4. 미니맵
-        // ─────────────────────────────────────────────────────────
-
-        private void UpdateMinimap()
-        {
-            if (_minimapRoot == null || _tankBodyTf == null) return;
-
-            // 적 목록은 1초마다 갱신 (매 프레임 FindObjectsByType 방지)
-            _enemyScanTimer -= Time.deltaTime;
-            if (_enemyScanTimer <= 0f)
-            {
-                RebuildMarkers();
-                _enemyScanTimer = EnemyScanInterval;
-            }
-
-            Vector3 playerPos = _tankBodyTf.position;
-            // 미니맵 상단 = 차체 전방 기준
-            Vector3 fwd   = new Vector3(_tankBodyTf.forward.x, 0f, _tankBodyTf.forward.z).normalized;
-            Vector3 right = new Vector3(_tankBodyTf.right.x,   0f, _tankBodyTf.right.z).normalized;
-
-            foreach (var m in _markers)
-            {
-                if (m.Target == null || m.Dot == null) continue;
-
-                Vector3 delta = m.Target.position - playerPos;
-                delta.y = 0f;
-                float dist = delta.magnitude;
-
-                m.Dot.SetActive(dist <= _minimapRange);
-                if (dist > _minimapRange) continue;
-
-                float mapX = Vector3.Dot(delta, right) / _minimapRange * _minimapRadius;
-                float mapY = Vector3.Dot(delta, fwd)   / _minimapRange * _minimapRadius;
-                m.Dot.GetComponent<RectTransform>().anchoredPosition = new Vector2(mapX, mapY);
-            }
-        }
-
-        /// <summary>태그별로 적을 스캔하고 마커 풀을 재구성합니다.</summary>
-        private void RebuildMarkers()
-        {
-            // 기존 마커 전부 비활성 후 재사용(Destroy 없이 풀 방식)
-            foreach (var m in _markers)
-                if (m.Dot != null) m.Dot.SetActive(false);
-            _markers.Clear();
-
-            ScanByTag(TagInfantry,     _infantryDotPrefab,     Color.red);
-            ScanByTag(TagLightVehicle, _lightVehicleDotPrefab, Color.yellow);
-            ScanByTag(TagTank,         _tankDotPrefab,         new Color(1f, 0.5f, 0f)); // 주황
-        }
-
-        private void ScanByTag(string tag, GameObject prefab, Color fallbackColor)
-        {
-            GameObject[] found;
-            try { found = GameObject.FindGameObjectsWithTag(tag); }
-            catch { return; } // 태그 미등록 시 예외 방지
-
-            foreach (var go in found)
-                _markers.Add(new EnemyMarker(go.transform, CreateDot(prefab, fallbackColor)));
-        }
-
-        /// <summary>프리팹이 없으면 fallbackColor 8×8 원으로 대체합니다.</summary>
-        private GameObject CreateDot(GameObject prefab, Color fallbackColor)
-        {
-            if (prefab != null)
-                return Instantiate(prefab, _minimapRoot);
-
-            var go = new GameObject("EnemyDot", typeof(RectTransform), typeof(Image));
-            go.transform.SetParent(_minimapRoot, false);
-            go.GetComponent<Image>().color = fallbackColor;
-            go.GetComponent<RectTransform>().sizeDelta = new Vector2(8f, 8f);
-            return go;
-        }
     }
 }
