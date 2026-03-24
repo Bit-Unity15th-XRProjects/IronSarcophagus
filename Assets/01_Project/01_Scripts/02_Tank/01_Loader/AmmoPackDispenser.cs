@@ -74,6 +74,9 @@ public class AmmoPackDispenser : NetworkBehaviour
 
     private void Awake()
     {
+        // AmmoPack과 동일한 이유로 NGO 부모 계층 검사 비활성화
+        GetComponent<NetworkObject>().AutoObjectParentSync = false;
+
         _rackInteractable = GetComponent<UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable>();
 
         // 랙 자체는 고정 오브젝트 — 손을 따라 움직이지 않도록 설정

@@ -82,6 +82,12 @@ public class AmmoPack : NetworkBehaviour
     // Awake() : NetworkBehaviour에서도 동일하게 컴포넌트 참조 초기화에 사용합니다.
     private void Awake()
     {
+        // XRI가 grab/release 시 transform.SetParent를 호출하는데,
+        // 부모가 NetworkObject가 아니면 NGO가 InvalidParentException을 던집니다.
+        // AutoObjectParentSync = false 로 NGO의 부모 계층 검사를 비활성화합니다.
+        // (위치 동기화는 NetworkTransform이 담당하므로 gameplay에는 영향 없음)
+        GetComponent<NetworkObject>().AutoObjectParentSync = false;
+
         GrabInteractable = GetComponent<UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable>();
 
         // XRI 이벤트는 로컬에서 발생 — 상태 변경은 Rpc를 통해 서버로 전달합니다.
@@ -97,30 +103,19 @@ public class AmmoPack : NetworkBehaviour
         if (IsServer)
             _netCurrentRounds.Value = _totalRounds;
 
-        _netIsLoaded.OnValueChanged      += OnLoadedStateChanged;
         _netCurrentRounds.OnValueChanged += OnRoundsValueChanged;
-
-        // 스폰 시점의 초기값으로 Grab 가능 여부 동기화
-        OnLoadedStateChanged(default, _netIsLoaded.Value);
     }
 
     // OnNetworkDespawn() : 네트워크에서 해제될 때 구독을 정리합니다.
     public override void OnNetworkDespawn()
     {
-        _netIsLoaded.OnValueChanged      -= OnLoadedStateChanged;
         _netCurrentRounds.OnValueChanged -= OnRoundsValueChanged;
         OnRoundsChanged = null; // Despawn이 selectExited보다 먼저 오는 경우 BarrelLoader 구독 누락 방지
     }
 
-    private void OnRoundsValueChanged(int prev, int current)
+    private void OnRoundsValueChanged(int _, int current)
     {
         OnRoundsChanged?.Invoke(current, _totalRounds);
-    }
-
-    private void OnLoadedStateChanged(bool prev, bool current)
-    {
-        // 장전 완료 시 Grab을 잠그고, 취소 시 다시 활성화합니다.
-        GrabInteractable.enabled = !current;
     }
 
     private void OnReleased(SelectExitEventArgs args)

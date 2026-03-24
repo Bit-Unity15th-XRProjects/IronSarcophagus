@@ -25,7 +25,6 @@ namespace IronSarcophagus.Tank.Gunner
         [Header("참조")]
         [SerializeField] private AimController _aimController;
         [SerializeField] private BallisticCalc _ballisticCalc;
-        [SerializeField] private BarrelLoader  _barrelLoader;
 
         [Header("발사체 연출")]
         [SerializeField] private ProjectileType _projectileType = ProjectileType.PlayerShell;
@@ -61,12 +60,10 @@ namespace IronSarcophagus.Tank.Gunner
         {
             if (!_aimController.IsLoaded) return;
 
-
             // 포구 화염 VFX (미구현)
             //_muzzleFlashVFX?.Play();
 
             SpawnVisualProjectile();
-            _barrelLoader?.NotifyFired();
 
             // 착탄 지점이 없으면 (허공 발사) 연출만 하고 판정 없음
             if (!_ballisticCalc.TryGetImpactData(
