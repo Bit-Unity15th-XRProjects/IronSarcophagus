@@ -106,7 +106,7 @@ namespace IronSarcophagus.Tank
         /// <summary>현재 이동 속도 (m/s). 양수=전진, 음수=후진. DriverHUDController 폴링용.</summary>
         public float CurrentSpeed => _currentSpeed;
         /// <summary>최대 이동 속도 (m/s). 속도 게이지 비율 계산용.</summary>
-        public float MaxSpeed     => moveSpeed;
+        public float MaxSpeed     => _moveSpeed;
 
         // ─── 생애주기 ─────────────────────────────────────────
         public override void OnNetworkSpawn()
