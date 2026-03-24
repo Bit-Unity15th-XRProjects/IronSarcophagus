@@ -10,6 +10,10 @@ TagManager:
   - PlayerHand
   - Destroyer
   - Enemy
+  - Enemy_Infantry
+  - Enemy_LightVehicle
+  - Enemy_Tank
+  - Enemy_AntiTank
   layers:
   - Default
   - TransparentFX
