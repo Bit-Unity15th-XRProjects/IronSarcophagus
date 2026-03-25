@@ -228,6 +228,7 @@ GameObject:
   - component: {fileID: 2790158126598861704}
   - component: {fileID: 7580247344324417799}
   - component: {fileID: 6587985017426660498}
+  - component: {fileID: 2213540342412943819}
   m_Layer: 5
   m_Name: Canvas - SharedHUD
   m_TagString: Untagged
@@ -278,7 +279,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 10
   m_TargetDisplay: 0
 --- !u!114 &2790158126598861704
 MonoBehaviour:
@@ -338,16 +339,16 @@ MonoBehaviour:
   _damageStatusPanel: {fileID: 8382701503530952911}
   _partDamageUIs:
   - part: 32
-    icon: {fileID: 3605073626465892220}
+    icon: {fileID: 1577088310815797481}
     repairIndicator: {fileID: 5521129890359520076}
   - part: 4
     icon: {fileID: 1472547070634486493}
     repairIndicator: {fileID: 7325249359840827016}
   - part: 8
-    icon: {fileID: 3605073626465892220}
+    icon: {fileID: 351698111729990114}
     repairIndicator: {fileID: 466306891194408659}
   - part: 16
-    icon: {fileID: 3605073626465892220}
+    icon: {fileID: 3912435839539912017}
     repairIndicator: {fileID: 1995516451346556129}
   - part: 2
     icon: {fileID: 3605073626465892220}
@@ -405,6 +406,22 @@ MonoBehaviour:
   _colorSeatEmpty: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   _colorSeatLocal: {r: 0.2, g: 0.8, b: 0.2, a: 1}
   _colorSeatOther: {r: 0.9019608, g: 0.849706, b: 0.19999999, a: 1}
+--- !u!114 &2213540342412943819
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 334813918877863631}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80305afaaa9ac23408c0f4724d764dae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: IronSarcophagus.UI::IronSarcophagus.UI.HUDFollower
+  _followDistance: 0.6
+  _heightOffset: -0.1
+  _followSpeed: 6
+  _rotateSpeed: 6
 --- !u!1 &466306891194408659
 GameObject:
   m_ObjectHideFlags: 0
