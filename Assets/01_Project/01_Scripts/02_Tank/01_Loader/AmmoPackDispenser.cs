@@ -114,14 +114,18 @@ public class AmmoPackDispenser : NetworkBehaviour
 
     private void OnDispenserGrabbed(SelectEnterEventArgs args)
     {
+        Debug.Log($"[AmmoDispenser] OnDispenserGrabbed: IsReady={_netIsReady.Value}, interactor={args.interactorObject}");
+
         if (!_netIsReady.Value)
         {
+            Debug.LogWarning("[AmmoDispenser] OnDispenserGrabbed: 준비 안 됨 — 랙 Grab 해제");
             StartCoroutine(ReleaseNextFrame(args.interactorObject));
             return;
         }
 
         _pendingInteractor = args.interactorObject;
         RequestPackRpc();
+        Debug.Log("[AmmoDispenser] RequestPackRpc 호출");
     }
 
     [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
@@ -153,27 +157,56 @@ public class AmmoPackDispenser : NetworkBehaviour
         var interactor = _pendingInteractor;
         _pendingInteractor = null;
 
+        Debug.Log($"[AmmoDispenser] ReceivePackRpc: shellId={shellNetworkObjectId}");
+
         if (shellNetworkObjectId == ulong.MaxValue)
         {
-            // 포탄 없음 — 랙 Grab을 즉시 해제합니다.
+            Debug.LogWarning("[AmmoDispenser] ReceivePackRpc: 포탄 없음 — 랙 Grab 해제");
             StartCoroutine(ReleaseNextFrame(interactor));
             return;
         }
 
-        // NetworkObjectId로 스폰된 포탄 오브젝트를 찾습니다.
-        if (!NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(shellNetworkObjectId, out var shellNetObj))
+        StartCoroutine(WaitForSpawnAndTransfer(shellNetworkObjectId, interactor));
+    }
+
+    // 스폰 메시지가 RPC보다 늦게 처리되는 경우를 대비해 최대 _spawnWaitFrames 프레임 대기 후 재시도합니다.
+    private const int k_spawnWaitFrames = 10;
+
+    private IEnumerator WaitForSpawnAndTransfer(
+        ulong shellNetworkObjectId,
+        UnityEngine.XR.Interaction.Toolkit.Interactors.IXRSelectInteractor interactor)
+    {
+        int waited = 0;
+        NetworkObject shellNetObj = null;
+
+        while (waited < k_spawnWaitFrames)
         {
+            if (NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(shellNetworkObjectId, out shellNetObj))
+            {
+                Debug.Log($"[AmmoDispenser] 스폰 오브젝트 발견 (waited={waited}프레임)");
+                break;
+            }
+            waited++;
+            Debug.Log($"[AmmoDispenser] 스폰 대기 중... ({waited}/{k_spawnWaitFrames})");
+            yield return null;
+        }
+
+        if (shellNetObj == null)
+        {
+            Debug.LogWarning($"[AmmoDispenser] WaitForSpawnAndTransfer: {k_spawnWaitFrames}프레임 내 스폰 오브젝트 미발견 — 랙 Grab 해제");
             StartCoroutine(ReleaseNextFrame(interactor));
-            return;
+            yield break;
         }
 
         AmmoPack shell = shellNetObj.GetComponent<AmmoPack>();
         if (shell == null)
         {
+            Debug.LogWarning("[AmmoDispenser] WaitForSpawnAndTransfer: AmmoPack 컴포넌트 없음 — 랙 Grab 해제");
             StartCoroutine(ReleaseNextFrame(interactor));
-            return;
+            yield break;
         }
 
+        Debug.Log("[AmmoDispenser] TransferGrab 시작");
         StartCoroutine(TransferGrab(interactor, shell));
     }
 
@@ -225,11 +258,20 @@ public class AmmoPackDispenser : NetworkBehaviour
         // 이벤트 콜백 도중 SelectExit를 바로 호출하면 XRI 내부 스택이 충돌하므로 한 프레임 뒤로 미룹니다.
         yield return null;
 
+        if (_interactionManager == null)
+        {
+            Debug.LogError("[AmmoDispenser] TransferGrab: _interactionManager가 null — XRInteractionManager를 찾지 못함");
+            yield break;
+        }
+
+        Debug.Log($"[AmmoDispenser] TransferGrab: SelectExit 랙, SelectEnter 포탄({shell.name})");
         _interactionManager.SelectExit(interactor, _rackInteractable);
 
         var shellGrab = shell.GrabInteractable;
         if (shellGrab != null)
             _interactionManager.SelectEnter(interactor, shellGrab);
+        else
+            Debug.LogWarning("[AmmoDispenser] TransferGrab: shell.GrabInteractable이 null — 포탄 Grab 전달 실패");
     }
 
     private IEnumerator Refill()
