@@ -193,7 +193,12 @@ namespace IronSarcophagus.Network
         /// </summary>
         public void RequestBoard(StationRole role)
         {
-            if (LocalRole == role) return;
+            if (LocalRole == role)
+            {
+                Debug.Log($"[RoleSync] RequestBoard: {role} 는 이미 현재 역할 — 무시");
+                return;
+            }
+            Debug.Log($"[RoleSync] RequestBoard: role={role}, localClientId={NetworkManager.Singleton.LocalClientId} → ServerRpc 전송");
             RequestBoardServerRpc(role, NetworkManager.Singleton.LocalClientId);
         }
 
@@ -231,9 +236,10 @@ namespace IronSarcophagus.Network
         // Server RPC
         // ─────────────────────────────────────────
 
-        [Rpc(SendTo.Server)]
+        [Rpc(SendTo.Server, RequireOwnership = false)]
         void RequestBoardServerRpc(StationRole role, ulong clientId)
         {
+            Debug.Log($"[RoleSync] RequestBoardServerRpc 수신: role={role}, clientId={clientId}");
             if (!IsEmptyOnServer(role))
             {
                 Debug.LogWarning($"[RoleSync] Station {role} is already occupied.");
@@ -242,9 +248,10 @@ namespace IronSarcophagus.Network
 
             LeaveCurrentStationOnServer(clientId);
             SetOccupantOnServer(role, clientId);
+            Debug.Log($"[RoleSync] RequestBoardServerRpc 완료: role={role}, clientId={clientId} 탑승 처리됨");
         }
 
-        [Rpc(SendTo.Server)]
+        [Rpc(SendTo.Server, RequireOwnership = false)]
         void RequestLeaveServerRpc(StationRole role, ulong clientId)
         {
             if (GetOccupantOnServer(role) == clientId)

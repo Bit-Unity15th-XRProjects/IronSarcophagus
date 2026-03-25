@@ -114,10 +114,22 @@ namespace IronSarcophagus.Tank.Gunner
         // ─── 삽입 ─────────────────────────────────────────────────
         private void OnAmmoInserted(SelectEnterEventArgs args)
         {
+            var localRole = RoleSync.Instance?.LocalRole;
+            Debug.Log($"[BarrelLoader] OnAmmoInserted: localRole={localRole}, IsServer={IsServer}");
+
             // Loader 역할인 플레이어만 장전 가능
-            if (RoleSync.Instance == null || RoleSync.Instance.LocalRole != RoleSync.StationRole.Loader) return;
-            if (!args.interactableObject.transform.TryGetComponent<AmmoPack>(out var pack))
+            if (RoleSync.Instance == null || RoleSync.Instance.LocalRole != RoleSync.StationRole.Loader)
+            {
+                Debug.Log("[BarrelLoader] OnAmmoInserted: Loader 역할 아님 — 무시");
                 return;
+            }
+            if (!args.interactableObject.transform.TryGetComponent<AmmoPack>(out var pack))
+            {
+                Debug.LogWarning("[BarrelLoader] OnAmmoInserted: AmmoPack 컴포넌트 없음 — 무시");
+                return;
+            }
+
+            Debug.Log($"[BarrelLoader] OnAmmoInserted: AmmoPack NetworkObjectId={pack.NetworkObjectId} → SetLoadedServerRpc 호출");
 
             // 이미 다른 탄이 구독 중이면 해제 후 교체
             if (_loadedPack != null)
@@ -154,14 +166,21 @@ namespace IronSarcophagus.Tank.Gunner
             SetLoadedServerRpc(false, 0);
         }
 
-        // 소유자가 아닌 클라이언트(장전수)도 호출 가능하도록 Everyone 허용
-        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+        // 소유자가 아닌 클라이언트(장전수)도 호출 가능하도록 RequireOwnership = false
+        [Rpc(SendTo.Server, RequireOwnership = false)]
         private void SetLoadedServerRpc(bool loaded, ulong ammoPackId, RpcParams rpcParams = default)
         {
+            Debug.Log($"[BarrelLoader] SetLoadedServerRpc 수신: loaded={loaded}, ammoPackId={ammoPackId}, senderClientId={rpcParams.Receive.SenderClientId}");
+
             // 서버 검증: Loader 역할 보유자만 허용
-            if (RoleSync.Instance != null &&
-                RoleSync.Instance.GetOccupant(RoleSync.StationRole.Loader) != rpcParams.Receive.SenderClientId)
+            ulong loaderOccupant = RoleSync.Instance != null
+                ? RoleSync.Instance.GetOccupant(RoleSync.StationRole.Loader)
+                : ulong.MaxValue;
+            if (RoleSync.Instance != null && loaderOccupant != rpcParams.Receive.SenderClientId)
+            {
+                Debug.LogWarning($"[BarrelLoader] SetLoadedServerRpc: 권한 없음 — loaderOccupant={loaderOccupant}, sender={rpcParams.Receive.SenderClientId}");
                 return;
+            }
 
             // 이미 장전된 상태에서 중복 장전 요청 무시
             if (loaded && _netIsLoaded.Value) return;
@@ -182,9 +201,13 @@ namespace IronSarcophagus.Tank.Gunner
 
             if (_aimController != null)
                 _aimController.IsLoaded = loaded;
+            else
+                Debug.LogWarning("[BarrelLoader] SetLoadedServerRpc: _aimController is null — IsLoaded 미설정");
 
             if (_ballisticCalc != null)
                 _ballisticCalc.SetAmmoData(loaded && _loadedPack != null ? _loadedPack.AmmoData : null);
+
+            Debug.Log($"[BarrelLoader] SetLoadedServerRpc 완료: _netIsLoaded={_netIsLoaded.Value}, AimController.IsLoaded={_aimController?.IsLoaded}");
         }
 
         /// <summary>

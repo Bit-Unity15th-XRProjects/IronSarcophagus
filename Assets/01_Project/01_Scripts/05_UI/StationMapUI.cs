@@ -129,18 +129,28 @@ namespace IronSarcophagus.UI
 
         void OnSlotClicked(RoleSync.StationRole role)
         {
-            if (RoleSync.Instance == null) return;
+            Debug.Log($"[StationMapUI] OnSlotClicked: role={role}, localClientId={Unity.Netcode.NetworkManager.Singleton?.LocalClientId}");
 
-            // 이미 내 자리이면 무시
-            if (RoleSync.Instance.IsOccupiedByLocalPlayer(role)) return;
+            if (RoleSync.Instance == null)
+            {
+                Debug.LogWarning("[StationMapUI] OnSlotClicked: RoleSync.Instance is null — 무시");
+                return;
+            }
 
-            // 점유중이면 무시
-            if (!RoleSync.Instance.IsEmpty(role)) return;
+            if (RoleSync.Instance.IsOccupiedByLocalPlayer(role))
+            {
+                Debug.Log($"[StationMapUI] OnSlotClicked: {role} 는 이미 내 자리 — 무시");
+                return;
+            }
 
-            // 텔레포트
+            if (!RoleSync.Instance.IsEmpty(role))
+            {
+                Debug.Log($"[StationMapUI] OnSlotClicked: {role} 는 점유중 — 무시");
+                return;
+            }
+
+            Debug.Log($"[StationMapUI] OnSlotClicked: {role} 자리 탑승 요청");
             TeleportToSeat(role);
-
-            // 역할 전환 요청
             RoleSync.Instance.RequestBoard(role);
         }
 
@@ -179,6 +189,7 @@ namespace IronSarcophagus.UI
             if (RoleSync.Instance == null) return false;
             RoleSync.Instance.OnStationOccupancyChanged += OnOccupancyChanged;
             _roleSyncSubscribed = true;
+            Debug.Log("[StationMapUI] RoleSync 구독 완료, 슬롯 초기화");
             RefreshAllSlots();
             return true;
         }
@@ -208,6 +219,8 @@ namespace IronSarcophagus.UI
             bool isEmpty = RoleSync.Instance.IsEmpty(role);
             bool isMine  = RoleSync.Instance.IsOccupiedByLocalPlayer(role);
 
+            Debug.Log($"[StationMapUI] RefreshSlot: role={role}, isEmpty={isEmpty}, isMine={isMine}, button.interactable→{isEmpty}");
+
             // 인디케이터 색상
             if (slot.statusIndicator != null)
             {
@@ -217,7 +230,8 @@ namespace IronSarcophagus.UI
             }
 
             // 버튼 인터랙션: 빈 자리만 클릭 가능
-            slot.button.interactable = isEmpty;
+            if (slot.button != null)
+                slot.button.interactable = isEmpty;
         }
     }
 }

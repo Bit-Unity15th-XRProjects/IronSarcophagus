@@ -17,6 +17,11 @@ namespace IronSarcophagus.Systems
 
         private async void Start()
         {
+            // Boot 씬 보존: NGO 기본값(Single)은 클라이언트 접속 시 모든 씬을 언로드하므로
+            // Additive로 변경해 Boot 씬을 유지하고 SynchronizeNetworkObjectScene 오류를 방지
+            NetworkManager.Singleton.OnClientStarted += SetAdditiveSceneSync;
+            NetworkManager.Singleton.OnServerStarted += SetAdditiveSceneSync;
+
             if (UnityServices.State == ServicesInitializationState.Uninitialized)
             {
                 try
@@ -30,6 +35,13 @@ namespace IronSarcophagus.Systems
             }
 
             StartCoroutine(Workflow());
+        }
+
+        // Host에서만 설정하면 NGO가 Synchronize 이벤트에 담아 클라이언트에 자동 전파
+        private void SetAdditiveSceneSync()
+        {
+            if (NetworkManager.Singleton.IsServer)
+                NetworkManager.Singleton.SceneManager.SetClientSynchronizationMode(LoadSceneMode.Additive);
         }
 
         IEnumerator Workflow()
