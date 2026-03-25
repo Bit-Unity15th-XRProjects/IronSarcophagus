@@ -452,6 +452,76 @@ PrefabInstance:
       propertyPath: _handleInteractable
       value: 
       objectReference: {fileID: 601710004}
+    - target: {fileID: 7472773688152420694, guid: 541123dd7bcb45d4eadcc7de4849ab20,
+        type: 3}
+      propertyPath: onDriveStarted.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7472773688152420694, guid: 541123dd7bcb45d4eadcc7de4849ab20,
+        type: 3}
+      propertyPath: onDriveStopped.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7472773688152420694, guid: 541123dd7bcb45d4eadcc7de4849ab20,
+        type: 3}
+      propertyPath: onDriveStarted.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7472773688152420694, guid: 541123dd7bcb45d4eadcc7de4849ab20,
+        type: 3}
+      propertyPath: onDriveStopped.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7472773688152420694, guid: 541123dd7bcb45d4eadcc7de4849ab20,
+        type: 3}
+      propertyPath: onDriveStarted.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 1393383776}
+    - target: {fileID: 7472773688152420694, guid: 541123dd7bcb45d4eadcc7de4849ab20,
+        type: 3}
+      propertyPath: onDriveStopped.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 1393383776}
+    - target: {fileID: 7472773688152420694, guid: 541123dd7bcb45d4eadcc7de4849ab20,
+        type: 3}
+      propertyPath: onDriveStarted.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7472773688152420694, guid: 541123dd7bcb45d4eadcc7de4849ab20,
+        type: 3}
+      propertyPath: onDriveStopped.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7472773688152420694, guid: 541123dd7bcb45d4eadcc7de4849ab20,
+        type: 3}
+      propertyPath: onDriveStarted.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: Show
+      objectReference: {fileID: 0}
+    - target: {fileID: 7472773688152420694, guid: 541123dd7bcb45d4eadcc7de4849ab20,
+        type: 3}
+      propertyPath: onDriveStopped.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: Hide
+      objectReference: {fileID: 0}
+    - target: {fileID: 7472773688152420694, guid: 541123dd7bcb45d4eadcc7de4849ab20,
+        type: 3}
+      propertyPath: onDriveStarted.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: IronSarcophagus.Tank.UI.DriverHUDController, IronSarcophagus.UI
+      objectReference: {fileID: 0}
+    - target: {fileID: 7472773688152420694, guid: 541123dd7bcb45d4eadcc7de4849ab20,
+        type: 3}
+      propertyPath: onDriveStopped.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: IronSarcophagus.Tank.UI.DriverHUDController, IronSarcophagus.UI
+      objectReference: {fileID: 0}
+    - target: {fileID: 7472773688152420694, guid: 541123dd7bcb45d4eadcc7de4849ab20,
+        type: 3}
+      propertyPath: onDriveStarted.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
+    - target: {fileID: 7472773688152420694, guid: 541123dd7bcb45d4eadcc7de4849ab20,
+        type: 3}
+      propertyPath: onDriveStopped.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2891,6 +2961,36 @@ PrefabInstance:
       propertyPath: m_Name
       value: Canvas - SharedHUD
       objectReference: {fileID: 0}
+    - target: {fileID: 2102204062170103691, guid: 69bdf76000744bb45a4d3c95ddbd1d8b,
+        type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2102204062170103691, guid: 69bdf76000744bb45a4d3c95ddbd1d8b,
+        type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2102204062170103691, guid: 69bdf76000744bb45a4d3c95ddbd1d8b,
+        type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2102204062170103691, guid: 69bdf76000744bb45a4d3c95ddbd1d8b,
+        type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2102204062170103691, guid: 69bdf76000744bb45a4d3c95ddbd1d8b,
+        type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2102204062170103691, guid: 69bdf76000744bb45a4d3c95ddbd1d8b,
+        type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2213540342412943819, guid: 69bdf76000744bb45a4d3c95ddbd1d8b,
         type: 3}
       propertyPath: _followSpeed
@@ -2905,6 +3005,11 @@ PrefabInstance:
         type: 3}
       propertyPath: _heightOffset
       value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2213540342412943819, guid: 69bdf76000744bb45a4d3c95ddbd1d8b,
+        type: 3}
+      propertyPath: _instantFollow
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2616286175979777373, guid: 69bdf76000744bb45a4d3c95ddbd1d8b,
         type: 3}
@@ -3006,6 +3111,36 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6401863056292430274, guid: 69bdf76000744bb45a4d3c95ddbd1d8b,
+        type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6401863056292430274, guid: 69bdf76000744bb45a4d3c95ddbd1d8b,
+        type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6401863056292430274, guid: 69bdf76000744bb45a4d3c95ddbd1d8b,
+        type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6401863056292430274, guid: 69bdf76000744bb45a4d3c95ddbd1d8b,
+        type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6401863056292430274, guid: 69bdf76000744bb45a4d3c95ddbd1d8b,
+        type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6401863056292430274, guid: 69bdf76000744bb45a4d3c95ddbd1d8b,
+        type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6587985017426660498, guid: 69bdf76000744bb45a4d3c95ddbd1d8b,
         type: 3}
       propertyPath: _tankBodyTf
@@ -3021,6 +3156,66 @@ PrefabInstance:
       propertyPath: _aimController
       value: 
       objectReference: {fileID: 261543813}
+    - target: {fileID: 6892808551784539102, guid: 69bdf76000744bb45a4d3c95ddbd1d8b,
+        type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6892808551784539102, guid: 69bdf76000744bb45a4d3c95ddbd1d8b,
+        type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6892808551784539102, guid: 69bdf76000744bb45a4d3c95ddbd1d8b,
+        type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6892808551784539102, guid: 69bdf76000744bb45a4d3c95ddbd1d8b,
+        type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6892808551784539102, guid: 69bdf76000744bb45a4d3c95ddbd1d8b,
+        type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6892808551784539102, guid: 69bdf76000744bb45a4d3c95ddbd1d8b,
+        type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8426247881190352304, guid: 69bdf76000744bb45a4d3c95ddbd1d8b,
+        type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8426247881190352304, guid: 69bdf76000744bb45a4d3c95ddbd1d8b,
+        type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8426247881190352304, guid: 69bdf76000744bb45a4d3c95ddbd1d8b,
+        type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8426247881190352304, guid: 69bdf76000744bb45a4d3c95ddbd1d8b,
+        type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8426247881190352304, guid: 69bdf76000744bb45a4d3c95ddbd1d8b,
+        type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8426247881190352304, guid: 69bdf76000744bb45a4d3c95ddbd1d8b,
+        type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -4919,8 +5114,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: IronSarcophagus.UI::IronSarcophagus.UI.HUDFollower
   _followDistance: 0.6
   _heightOffset: 0.1
+  _instantFollow: 1
   _followSpeed: 60
   _rotateSpeed: 60
+--- !u!114 &1393383776 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4899510468553612349, guid: d1eb3adc43c05814db2389f34fd80e48,
+    type: 3}
+  m_PrefabInstance: {fileID: 1393383773}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1393383774}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 515a30406a06ad04c9fe9849306f5221, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: IronSarcophagus.UI::IronSarcophagus.Tank.UI.DriverHUDController
 --- !u!1 &1406699003
 GameObject:
   m_ObjectHideFlags: 0
