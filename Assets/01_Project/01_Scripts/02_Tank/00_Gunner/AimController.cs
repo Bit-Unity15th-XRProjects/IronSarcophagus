@@ -116,6 +116,9 @@ namespace IronSarcophagus.Tank.Gunner
         private XROrigin _cachedOrigin; // Grab 시 찾은 XROrigin 캐시 (이후 재탐색 실패 대비)
 #if UNITY_EDITOR
         private bool _editorIsLoaded; // NGO 미실행 시 IsLoaded 대용
+        [Header("Debug (Editor Only)")]
+        [SerializeField] private BallisticCalc _debugBallisticCalc;
+        [SerializeField] private AmmoData      _debugAmmoData;
 #endif
 
         // ─────────────────────────────────────────────────
@@ -247,7 +250,11 @@ namespace IronSarcophagus.Tank.Gunner
             {
                 // L: 장전 상태 토글 (NGO 미실행 시 _editorIsLoaded 사용)
                 if (kb.lKey.wasPressedThisFrame)
+                {
                     IsLoaded = !IsLoaded;
+                    if (_debugBallisticCalc != null)
+                        _debugBallisticCalc.SetAmmoData(IsLoaded ? _debugAmmoData : null);
+                }
 
                 // 스페이스: 강제 발사 (NGO 없이 직접 이벤트 발행 — IsOwner/Rpc 경로 우회)
                 // NetworkVariable 쓰기보다 먼저 체크해야 NGO 미실행 시 예외로 중단되지 않음

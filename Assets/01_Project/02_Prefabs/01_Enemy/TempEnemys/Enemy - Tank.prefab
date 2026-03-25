@@ -861,6 +861,7 @@ GameObject:
   - component: {fileID: 5629577300316567555}
   - component: {fileID: 1028133218602204531}
   - component: {fileID: -4272975764459026489}
+  - component: {fileID: 6622693818724032623}
   m_Layer: 8
   m_Name: Enemy - Tank
   m_TagString: Enemy_Tank
@@ -897,7 +898,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 4260663610
+  GlobalObjectIdHash: 830729305
   InScenePlacedSourceGlobalObjectIdHash: 4238294704
   DeferredDespawnTick: 0
   Ownership: 1
@@ -1015,6 +1016,24 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 80
   m_CollisionDetection: 0
+--- !u!114 &6622693818724032623
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5724111681583870622}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d28d7c292debc245879a87e31b63797, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: IronSarcophagus.Enemy::IronSarcophagus.Enemy.EnemyDeathHandler
+  ShowTopMostFoldoutHeaderGroup: 1
+  _animator: {fileID: 0}
+  _deathTrigger: Death
+  _deathVFXPrefab: {fileID: 0}
+  _despawnAfterDeath: 1
+  _despawnDelay: 3
 --- !u!1 &6631215629401865811
 GameObject:
   m_ObjectHideFlags: 0
