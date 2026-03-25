@@ -89,6 +89,9 @@ namespace IronSarcophagus.Enemy
             // NGO 실행 중일 때만 서버 권한 체크. 에디터 단독 테스트(IsSpawned=false)는 통과.
             if (IsSpawned && !IsServer) return;
             _currentHP = Mathf.Max(0f, _currentHP - info.BaseDamage);
+#if UNITY_EDITOR
+            Debug.Log($"[EnemyBase] {name} 피격 — 데미지 {info.BaseDamage} / HP {_currentHP:F0}/{_maxHP:F0}");
+#endif
             if (_currentHP <= 0f)
                 Die();
         }

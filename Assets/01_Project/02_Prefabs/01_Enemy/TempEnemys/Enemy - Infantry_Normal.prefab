@@ -127,6 +127,7 @@ GameObject:
   - component: {fileID: 3946536842540401708}
   - component: {fileID: 5236193631638617553}
   - component: {fileID: 3458594925196596866}
+  - component: {fileID: 3037544967593513963}
   m_Layer: 8
   m_Name: Enemy - Infantry_Normal
   m_TagString: Enemy_Infantry
@@ -253,3 +254,21 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 80
   m_CollisionDetection: 0
+--- !u!114 &3037544967593513963
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7697242283873621800}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d28d7c292debc245879a87e31b63797, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: IronSarcophagus.Enemy::IronSarcophagus.Enemy.EnemyDeathHandler
+  ShowTopMostFoldoutHeaderGroup: 1
+  _animator: {fileID: 0}
+  _deathTrigger: Death
+  _deathVFXPrefab: {fileID: 0}
+  _despawnAfterDeath: 1
+  _despawnDelay: 3

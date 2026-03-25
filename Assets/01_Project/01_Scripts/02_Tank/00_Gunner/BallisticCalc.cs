@@ -147,7 +147,15 @@ namespace IronSarcophagus.Tank.Gunner
             impactPoint = Vector3.zero;
             hitNormal   = Vector3.up;
 
+#if UNITY_EDITOR
+            if (_currentAmmo == null)
+            {
+                UnityEngine.Debug.Log("[BallisticCalc] _currentAmmo == null — BarrelLoader.SetAmmoData() 미호출 또는 탄 미장전");
+                return false;
+            }
+#else
             if (_currentAmmo == null) return false;
+#endif
 
             const int maxSteps = 50;
             float     dt       = GameConst.Ballistic.TrajectoryTimeStep;
@@ -171,6 +179,9 @@ namespace IronSarcophagus.Tank.Gunner
                 pos     = nextPos;
             }
 
+#if UNITY_EDITOR
+            UnityEngine.Debug.Log($"[BallisticCalc] {maxSteps}스텝 ({maxSteps * dt:F1}초) 내 착탄 없음 — 탄속: {_currentAmmo.MuzzleVelocity} m/s / 포구방향: {muzzleDir}");
+#endif
             return false;
         }
     }

@@ -58,7 +58,13 @@ namespace IronSarcophagus.Tank.Gunner
 
         private void HandleFireRequested()
         {
-            if (!_aimController.IsLoaded) return;
+            if (!_aimController.IsLoaded)
+            {
+#if UNITY_EDITOR
+                Debug.Log("[FireSystem] 발사 요청 — 미장전 상태로 무시됨");
+#endif
+                return;
+            }
 
             // 포구 화염 VFX (미구현)
             //_muzzleFlashVFX?.Play();
@@ -71,7 +77,15 @@ namespace IronSarcophagus.Tank.Gunner
                     _muzzleTransform.forward,
                     out Vector3 impactPoint,
                     out Vector3 hitNormal))
+            {
+#if UNITY_EDITOR
+                Debug.Log("[FireSystem] TryGetImpactData 실패 — 착탄 지점 없음 (허공)");
+#endif
                 return;
+            }
+#if UNITY_EDITOR
+            Debug.Log($"[FireSystem] 착탄 지점: {impactPoint}");
+#endif
 
             float tof = _ballisticCalc.CalculateTimeOfFlight(
                 _muzzleTransform.position, impactPoint);

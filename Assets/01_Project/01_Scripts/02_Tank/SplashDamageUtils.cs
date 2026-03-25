@@ -54,9 +54,18 @@ namespace IronSarcophagus.Tank
             if (directTarget != null)
             {
                 info.HitPart = directPart;
+#if UNITY_EDITOR
+                Debug.Log($"[SplashDamage] 직격 대상: {(directTarget as UnityEngine.Component)?.name} / 부위: {directPart} / 데미지: {info.BaseDamage}");
+#endif
                 directTarget.TakeDamage(info);
                 damaged.Add(directTarget);
             }
+#if UNITY_EDITOR
+            else
+            {
+                Debug.Log($"[SplashDamage] 직격 대상 없음 — OverlapSphere 내 IDamageable 탐색 실패 (착탄: {info.HitPoint})");
+            }
+#endif
 
             // ── 2단계: 스플래시 ──────────────────────────────────
             if (info.BlastRadius <= 0f) return;

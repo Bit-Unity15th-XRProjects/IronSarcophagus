@@ -207,5 +207,35 @@ namespace IronSarcophagus.Systems
         {
             State = GameState.Connected;
         }
+
+        /// <summary>
+        /// 03_Game 씬을 언로드 후 재로드한다. Host만 호출 가능.
+        /// 비-Host 클라이언트는 NGO SceneManager를 통해 자동으로 동기화된다.
+        /// </summary>
+        public void RestartGame()
+        {
+            if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsHost) return;
+            StartCoroutine(RestartRoutine());
+        }
+
+        private IEnumerator RestartRoutine()
+        {
+            if (_activeScene.IsValid() && _activeScene.isLoaded)
+                NetworkManager.Singleton.SceneManager.UnloadScene(_activeScene);
+
+            yield return new WaitUntil(() => !SceneManager.GetSceneByName("03_Game").isLoaded);
+
+            NetworkManager.Singleton.SceneManager.LoadScene("03_Game", LoadSceneMode.Additive);
+            State = GameState.InGameInitializing;
+        }
+
+        /// <summary>
+        /// 로컬 클라이언트가 세션을 나가 타이틀로 돌아간다.
+        /// SessionBlackboard를 null로 설정하면 Workflow의 InGamePlaying 분기가 자동 처리한다.
+        /// </summary>
+        public void ReturnToTitle()
+        {
+            SessionBlackboard.CurrentSession = null;
+        }
     }
 }

@@ -10,8 +10,8 @@ namespace IronSarcophagus.Tank
     /// NetworkBehaviour로 서버 권한으로 동기화된다.
     ///
     /// 부위별 특성:
-    ///   - Hull   : 최고 내구도. 전방/측면/후방 방향별 장갑. HP 0 → 전차 파괴 (Critical)
-    ///   - Turret : 전방/측면/후방 방향별 장갑. HP 0 → 전차 파괴 (Critical)
+    ///   - Hull     : 최고 내구도. 전방/측면/후방 방향별 장갑. HP 0 → 전차 파괴 (Critical)
+    ///   - Turret   : 전방/측면/후방 방향별 장갑. HP 0 → 조준 불가. Hull·Barrel에 전이 데미지
     ///   - AmmoRack : 탄약고. HP 0 → 유폭으로 전차 파괴 (Critical). 파손 시 장전 불가
     ///   - Engine : 기능 상실 (이동 불가). 게임 오버 아님
     ///   - Barrel : 기능 상실 (조준 불가). 게임 오버 아님
@@ -28,7 +28,7 @@ namespace IronSarcophagus.Tank
     public class TankStatus : NetworkBehaviour, IDamageable
     {
         // ─── Critical 부위 정의 ───────────────────────────────────
-        private const TankPart CriticalParts = TankPart.Hull | TankPart.Turret | TankPart.AmmoRack;
+        private const TankPart CriticalParts = TankPart.Hull | TankPart.AmmoRack;
 
         // ─── 설정값 ──────────────────────────────────────────────
         [Header("Part HP")]
@@ -43,6 +43,16 @@ namespace IronSarcophagus.Tank
 
         [Header("Turret 장갑 (mm)")]
         [SerializeField] private ArmorProfile _turretArmor = new ArmorProfile { FrontMm = 100f, SideMm = 60f, RearMm = 40f };
+
+        [Header("부위 파괴 데미지 전이")]
+        [Tooltip("Track 파괴 시 Hull 전이 배율 (0~1)")]
+        [SerializeField, Range(0f, 1f)] private float _trackToHullMult   = 0.2f;
+        [Tooltip("Barrel 파괴 시 Turret 전이 배율 (0~1)")]
+        [SerializeField, Range(0f, 1f)] private float _barrelToTurretMult = 0.5f;
+        [Tooltip("Turret 파괴 시 Hull 전이 배율 (0~1)")]
+        [SerializeField, Range(0f, 1f)] private float _turretToHullMult  = 0.3f;
+        [Tooltip("Turret 파괴 시 Barrel 전이 배율 (0~1)")]
+        [SerializeField, Range(0f, 1f)] private float _turretToBarrelMult = 0.4f;
 
         // ─── 네트워크 변수 ────────────────────────────────────────
         private NetworkVariable<TankPart> _breakdown = new NetworkVariable<TankPart>(
@@ -122,6 +132,8 @@ namespace IronSarcophagus.Tank
 
                 if ((targetPart & CriticalParts) != TankPart.None)
                     OnDestroyed?.Invoke();
+                else
+                    ApplySpilloverDamage(targetPart, amount, state);
             }
         }
 
@@ -178,6 +190,43 @@ namespace IronSarcophagus.Tank
                 ? Mathf.Clamp01(Vector3.Dot(-info.ProjectileDir, info.HitNormal))
                 : 1f;
             return info.BaseDamage * cosAngle;
+        }
+
+        /// <summary>
+        /// 부위 파괴 시 인접 부위에 전이 데미지를 적용한다 (서버 전용).
+        /// Track  → Hull
+        /// Barrel → Turret
+        /// Turret → Hull, Barrel
+        /// </summary>
+        private void ApplySpilloverDamage(TankPart destroyedPart, float originalDamage, PartHPState state)
+        {
+            switch (destroyedPart)
+            {
+                case TankPart.Track:
+                    ApplySpillover(ref state, TankPart.Hull,   originalDamage * _trackToHullMult);
+                    break;
+                case TankPart.Barrel:
+                    ApplySpillover(ref state, TankPart.Turret, originalDamage * _barrelToTurretMult);
+                    break;
+                case TankPart.Turret:
+                    ApplySpillover(ref state, TankPart.Hull,   originalDamage * _turretToHullMult);
+                    ApplySpillover(ref state, TankPart.Barrel, originalDamage * _turretToBarrelMult);
+                    break;
+            }
+            _partHP.Value = state;
+        }
+
+        private void ApplySpillover(ref PartHPState state, TankPart target, float damage)
+        {
+            float newHP = Mathf.Max(0f, state.Get(target) - damage);
+            state.Set(target, newHP);
+
+            if (newHP <= 0f)
+            {
+                _breakdown.Value |= target;
+                if ((target & CriticalParts) != TankPart.None)
+                    OnDestroyed?.Invoke();
+            }
         }
 
         private void HandlePartHPChanged(PartHPState previous, PartHPState current)
