@@ -9,14 +9,12 @@
 //    직접 설정하려면 SetCamera(Transform) 호출.
 //
 // [동작]
-//   매 프레임 카메라 정면 (_followDistance)m 앞, (_heightOffset)m 높이에
-//   목표 위치를 계산하고 Lerp로 부드럽게 추적한다.
-//   회전은 항상 카메라를 바라보는 방향으로 유지된다.
+//   매 프레임(LateUpdate) 카메라 정면 (_followDistance)m 앞, (_heightOffset)m 높이에
+//   보간 없이 즉시 이동/회전한다. 차체 이동과 함께 밀리는 현상 방지.
 //
 // [Inspector 설정 권장값]
 //   Follow Distance : 0.6  (눈에서 60cm 앞)
 //   Height Offset   : -0.1 (시선 중앙보다 10cm 아래)
-//   Follow Speed    : 4.0  (자연스럽게 따라오는 속도)
 // ============================================================
 
 using UnityEngine;
@@ -24,7 +22,7 @@ using UnityEngine;
 namespace IronSarcophagus.UI
 {
     /// <summary>
-    /// World Space Canvas를 지정한 카메라 앞에서 부드럽게 따라다니게 한다.
+    /// World Space Canvas를 지정한 카메라 앞에 LateUpdate에서 즉시 배치한다.
     /// LocalHUDManager.Attach() 시 SetCamera()로 카메라 Transform을 전달받는다.
     /// </summary>
     public class HUDFollower : MonoBehaviour
@@ -35,12 +33,6 @@ namespace IronSarcophagus.UI
 
         [Tooltip("시선 중앙 기준 수직 오프셋 (m). 음수 = 아래")]
         [SerializeField] private float _heightOffset = -0.1f;
-
-        [Tooltip("위치 추적 속도. 높을수록 빠르게 따라옴")]
-        [SerializeField] private float _followSpeed = 4f;
-
-        [Tooltip("회전 추적 속도. 높을수록 빠르게 회전")]
-        [SerializeField] private float _rotateSpeed = 6f;
 
         // ─── 내부 ─────────────────────────────────────────────────
         private Transform _cameraTf;
@@ -54,25 +46,18 @@ namespace IronSarcophagus.UI
 
             if (_cameraTf == null) return;
 
-            // 초기 위치를 즉시 카메라 정면으로 배치 (첫 프레임 튀는 현상 방지)
+            // 초기 위치를 즉시 카메라 정면으로 배치
             transform.position = CalcTargetPosition();
             transform.rotation = CalcTargetRotation();
         }
 
         // ─── 생애주기 ─────────────────────────────────────────────
-        private void Update()
+        private void LateUpdate()
         {
             if (_cameraTf == null) return;
 
-            transform.position = Vector3.Lerp(
-                transform.position,
-                CalcTargetPosition(),
-                Time.deltaTime * _followSpeed);
-
-            transform.rotation = Quaternion.Slerp(
-                transform.rotation,
-                CalcTargetRotation(),
-                Time.deltaTime * _rotateSpeed);
+            transform.position = CalcTargetPosition();
+            transform.rotation = CalcTargetRotation();
         }
 
         // ─── 내부 계산 ────────────────────────────────────────────
