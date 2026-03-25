@@ -31,6 +31,7 @@ using IronSarcophagus.Network;
 using Unity.Netcode;
 using Unity.XR.CoreUtils;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace IronSarcophagus.UI
 {
@@ -111,12 +112,8 @@ namespace IronSarcophagus.UI
                     return xr;
             }
 
-#if UNITY_EDITOR
-            // 에디터 단독 테스트: 씬 내 아무 XROrigin
+            // 폴백: 씬 내 아무 XROrigin (클라이언트 1인당 XROrigin은 하나뿐이므로 안전)
             return FindAnyObjectByType<XROrigin>();
-#else
-            return null;
-#endif
         }
 
         // ─── 부착 ─────────────────────────────────────────────────
@@ -128,6 +125,11 @@ namespace IronSarcophagus.UI
         private void Attach(GameObject hud, Transform cameraTf)
         {
             if (hud == null) return;
+
+            // GraphicRaycaster 제거 — HUD 전용 Canvas는 버튼 없음, XR 레이캐스트 차단 방지
+            var raycaster = hud.GetComponent<GraphicRaycaster>();
+            if (raycaster != null)
+                Destroy(raycaster);
 
             // HUDFollower에 카메라 전달 → 초기 위치 즉시 배치 후 매 프레임 추적
             var follower = hud.GetComponent<HUDFollower>();
