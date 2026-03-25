@@ -16,10 +16,14 @@
 //      - LocalClient.PlayerObject 내부 우선
 //      - NetworkObject.IsOwner인 XROrigin 차선
 //      - 에디터 단독 테스트 시 씬 내 아무 XROrigin
-//   3. 탐색 성공 → HUD를 XR Origin 자식으로 부착
-//      - SharedHUD : 즉시 활성화
+//   3. 탐색 성공 → XR Camera Transform을 HUDFollower에 전달
+//      - SharedHUD : 즉시 활성화 후 카메라 앞 플로팅
 //      - DriverHUD : 부착 후 DriverHUDController.Start()가 비활성화
 //                   → TankDriver.onDriveStarted → Show() 시점에 활성화
+//
+// [Canvas 설정]
+//   SharedHUD / DriverHUD Canvas Render Mode → World Space
+//   HUDFollower 컴포넌트를 Canvas 루트에 추가
 // ============================================================
 
 using System.Collections;
@@ -32,11 +36,12 @@ namespace IronSarcophagus.UI
 {
     /// <summary>
     /// 로컬 플레이어의 XR Origin이 씬에 존재하면
-    /// SharedHUD·DriverHUD 캔버스를 그 자식으로 동적 부착한다.
+    /// SharedHUD·DriverHUD의 HUDFollower에 XR Camera Transform을 전달한다.
     ///
     /// 의존 관계:
     ///   - NetworkManager (멀티 환경)
     ///   - XROrigin (Unity.XR.CoreUtils)
+    ///   - HUDFollower (SharedHUD·DriverHUD Canvas 루트에 필수)
     /// </summary>
     public class LocalHUDManager : MonoBehaviour
     {
@@ -77,9 +82,14 @@ namespace IronSarcophagus.UI
                     yield return new WaitForSeconds(_searchInterval);
             }
 
-            // HUD 부착
-            Attach(_sharedHUDRoot, xrOrigin.transform);
-            Attach(_driverHUDRoot,  xrOrigin.transform);
+            // XR Camera Transform 획득 (없으면 XR Origin 루트 사용)
+            Transform cameraTf = xrOrigin.Camera != null
+                ? xrOrigin.Camera.transform
+                : xrOrigin.transform;
+
+            // HUD 플로팅 설정
+            Attach(_sharedHUDRoot, cameraTf);
+            Attach(_driverHUDRoot,  cameraTf);
         }
 
         // ─── 탐색 ─────────────────────────────────────────────────
@@ -110,11 +120,22 @@ namespace IronSarcophagus.UI
         }
 
         // ─── 부착 ─────────────────────────────────────────────────
-        private void Attach(GameObject hud, Transform parent)
+
+        /// <summary>
+        /// HUD를 활성화하고 HUDFollower에 카메라 Transform을 전달한다.
+        /// Canvas는 World Space이므로 SetParent 없이 플로팅으로 동작한다.
+        /// </summary>
+        private void Attach(GameObject hud, Transform cameraTf)
         {
             if (hud == null) return;
 
-            hud.transform.SetParent(parent, false); // 로컬 포지션 유지
+            // HUDFollower에 카메라 전달 → 초기 위치 즉시 배치 후 매 프레임 추적
+            var follower = hud.GetComponent<HUDFollower>();
+            if (follower != null)
+                follower.SetCamera(cameraTf);
+            else
+                Debug.LogWarning($"[LocalHUDManager] {hud.name}에 HUDFollower 컴포넌트가 없습니다.");
+
             hud.SetActive(true);
             // DriverHUD는 DriverHUDController.Start()가 즉시 SetActive(false) 처리
         }
