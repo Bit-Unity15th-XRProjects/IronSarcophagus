@@ -47,6 +47,11 @@ namespace IronSarcophagus.Enemy
         public override void OnNetworkSpawn()
         {
             if (!IsServer) return;
+            if (_enemyBase == null)
+            {
+                Debug.LogError($"[EnemyDeathHandler] {name}: EnemyBase 컴포넌트가 없습니다.");
+                return;
+            }
             _enemyBase.OnDied += HandleDied;
         }
 

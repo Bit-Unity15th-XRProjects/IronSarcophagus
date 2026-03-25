@@ -98,7 +98,7 @@ namespace IronSarcophagus.Enemy
 
         protected virtual void Die()
         {
-            _agent.isStopped = true;
+            if (_agent != null) _agent.isStopped = true;
             OnDied?.Invoke();
             // NetworkObject 제거는 WaveManager 또는 외부에서 담당
         }

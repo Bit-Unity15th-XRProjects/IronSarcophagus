@@ -35,6 +35,7 @@ namespace IronSarcophagus.UI
 
         public override void OnNetworkDespawn()
         {
+            if (!IsServer) return;
             if (_tankStatus != null)
                 _tankStatus.OnDestroyed -= HandleTankDestroyed;
         }
