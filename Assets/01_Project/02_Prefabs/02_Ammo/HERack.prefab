@@ -42,6 +42,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8718411377718857906}
+  - component: {fileID: 810588322918408910}
   m_Layer: 0
   m_Name: HERack
   m_TagString: Untagged
@@ -67,6 +68,31 @@ Transform:
   - {fileID: 3757145905071397897}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &810588322918408910
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3492822295834454196}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
+  GlobalObjectIdHash: 0
+  InScenePlacedSourceGlobalObjectIdHash: 0
+  DeferredDespawnTick: 0
+  Ownership: 1
+  AlwaysReplicateAsRoot: 0
+  SynchronizeTransform: 1
+  ActiveSceneSynchronization: 0
+  SceneMigrationSynchronization: 1
+  SpawnWithObservers: 1
+  DontDestroyWithOwner: 0
+  AutoObjectParentSync: 1
+  SyncOwnerTransformWhenParented: 1
+  AllowOwnerToParent: 0
 --- !u!1 &3658190573074301385
 GameObject:
   m_ObjectHideFlags: 0
@@ -340,12 +366,7 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   _shellPrefab: {fileID: 4503070182346430621, guid: 0383ed4778e0b204fabc579c1828d486,
     type: 3}
-  _shellSpawnPoint: {fileID: 0}
-  _refillDelay: 3
-  _infiniteAmmo: 1
-  _readyIndicator: {fileID: 0}
-  _readyColor: {r: 0, g: 1, b: 0, a: 1}
-  _emptyColor: {r: 1, g: 0, b: 0, a: 1}
+  _shellSpawnPoint: {fileID: 8844902600154861451}
 --- !u!65 &5188335955972593670
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1003,6 +1024,12 @@ PrefabInstance:
       propertyPath: m_Name
       value: Canvas - AmmoInfo
       objectReference: {fileID: 0}
+    - target: {fileID: 6006254413488603522, guid: 8731aefe1622ad8489db329ab7d4a9bb,
+        type: 3}
+      propertyPath: _ammoPack
+      value: 
+      objectReference: {fileID: 3737775307912942069, guid: 0383ed4778e0b204fabc579c1828d486,
+        type: 3}
     - target: {fileID: 8235030909664359906, guid: 8731aefe1622ad8489db329ab7d4a9bb,
         type: 3}
       propertyPath: m_Pivot.x

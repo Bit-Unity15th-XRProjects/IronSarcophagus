@@ -91,8 +91,9 @@ public class AmmoPack : NetworkBehaviour
         GrabInteractable = GetComponent<UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable>();
 
         // XRI 이벤트는 로컬에서 발생 — 상태 변경은 Rpc를 통해 서버로 전달합니다.
-        GrabInteractable.selectEntered.AddListener(_ => SetGrabbedRpc(true));
-        GrabInteractable.selectExited.AddListener(OnReleased);
+        // IsSpawned 체크: NetworkObject Spawn 전에 XR Grab이 발생하면 RPC 호출이 실패합니다.
+        GrabInteractable.selectEntered.AddListener(_ => { if (IsSpawned) SetGrabbedRpc(true); });
+        GrabInteractable.selectExited.AddListener(args => { if (IsSpawned) OnReleased(args); });
     }
 
     // OnNetworkSpawn() : 오브젝트가 네트워크에 등록된 직후 호출됩니다.

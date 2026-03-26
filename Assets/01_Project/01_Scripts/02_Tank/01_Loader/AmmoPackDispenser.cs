@@ -12,13 +12,6 @@
 //    │                        Prefabs에 반드시 등록할 것   │
 //    │  Shell Spawn Point : 랙 안쪽 빈 GameObject Transform │
 //    │                      (포탄이 나타날 위치/방향)       │
-//    ├─ Refill ─────────────────────────────────────────────┤
-//    │  Refill Delay  : 다음 포탄 준비까지 대기 시간(초)    │
-//    │  Infinite Ammo : true → 무한 보충 / false → 유한     │
-//    ├─ State Feedback (선택) ──────────────────────────────┤
-//    │  Ready Indicator : 상태 표시용 Renderer (LED 등)     │
-//    │  Ready Color     : 준비 완료 색상 (기본 초록)        │
-//    │  Empty Color     : 보충 중 색상 (기본 빨강)          │
 //    └──────────────────────────────────────────────────────┘
 //
 // 3. XRGrabInteractable 설정 (자동 설정되지만 확인 권장)
@@ -38,6 +31,7 @@
 
 using System.Collections;
 using System.Collections.Generic;
+using IronSarcophagus.Network;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
@@ -50,27 +44,12 @@ public class AmmoPackDispenser : NetworkBehaviour
     [SerializeField] private GameObject _shellPrefab;
     [SerializeField] private Transform _shellSpawnPoint;
 
-    [Header("Refill")]
-    [SerializeField] private float _refillDelay = 3f;
-    [SerializeField] private bool _infiniteAmmo = true;
-
-    [Header("State Feedback (Optional)")]
-    [SerializeField] private Renderer _readyIndicator;
-    [SerializeField] private Color _readyColor = Color.green;
-    [SerializeField] private Color _emptyColor = Color.red;
-
     private UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable _rackInteractable;
     private XRInteractionManager _interactionManager;
     private readonly List<AmmoPack> _preloadedShells = new();
 
-    // NetworkVariable : 모든 클라이언트가 준비 상태(LED)를 동기화합니다.
-    private readonly NetworkVariable<bool> _netIsReady = new(true,
-        NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
-
     // ServerRpc 요청과 ClientRpc 응답 사이에 잡은 Interactor를 임시 보관합니다.
     private UnityEngine.XR.Interaction.Toolkit.Interactors.IXRSelectInteractor _pendingInteractor;
-
-    public bool IsReady => _netIsReady.Value;
 
     private void Awake()
     {
@@ -84,7 +63,23 @@ public class AmmoPackDispenser : NetworkBehaviour
         _rackInteractable.trackRotation = false;
         _rackInteractable.throwOnDetach = false;
 
+        // NetworkObject Spawn 전에는 Grab 불가 — OnNetworkSpawn에서 활성화
+        _rackInteractable.enabled = false;
+
         _rackInteractable.selectEntered.AddListener(OnDispenserGrabbed);
+    }
+
+    public override void OnNetworkSpawn()
+    {
+        base.OnNetworkSpawn();
+        _rackInteractable.enabled = true;
+        Debug.Log($"[AmmoDispenser] OnNetworkSpawn — Grab 활성화");
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        base.OnNetworkDespawn();
+        _rackInteractable.enabled = false;
     }
 
     private void Start()
@@ -95,30 +90,15 @@ public class AmmoPackDispenser : NetworkBehaviour
                               ?? FindObjectOfType<XRInteractionManager>();
     }
 
-    // OnNetworkSpawn() : 네트워크 등록 직후 NetworkVariable을 구독합니다.
-    public override void OnNetworkSpawn()
-    {
-        _netIsReady.OnValueChanged += OnReadyStateChanged;
-        SetIndicator(_netIsReady.Value);
-    }
-
-    public override void OnNetworkDespawn()
-    {
-        _netIsReady.OnValueChanged -= OnReadyStateChanged;
-    }
-
-    private void OnReadyStateChanged(bool prev, bool current)
-    {
-        SetIndicator(current);
-    }
-
     private void OnDispenserGrabbed(SelectEnterEventArgs args)
     {
-        Debug.Log($"[AmmoDispenser] OnDispenserGrabbed: IsReady={_netIsReady.Value}, interactor={args.interactorObject}");
+        // Loader 역할인 플레이어만 Rrab
+        if (RoleSync.Instance == null || RoleSync.Instance.LocalRole != RoleSync.StationRole.Loader)
+            return;
 
-        if (!_netIsReady.Value)
+        if (!IsSpawned)
         {
-            Debug.LogWarning("[AmmoDispenser] OnDispenserGrabbed: 준비 안 됨 — 랙 Grab 해제");
+            Debug.LogWarning("[AmmoDispenser] OnDispenserGrabbed: NetworkObject 미스폰 — RPC 전송 불가, Grab 해제");
             StartCoroutine(ReleaseNextFrame(args.interactorObject));
             return;
         }
@@ -141,10 +121,8 @@ public class AmmoPackDispenser : NetworkBehaviour
             return;
         }
 
-        if (_infiniteAmmo)
-            StartCoroutine(Refill());
-        else
-            _netIsReady.Value = false;
+        // 포탄 소유권을 요청 클라이언트로 이전 (NetworkTransform이 클라이언트 Grab을 따라가도록)
+        shell.NetworkObject.ChangeOwnership(senderId);
 
         // 생성된 포탄의 NetworkObjectId를 요청 클라이언트에게만 전달합니다.
         ReceivePackRpc(shell.NetworkObject.NetworkObjectId, RpcTarget.Single(senderId, RpcTargetUse.Temp));
@@ -169,31 +147,30 @@ public class AmmoPackDispenser : NetworkBehaviour
         StartCoroutine(WaitForSpawnAndTransfer(shellNetworkObjectId, interactor));
     }
 
-    // 스폰 메시지가 RPC보다 늦게 처리되는 경우를 대비해 최대 _spawnWaitFrames 프레임 대기 후 재시도합니다.
-    private const int k_spawnWaitFrames = 10;
+    // 스폰 메시지가 RPC보다 늦게 처리되는 경우를 대비해 시간 기반으로 대기합니다.
+    private const float k_spawnTimeout = 3f;
 
     private IEnumerator WaitForSpawnAndTransfer(
         ulong shellNetworkObjectId,
         UnityEngine.XR.Interaction.Toolkit.Interactors.IXRSelectInteractor interactor)
     {
-        int waited = 0;
+        float elapsed = 0f;
         NetworkObject shellNetObj = null;
 
-        while (waited < k_spawnWaitFrames)
+        while (elapsed < k_spawnTimeout)
         {
             if (NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(shellNetworkObjectId, out shellNetObj))
             {
-                Debug.Log($"[AmmoDispenser] 스폰 오브젝트 발견 (waited={waited}프레임)");
+                Debug.Log($"[AmmoDispenser] 스폰 오브젝트 발견 (elapsed={elapsed:F2}초)");
                 break;
             }
-            waited++;
-            Debug.Log($"[AmmoDispenser] 스폰 대기 중... ({waited}/{k_spawnWaitFrames})");
+            elapsed += Time.deltaTime;
             yield return null;
         }
 
         if (shellNetObj == null)
         {
-            Debug.LogWarning($"[AmmoDispenser] WaitForSpawnAndTransfer: {k_spawnWaitFrames}프레임 내 스폰 오브젝트 미발견 — 랙 Grab 해제");
+            Debug.LogWarning($"[AmmoDispenser] WaitForSpawnAndTransfer: {k_spawnTimeout}초 내 스폰 오브젝트 미발견 — 랙 Grab 해제");
             StartCoroutine(ReleaseNextFrame(interactor));
             yield break;
         }
@@ -274,24 +251,11 @@ public class AmmoPackDispenser : NetworkBehaviour
             Debug.LogWarning("[AmmoDispenser] TransferGrab: shell.GrabInteractable이 null — 포탄 Grab 전달 실패");
     }
 
-    private IEnumerator Refill()
-    {
-        _netIsReady.Value = false;
-        yield return new WaitForSeconds(_refillDelay);
-        _netIsReady.Value = true;
-    }
-
     private IEnumerator ReleaseNextFrame(
         UnityEngine.XR.Interaction.Toolkit.Interactors.IXRSelectInteractor interactor)
     {
         yield return null;
         _interactionManager.SelectExit(interactor, _rackInteractable);
-    }
-
-    private void SetIndicator(bool ready)
-    {
-        if (_readyIndicator == null) return;
-        _readyIndicator.material.color = ready ? _readyColor : _emptyColor;
     }
 
     private void OnDestroy()

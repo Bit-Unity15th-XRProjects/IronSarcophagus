@@ -1,10 +1,19 @@
 # ninja log v5
 27	2359	7950672283297461	GameActivity/CMakeFiles/game.dir/UGAInputKeyEvent.cpp.o	54f188e794b65ff3
 43	2372	7950672283357291	GameActivity/CMakeFiles/game.dir/UGAEntry.cpp.o	da893b39e1290bcf
-7	2377	7950672283448187	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	1caa4e3c61ac895a
-1	2384	7950672283919457	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	598c10f51135fba1
-68	2404	7950672284015097	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	ef8cad2354b712f0
-20	2599	7950672286360140	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	d71996ced4b551e0
-50	2620	7950672286571928	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	8cd6843da33e6449
-14	2674	7950672287191601	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	802b585b6a8f907d
 2674	2852	7950672288953248	C:/Users/Monstera/OneDrive/Desktop/IronSarcophagus/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/6p5k2e1x/obj/arm64-v8a/libgame.so	5af4071006e339db
+50	2620	7950672286571928	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	8cd6843da33e6449
+7	2377	7950672283448187	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	1caa4e3c61ac895a
+68	2404	7950672284015097	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	ef8cad2354b712f0
+1	2384	7950672283919457	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	598c10f51135fba1
+20	2599	7950672286360140	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	d71996ced4b551e0
+14	2674	7950672287191601	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	802b585b6a8f907d
+47	2579	7962081468563973	GameActivity/CMakeFiles/game.dir/UGAEntry.cpp.o	da893b39e1290bcf
+40	2650	7962081469351982	GameActivity/CMakeFiles/game.dir/UGAInputKeyEvent.cpp.o	54f188e794b65ff3
+27	2677	7962081469452359	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	1caa4e3c61ac895a
+33	2731	7962081470406737	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	ef8cad2354b712f0
+21	2770	7962081470697942	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	598c10f51135fba1
+55	3107	7962081474265452	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	d71996ced4b551e0
+14	3126	7962081474481498	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	802b585b6a8f907d
+63	3205	7962081475342026	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	8cd6843da33e6449
+3206	3405	7962081477343978	C:/Users/Monstera/OneDrive/Desktop/IronSarcophagus/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/6p5k2e1x/obj/arm64-v8a/libgame.so	5af4071006e339db

@@ -96,8 +96,8 @@ namespace IronSarcophagus.Tank.Gunner
                 else _editorIsLoaded = value;
             }
 #else
-            get => _netIsLoaded.Value;
-            set { if (IsServer) _netIsLoaded.Value = value; }
+            get => IsSpawned ? _netIsLoaded.Value : false;
+            set { if (IsSpawned && IsServer) _netIsLoaded.Value = value; }
 #endif
         }
 
@@ -138,12 +138,20 @@ namespace IronSarcophagus.Tank.Gunner
             UpdateLoadIndicator(_netIsLoaded.Value);
 
             if (RoleSync.Instance != null)
-                RoleSync.Instance.OnLocalRoleChanged += OnRoleSyncRoleChanged;
-
-            if (RoleSync.Instance == null || RoleSync.Instance.LocalRole != RoleSync.StationRole.Gunner)
             {
+                RoleSync.Instance.OnLocalRoleChanged += OnRoleSyncRoleChanged;
+                if (RoleSync.Instance.LocalRole != RoleSync.StationRole.Gunner)
+                {
+                    if (_aimInputAction != null)  _aimInputAction.action.Disable();
+                    if (_fireInputAction != null) _fireInputAction.action.Disable();
+                }
+            }
+            else
+            {
+                // RoleSync가 아직 스폰되지 않은 경우 — 입력 비활성화 후 준비될 때 재구독
                 if (_aimInputAction != null)  _aimInputAction.action.Disable();
                 if (_fireInputAction != null) _fireInputAction.action.Disable();
+                StartCoroutine(WaitForRoleSync());
             }
         }
 
@@ -151,6 +159,7 @@ namespace IronSarcophagus.Tank.Gunner
         {
             base.OnNetworkDespawn();
 
+            StopAllCoroutines();
             _netYaw.OnValueChanged      -= OnYawChanged;
             _netPitch.OnValueChanged    -= OnPitchChanged;
             _netIsLoaded.OnValueChanged -= OnIsLoadedChanged;
@@ -173,6 +182,13 @@ namespace IronSarcophagus.Tank.Gunner
                 if (_aimInputAction  != null) _aimInputAction.action.Disable();
                 if (_fireInputAction != null) _fireInputAction.action.Disable();
             }
+        }
+
+        private System.Collections.IEnumerator WaitForRoleSync()
+        {
+            yield return new UnityEngine.WaitUntil(() => RoleSync.Instance != null);
+            RoleSync.Instance.OnLocalRoleChanged += OnRoleSyncRoleChanged;
+            OnRoleSyncRoleChanged(RoleSync.Instance.LocalRole);
         }
 
         private void OnYawChanged(float _, float next)
