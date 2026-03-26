@@ -380,6 +380,7 @@ namespace IronSarcophagus.Tank.Gunner
         /// </summary>
         public void ResetAim(float yaw = 0f, float pitch = 0f)
         {
+            if (!IsOwner) return;
             _netYaw.Value   = yaw;
             _netPitch.Value = pitch;
         }

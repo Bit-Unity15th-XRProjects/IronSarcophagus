@@ -61,9 +61,13 @@ namespace IronSarcophagus.UI
 
             if (_cameraTf == null) return;
 
-            // 초기 위치를 즉시 카메라 정면으로 배치
-            transform.position = CalcTargetPosition();
-            transform.rotation = CalcTargetRotation();
+            // 초기 위치를 즉시 카메라 정면으로 배치 (_cameraTf null 체크 통과 후 호출)
+            Vector3 initPos = CalcTargetPosition();
+            if (initPos != Vector3.zero)
+            {
+                transform.position = initPos;
+                transform.rotation = CalcTargetRotation();
+            }
         }
 
         // ─── 생애주기 ─────────────────────────────────────────────

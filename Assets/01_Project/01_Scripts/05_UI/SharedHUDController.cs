@@ -306,6 +306,7 @@ namespace IronSarcophagus.Tank.UI
             {
                 if (ui.icon == null) continue;
 
+                if (_tankStatus == null) continue;
                 float maxHP = ui.part == TankPart.Hull ? _tankStatus.MaxHullHP : _tankStatus.MaxPartHP;
                 ui.icon.color = GetDamageColor(state.Get(ui.part), maxHP);
             }
