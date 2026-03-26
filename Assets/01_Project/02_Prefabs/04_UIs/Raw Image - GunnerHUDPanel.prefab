@@ -68,7 +68,7 @@ MonoBehaviour:
   _loadAnimDuration: 2
   _colorUnloaded: {r: 0, g: 0, b: 0, a: 0.2}
   _colorLoading: {r: 0, g: 0, b: 0, a: 0.2}
-  _colorLoaded: {r: 1, g: 0.94117653, b: 0.10588236, a: 1}
+  _colorLoaded: {r: 0, g: 0.94117653, b: 0.10588236, a: 1}
   _compassController: {fileID: 8612330094278396498}
   _ammoIcon: {fileID: 3937686959272171829}
   _ammoCountText: {fileID: 4022581356003666496}
@@ -91,7 +91,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: IronSarcophagus.Tank::IronSarcophagus.Tank.CompassController
   _cameraTf: {fileID: 0}
   _compassImage: {fileID: 7219359236911705927}
-  _visibleDegrees: 120
+  _visibleDegrees: 360
 --- !u!1 &393514842171632191
 GameObject:
   m_ObjectHideFlags: 0
@@ -190,7 +190,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontStyle: 1
   m_HorizontalAlignment: 4
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -1055,8 +1055,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 50, y: 25}
-  m_SizeDelta: {x: 75, y: 50}
+  m_AnchoredPosition: {x: 90, y: 35}
+  m_SizeDelta: {x: 150, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4613027185095154830
 CanvasRenderer:
@@ -1095,8 +1095,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 2919235584
-  m_fontColor: {r: 0, g: 0, b: 0, a: 0.68235296}
+    rgba: 2919300895
+  m_fontColor: {r: 0.11962438, g: 1, b: 0, a: 0.68235296}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1113,14 +1113,14 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 30
-  m_fontSizeBase: 30
+  m_fontSize: 70
+  m_fontSizeBase: 70
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 1
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 4
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -1183,7 +1183,7 @@ RectTransform:
   m_GameObject: {fileID: 3766835230097866114}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.4, y: 0.4, z: 0.4}
+  m_LocalScale: {x: 0.2, y: 0.2, z: 0.2}
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 4292976987539216762}
@@ -1297,8 +1297,8 @@ RectTransform:
   m_GameObject: {fileID: 4432370128048918522}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 2, y: 2, z: 2}
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 8274505832941732221}
   m_Father: {fileID: 602384993341555146}
@@ -1706,7 +1706,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0.40784314}
+  m_Color: {r: 0, g: 0, b: 0, a: 0.5882353}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1748,7 +1748,7 @@ RectTransform:
   m_GameObject: {fileID: 6073959867975878621}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: -0.000044703484}
-  m_LocalScale: {x: 1.5, y: 1.5, z: 1.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 9173939615408818850}
@@ -1757,7 +1757,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: -190.2, y: 48.87}
+  m_AnchoredPosition: {x: 231, y: 84}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &6419893210031012141
@@ -2937,15 +2937,40 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8574498896465386666, guid: d47dafc7e9daab64fa71daada4562b4c,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 186537919463666008}
   m_SourcePrefab: {fileID: 100100000, guid: d47dafc7e9daab64fa71daada4562b4c, type: 3}
+--- !u!1 &6779906083240872533 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8574498896465386666, guid: d47dafc7e9daab64fa71daada4562b4c,
+    type: 3}
+  m_PrefabInstance: {fileID: 2948078713177724671}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &186537919463666008
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6779906083240872533}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 0, g: 0, b: 0, a: 1}
+  m_EffectDistance: {x: 0.5, y: 0.5}
+  m_UseGraphicAlpha: 1
 --- !u!114 &7219359236911705927 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 5537735400566028728, guid: d47dafc7e9daab64fa71daada4562b4c,
     type: 3}
   m_PrefabInstance: {fileID: 2948078713177724671}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 6779906083240872533}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1344c3c82d62a2a41a3576d8abb8e3ea, type: 3}

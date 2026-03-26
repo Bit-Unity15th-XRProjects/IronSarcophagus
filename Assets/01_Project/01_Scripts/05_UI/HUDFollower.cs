@@ -91,15 +91,12 @@ namespace IronSarcophagus.UI
 
         // ─── 내부 계산 ────────────────────────────────────────────
 
-        /// <summary>카메라 수평 정면 기준 목표 위치를 반환한다.</summary>
+        /// <summary>카메라 정면(피치 포함) 기준 목표 위치를 반환한다.</summary>
         private Vector3 CalcTargetPosition()
         {
-            // 수직 성분을 제거한 수평 정면 방향 사용 (고개 숙여도 HUD가 위아래로 급격히 이동하지 않음)
             Vector3 forward = _cameraTf.forward;
-            forward.y = 0f;
             if (forward.sqrMagnitude < 0.001f)
                 forward = Vector3.forward;
-            forward.Normalize();
 
             return _cameraTf.position
                    + forward * _followDistance

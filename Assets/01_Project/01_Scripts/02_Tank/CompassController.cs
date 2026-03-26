@@ -32,6 +32,9 @@ namespace IronSarcophagus.Tank
         /// <summary>현재 방위각 (0~360, 북=0)</summary>
         public float Heading { get; private set; }
 
+        /// <summary>방위 기준 카메라를 런타임에 설정한다. LocalHUDManager에서 호출.</summary>
+        public void SetCamera(Transform cameraTf) => _cameraTf = cameraTf;
+
         private void Start()
         {
             if (_compassImage == null) return;

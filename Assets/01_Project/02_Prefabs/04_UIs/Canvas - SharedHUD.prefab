@@ -36,7 +36,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: -100, y: -50}
   m_SizeDelta: {x: 200, y: 200}
   m_Pivot: {x: 0, y: 0}
 --- !u!222 &8833755399657256430
@@ -229,6 +229,7 @@ GameObject:
   - component: {fileID: 7580247344324417799}
   - component: {fileID: 6587985017426660498}
   - component: {fileID: 2213540342412943819}
+  - component: {fileID: 3294083429704930130}
   m_Layer: 5
   m_Name: Canvas - SharedHUD
   m_TagString: Untagged
@@ -303,7 +304,7 @@ MonoBehaviour:
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96
   m_DynamicPixelsPerUnit: 1
-  m_PresetInfoIsWorld: 1
+  m_PresetInfoIsWorld: 0
 --- !u!114 &7580247344324417799
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -420,8 +421,25 @@ MonoBehaviour:
   m_EditorClassIdentifier: IronSarcophagus.UI::IronSarcophagus.UI.HUDFollower
   _followDistance: 0.6
   _heightOffset: -0.1
+  _instantFollow: 0
   _followSpeed: 6
   _rotateSpeed: 6
+--- !u!114 &3294083429704930130
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 334813918877863631}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58b7cd9f3fb960445885f13b51166b4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: IronSarcophagus.UI::IronSarcophagus.UI.HUDAlwaysOnTop
+  _alwaysOnTopMaterial: {fileID: 2100000, guid: e0893a7234f25cc409b8731b5a4bfd39,
+    type: 2}
+  _tmpAlwaysOnTopMaterial: {fileID: 4687939059374929122, guid: 821e5a08743ec484b9e9a40a717faa9a,
+    type: 2}
 --- !u!1 &466306891194408659
 GameObject:
   m_ObjectHideFlags: 0
@@ -2202,7 +2220,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -150}
+  m_AnchoredPosition: {x: 50, y: -50}
   m_SizeDelta: {x: 250, y: 80}
   m_Pivot: {x: 1, y: 1}
 --- !u!222 &1597726415450637438
@@ -2458,7 +2476,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0}
   m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: -256, y: 50}
+  m_AnchoredPosition: {x: -200, y: -50}
   m_SizeDelta: {x: 256, y: 64}
   m_Pivot: {x: 0, y: 0}
 --- !u!222 &6593357032470771711

@@ -28,6 +28,7 @@
 
 using System.Collections;
 using IronSarcophagus.Network;
+using IronSarcophagus.Tank;
 using Unity.Netcode;
 using Unity.XR.CoreUtils;
 using UnityEngine;
@@ -137,6 +138,11 @@ namespace IronSarcophagus.UI
                 follower.SetCamera(cameraTf);
             else
                 Debug.LogWarning($"[LocalHUDManager] {hud.name}에 HUDFollower 컴포넌트가 없습니다.");
+
+            // CompassController에 카메라 전달 (DriverHUD 내 나침반 방위 기준)
+            var compass = hud.GetComponentInChildren<CompassController>(true);
+            if (compass != null)
+                compass.SetCamera(cameraTf);
 
             hud.SetActive(true);
             // DriverHUD는 DriverHUDController.Start()가 즉시 SetActive(false) 처리
