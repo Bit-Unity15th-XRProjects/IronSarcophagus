@@ -13,6 +13,7 @@
 //   목표 위치를 계산한다.
 //   Instant Follow = false : Lerp/Slerp로 부드럽게 추적 (SharedHUD 권장)
 //   Instant Follow = true  : 보간 없이 즉시 배치 (DriverHUD 권장 — 차체 이동 시 밀림 방지)
+//   상하(Pitch) 추적 없음 — 수평(Yaw)만 따름
 //
 // [Inspector 설정 권장값]
 //   Follow Distance : 0.6  (눈에서 60cm 앞)
@@ -91,12 +92,14 @@ namespace IronSarcophagus.UI
 
         // ─── 내부 계산 ────────────────────────────────────────────
 
-        /// <summary>카메라 정면(피치 포함) 기준 목표 위치를 반환한다.</summary>
+        /// <summary>카메라 수평 정면(Yaw만, 피치 제외) 기준 목표 위치를 반환한다.</summary>
         private Vector3 CalcTargetPosition()
         {
             Vector3 forward = _cameraTf.forward;
+            forward.y = 0f;                          // 상하 추적 제외 — 수평 방향만 사용
             if (forward.sqrMagnitude < 0.001f)
                 forward = Vector3.forward;
+            forward.Normalize();
 
             return _cameraTf.position
                    + forward * _followDistance
