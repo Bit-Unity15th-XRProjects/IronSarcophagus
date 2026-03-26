@@ -79,6 +79,7 @@ public class AmmoPackDispenser : NetworkBehaviour
     public override void OnNetworkDespawn()
     {
         base.OnNetworkDespawn();
+        StopAllCoroutines();
         _rackInteractable.enabled = false;
     }
 
@@ -171,6 +172,14 @@ public class AmmoPackDispenser : NetworkBehaviour
         if (shellNetObj == null)
         {
             Debug.LogWarning($"[AmmoDispenser] WaitForSpawnAndTransfer: {k_spawnTimeout}초 내 스폰 오브젝트 미발견 — 랙 Grab 해제");
+            StartCoroutine(ReleaseNextFrame(interactor));
+            yield break;
+        }
+
+        // Despawn이 GetComponent 호출 직전에 발생할 수 있으므로 재확인
+        if (shellNetObj == null || !shellNetObj.gameObject)
+        {
+            Debug.LogWarning("[AmmoDispenser] WaitForSpawnAndTransfer: 오브젝트 파괴됨 — 랙 Grab 해제");
             StartCoroutine(ReleaseNextFrame(interactor));
             yield break;
         }
