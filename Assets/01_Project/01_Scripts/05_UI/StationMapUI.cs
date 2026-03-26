@@ -111,10 +111,22 @@ namespace IronSarcophagus.UI
 
             if (_leaveButton != null)
                 _leaveButton.onClick.AddListener(OnLeaveClicked);
+        }
 
-            // RoleSync 이벤트 구독 (Game씬에서 Tank 스폰 후 생길 수 있으므로 폴링)
+        void OnEnable()
+        {
+            // Canvas가 활성화될 때마다 구독 시도
+            // (비활성화 시 코루틴이 중단되므로 OnEnable에서 재시작)
             if (!TrySubscribeRoleSync())
                 StartCoroutine(WaitForRoleSync());
+        }
+
+        void OnDisable()
+        {
+            StopAllCoroutines();
+            if (RoleSync.Instance != null)
+                RoleSync.Instance.OnStationOccupancyChanged -= OnOccupancyChanged;
+            _roleSyncSubscribed = false;
         }
 
         void OnDestroy()

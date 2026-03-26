@@ -1,47 +1,3 @@
-// ============================================================
-// [유니티 설정 방법]
-//
-// 1. Tank 산하 임의 오브젝트에 Add Component > TankDriver
-//    → NetworkObject가 자동으로 함께 추가됩니다.
-//
-// 2. 인스펙터 설정
-//    ┌─ References ─────────────────────────────────────────┐
-//    │  Camera Switcher     : 씬의 CameraSwitcher 컴포넌트  │
-//    │  Tank Root           : 전차 루트 Transform (이동)    │
-//    │  Tank Body           : 전차 바디 Transform (좌우회전)│
-//    │  Handle Interactable : 조종수 핸들의                 │
-//    │                        XRGrabInteractable 컴포넌트   │
-//    └──────────────────────────────────────────────────────┘
-//    ┌─ Input Actions ──────────────────────────────────────┐
-//    │  Move Input Action : Vector2 액션 (XR Thumbstick)   │
-//    │    Y축(위/아래) → 전차 루트 전진/후진               │
-//    │    X축(좌/우)   → 전차 바디 좌/우 회전              │
-//    │    (예: XRI LeftHand/Primary2DAxis)                  │
-//    └──────────────────────────────────────────────────────┘
-//    ┌─ Drive Settings ─────────────────────────────────────┐
-//    │  Move Speed     : 전차 이동 속도 (m/s)               │
-//    │  Turn Speed     : 전차 회전 속도 (deg/s)             │
-//    │  Input Deadzone : 스틱 데드존 (기본 0.08)            │
-//    └──────────────────────────────────────────────────────┘
-//    ┌─ Events (선택) ──────────────────────────────────────┤
-//    │  On Drive Started : 핸들 잡을 때 (카메라 전환 연결)  │
-//    │  On Drive Stopped : 핸들 놓을 때 (카메라 복귀 연결)  │
-//    └──────────────────────────────────────────────────────┘
-//
-// 3. CameraSwitcher 이벤트 연결 (Inspector)
-//    On Drive Started → CameraSwitcher.SwitchDriverView
-//    On Drive Stopped → CameraSwitcher.SwitchPlayerView
-//
-// 4. 핸들 오브젝트 설정
-//    XRGrabInteractable > Movement Type : Instantaneous 권장
-//    trackPosition / trackRotation / throwOnDetach : OnNetworkSpawn에서 자동 false 처리
-//
-// 5. 입력 축 (_moveInputAction 하나로 통합)
-//    Thumbstick Y(위/아래) → 전진(+1) / 후진(-1) — Tank Root(this) 이동
-//    Thumbstick X(좌/우)   → 우회전(+1) / 좌회전(-1) — Tank Body 회전
-//    핸들을 잡은 동안에만 액션이 활성화됩니다.
-// ============================================================
-
 using IronSarcophagus.Network;
 using Unity.Netcode;
 using Unity.XR.CoreUtils;
@@ -60,9 +16,9 @@ namespace IronSarcophagus.Tank
     /// 흐름:
     ///   핸들 Grab → CameraSwitcher.SwitchDriverView + 액션 활성화
     ///   입력 변화 시 → SetInputRpc(서버 입력 상태 갱신)
-    ///   서버 Update  → 저장된 입력으로 _tankRoot 이동 / _tankBody 회전
+    ///   서버 Update  → 저장된 입력으로 _tankRoot 이동 / _tankBody 회전 및 속도 계산 (NetworkVariable 갱신)
+    ///   클라이언트  → NetworkTransform으로 위치 동기화 및 NetworkVariable로 속도/상태값 동기화
     ///   핸들 Release → SetInputRpc(0,0) + CameraSwitcher.SwitchPlayerView
-    ///   위치/회전 동기화는 Tank Root/Body의 NetworkTransform이 담당.
     /// </summary>
     [RequireComponent(typeof(NetworkObject))]
     public class TankDriver : NetworkBehaviour
@@ -97,16 +53,18 @@ namespace IronSarcophagus.Tank
         private float _lastTurnInput;
         private XROrigin _cachedOrigin;
 
-        // 서버 전용: 마지막으로 수신한 입력값 (매 프레임 이동에 사용)
-        private float _serverMoveInput;
-        private float _serverTurnInput;
-        private float _currentSpeed; // 가속/감속이 적용된 현재 속도 (m/s)
+        // ─── 네트워크 동기화 변수 (서버 -> 클라이언트 전파) ────
+        private NetworkVariable<float> _netMoveInput = new NetworkVariable<float>(0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        private NetworkVariable<float> _netTurnInput = new NetworkVariable<float>(0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        private NetworkVariable<float> _netCurrentSpeed = new NetworkVariable<float>(0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
-        public bool  IsDriving    => _isDriving;
-        /// <summary>현재 이동 속도 (m/s). 양수=전진, 음수=후진. DriverHUDController 폴링용.</summary>
-        public float CurrentSpeed => _currentSpeed;
+        public bool IsDriving => _isDriving;
+        
+        /// <summary>현재 이동 속도 (m/s). 양수=전진, 음수=후진. DriverHUDController 등에서 폴링용.</summary>
+        public float CurrentSpeed => _netCurrentSpeed.Value;
+        
         /// <summary>최대 이동 속도 (m/s). 속도 게이지 비율 계산용.</summary>
-        public float MaxSpeed     => _moveSpeed;
+        public float MaxSpeed => _moveSpeed;
 
         // ─── 생애주기 ─────────────────────────────────────────
         public override void OnNetworkSpawn()
@@ -123,12 +81,15 @@ namespace IronSarcophagus.Tank
 
             if (RoleSync.Instance != null)
                 RoleSync.Instance.OnLocalRoleChanged += OnRoleSyncRoleChanged;
+            else
+                StartCoroutine(WaitForRoleSync());
         }
 
         public override void OnNetworkDespawn()
         {
             base.OnNetworkDespawn();
 
+            StopAllCoroutines();
             if (_handleInteractable != null)
             {
                 _handleInteractable.selectEntered.RemoveListener(OnHandleGrabbed);
@@ -143,7 +104,7 @@ namespace IronSarcophagus.Tank
 
         private void Update()
         {
-            // 클라이언트: 입력이 바뀔 때만 RPC로 서버에 전달
+            // 클라이언트: 로컬 운전자의 입력 변화 감지 및 서버로 전송
             if (_isDriving)
             {
                 Vector2 stick = ReadActionVector2(_moveInputAction);
@@ -160,33 +121,37 @@ namespace IronSarcophagus.Tank
                 }
             }
 
-            // 서버: 저장된 입력으로 매 프레임 이동 적용
+            // 서버 전용 로직: 물리적인 이동 처리 및 NetworkVariable 갱신 (클라이언트로 전파)
             if (!IsServer) return;
 
             if (_tankRoot != null && _tankBody != null)
             {
-                float targetSpeed = _serverMoveInput * _moveSpeed;
-                bool isDecelerating = Mathf.Abs(targetSpeed) < Mathf.Abs(_currentSpeed)
-                                   || (targetSpeed != 0f && Mathf.Sign(targetSpeed) != Mathf.Sign(_currentSpeed));
+                float targetSpeed = _netMoveInput.Value * _moveSpeed;
+                bool isDecelerating = Mathf.Abs(targetSpeed) < Mathf.Abs(_netCurrentSpeed.Value)
+                                   || (targetSpeed != 0f && Mathf.Sign(targetSpeed) != Mathf.Sign(_netCurrentSpeed.Value));
                 float rate = isDecelerating ? _moveSpeed / _decelTime : _moveSpeed / _accelTime;
-                _currentSpeed = Mathf.MoveTowards(_currentSpeed, targetSpeed, rate * Time.deltaTime);
 
-                _tankRoot.Translate(_tankBody.forward * (_currentSpeed * Time.deltaTime), Space.World);
+                // 속도를 NetworkVariable로 갱신하면 클라이언트에 자동 전파됩니다.
+                _netCurrentSpeed.Value = Mathf.MoveTowards(_netCurrentSpeed.Value, targetSpeed, rate * Time.deltaTime);
+
+                _tankRoot.Translate(_tankBody.forward * (_netCurrentSpeed.Value * Time.deltaTime), Space.World);
             }
 
             if (_tankBody != null)
-                _tankBody.Rotate(Vector3.up, _serverTurnInput * _turnSpeed * Time.deltaTime, Space.Self);
+            {
+                _tankBody.Rotate(Vector3.up, _netTurnInput.Value * _turnSpeed * Time.deltaTime, Space.Self);
+            }
         }
 
         // ─── XR 이벤트 ────────────────────────────────────────
         private void OnHandleGrabbed(SelectEnterEventArgs args)
         {
             if (RoleSync.Instance == null || RoleSync.Instance.LocalRole != RoleSync.StationRole.Driver) return;
-            // 로컬 XR 인터랙터가 잡은 경우에만 처리 (네트워크 전파 방어)
+            
             var origin = args.interactorObject.transform.GetComponentInParent<XROrigin>();
             if (origin == null) return;
 
-            _isDriving    = true;
+            _isDriving = true;
             _cachedOrigin = origin;
             SetActionsEnabled(true);
             SetLocomotionEnabled(origin, false);
@@ -197,14 +162,12 @@ namespace IronSarcophagus.Tank
 
         private void OnHandleReleased(SelectExitEventArgs args)
         {
-            // 실제 운전 중인 경우에만 처리 (Gunner 등 다른 역할이 핸들을 놓을 때 무시)
             if (!_isDriving) return;
 
-            // 로컬 XR 인터랙터가 놓은 경우에만 처리
             var origin = args.interactorObject.transform.GetComponentInParent<XROrigin>();
             if (origin == null) return;
 
-            _isDriving     = false;
+            _isDriving = false;
             _lastMoveInput = 0f;
             _lastTurnInput = 0f;
 
@@ -220,7 +183,7 @@ namespace IronSarcophagus.Tank
         {
             if (newRole == RoleSync.StationRole.Driver || !_isDriving) return;
 
-            _isDriving     = false;
+            _isDriving = false;
             _lastMoveInput = 0f;
             _lastTurnInput = 0f;
 
@@ -230,6 +193,12 @@ namespace IronSarcophagus.Tank
 
             _cameraSwitcher?.SwitchPlayerView();
             onDriveStopped.Invoke();
+        }
+
+        private System.Collections.IEnumerator WaitForRoleSync()
+        {
+            yield return new UnityEngine.WaitUntil(() => RoleSync.Instance != null);
+            RoleSync.Instance.OnLocalRoleChanged += OnRoleSyncRoleChanged;
         }
 
         // ─── 헬퍼 ─────────────────────────────────────────────
@@ -263,19 +232,19 @@ namespace IronSarcophagus.Tank
         // ─── 네트워크 RPC ─────────────────────────────────────
 
         /// <summary>
-        /// 입력 상태를 서버에 전달한다. 입력이 바뀔 때만 호출된다.
-        /// 실제 이동은 서버 Update에서 매 프레임 처리한다.
+        /// 클라이언트의 로컬 입력값을 서버로 보냅니다.
+        /// 서버는 이를 수신하여 NetworkVariable을 업데이트하고, 이는 다시 모든 클라이언트에게 전파됩니다.
         /// </summary>
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
         private void SetInputRpc(float moveInput, float turnInput, RpcParams rpcParams = default)
         {
-            // 서버 검증: Driver 역할 보유자만 허용
             if (RoleSync.Instance != null &&
                 RoleSync.Instance.GetOccupant(RoleSync.StationRole.Driver) != rpcParams.Receive.SenderClientId)
                 return;
 
-            _serverMoveInput = moveInput;
-            _serverTurnInput = turnInput;
+            // NetworkVariable 갱신 (서버에서 작성 권한 가짐)
+            _netMoveInput.Value = moveInput;
+            _netTurnInput.Value = turnInput;
         }
     }
 }

@@ -151,10 +151,14 @@ namespace IronSarcophagus.Network
         {
             base.OnNetworkSpawn();
 
-            _netGunnerClientId.OnValueChanged += (_, v) => HandleOccupancyChanged(StationRole.Gunner, v);
-            _netDriverClientId.OnValueChanged  += (_, v) => HandleOccupancyChanged(StationRole.Driver,  v);
-            _netLoaderClientId.OnValueChanged  += (_, v) => HandleOccupancyChanged(StationRole.Loader,  v);
-            _netRepairClientId.OnValueChanged  += (_, v) => HandleOccupancyChanged(StationRole.Repair,  v);
+            _netGunnerClientId.OnValueChanged += OnGunnerChanged;
+            _netDriverClientId.OnValueChanged  += OnDriverChanged;
+            _netLoaderClientId.OnValueChanged  += OnLoaderChanged;
+            _netRepairClientId.OnValueChanged  += OnRepairChanged;
+
+            // 서버에서만: 클라이언트가 세션을 나가면 해당 ClientID를 자동으로 박탈
+            if (IsServer)
+                NetworkManager.Singleton.OnClientDisconnectCallback += OnClientDisconnected;
 
             // 초기 상태 적용
             HandleOccupancyChanged(StationRole.Gunner, _netGunnerClientId.Value);
@@ -177,11 +181,28 @@ namespace IronSarcophagus.Network
         {
             base.OnNetworkDespawn();
 
-            _netGunnerClientId.OnValueChanged -= (_, v) => HandleOccupancyChanged(StationRole.Gunner, v);
-            _netDriverClientId.OnValueChanged  -= (_, v) => HandleOccupancyChanged(StationRole.Driver,  v);
-            _netLoaderClientId.OnValueChanged  -= (_, v) => HandleOccupancyChanged(StationRole.Loader,  v);
-            _netRepairClientId.OnValueChanged  -= (_, v) => HandleOccupancyChanged(StationRole.Repair,  v);
+            _netGunnerClientId.OnValueChanged -= OnGunnerChanged;
+            _netDriverClientId.OnValueChanged  -= OnDriverChanged;
+            _netLoaderClientId.OnValueChanged  -= OnLoaderChanged;
+            _netRepairClientId.OnValueChanged  -= OnRepairChanged;
+
+            if (IsServer && NetworkManager.Singleton != null)
+                NetworkManager.Singleton.OnClientDisconnectCallback -= OnClientDisconnected;
+
+            if (Instance == this)
+                Instance = null;
         }
+
+        // 클라이언트가 세션에서 나가면 서버가 해당 ClientID를 모든 스테이션에서 제거
+        void OnClientDisconnected(ulong clientId)
+        {
+            LeaveCurrentStationOnServer(clientId);
+        }
+
+        private void OnGunnerChanged(ulong _, ulong v) => HandleOccupancyChanged(StationRole.Gunner, v);
+        private void OnDriverChanged(ulong _, ulong v) => HandleOccupancyChanged(StationRole.Driver, v);
+        private void OnLoaderChanged(ulong _, ulong v) => HandleOccupancyChanged(StationRole.Loader, v);
+        private void OnRepairChanged(ulong _, ulong v) => HandleOccupancyChanged(StationRole.Repair, v);
 
         // ─────────────────────────────────────────
         // 공개 API (클라이언트에서 호출)
@@ -308,15 +329,21 @@ namespace IronSarcophagus.Network
             foreach (var station in _stations)
             {
                 if (station.role != role) continue;
-                if (station.stationNetworkObject == null) break;
+                if (station.stationNetworkObject == null)
+                {
+                    Debug.LogWarning($"[RoleSync] TransferStationOwnership: {role} 스테이션의 NetworkObject가 null — Ownership 이전 생략");
+                    return;
+                }
 
                 ulong ownerId = clientId == k_emptySeat
                     ? NetworkManager.ServerClientId
                     : clientId;
 
                 station.stationNetworkObject.ChangeOwnership(ownerId);
-                break;
+                return;
             }
+
+            Debug.LogWarning($"[RoleSync] TransferStationOwnership: {role}에 해당하는 스테이션을 찾지 못함");
         }
 
         // ─────────────────────────────────────────
