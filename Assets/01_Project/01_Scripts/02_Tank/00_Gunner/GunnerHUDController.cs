@@ -98,6 +98,12 @@ namespace IronSarcophagus.Tank.UI
         [Tooltip("차체(Body) 이미지 RectTransform — 포탑 기준 상대 각도로 회전 (포탑 이미지는 항상 고정)")]
         [SerializeField] private RectTransform _hullIndicatorTf;
 
+        [Header("Sensitivity & Zoom")]
+        [Tooltip("현재 민감도 배율을 표시할 TMP 텍스트")]
+        [SerializeField] private TextMeshProUGUI _sensitivityText;
+        [Tooltip("현재 줌 배율을 표시할 TMP 텍스트")]
+        [SerializeField] private TextMeshProUGUI _zoomText;
+
 
         // ─────────────────────────────────────────────────────────
         // 내부 상태
@@ -114,12 +120,28 @@ namespace IronSarcophagus.Tank.UI
         // ─────────────────────────────────────────────────────────
         private void Start()
         {
-            // GuideLInes 자식 Image 캐싱
             if (_guideLines != null)
                 _guideLineImages = _guideLines.GetComponentsInChildren<Image>();
 
             SetCrosshairState(0f, _colorUnloaded);
             _prevIsLoaded = false;
+
+            if (_aimController != null)
+            {
+                _aimController.OnSensitivityChanged += RefreshSensitivityText;
+                _aimController.OnZoomChanged        += RefreshZoomText;
+                RefreshSensitivityText(_aimController.CurrentSensitivity);
+                RefreshZoomText(_aimController.CurrentZoom);
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (_aimController != null)
+            {
+                _aimController.OnSensitivityChanged -= RefreshSensitivityText;
+                _aimController.OnZoomChanged        -= RefreshZoomText;
+            }
         }
 
         private void Update()
@@ -233,6 +255,18 @@ namespace IronSarcophagus.Tank.UI
         // ─────────────────────────────────────────────────────────
         // 3. 탄약 정보 (Ammo Info)
         // ─────────────────────────────────────────────────────────
+
+        private void RefreshSensitivityText(float sensitivity)
+        {
+            if (_sensitivityText != null)
+                _sensitivityText.text = $"SENS x{sensitivity:F2}";
+        }
+
+        private void RefreshZoomText(float zoom)
+        {
+            if (_zoomText != null)
+                _zoomText.text = $"x{(int)zoom}";
+        }
 
         private void UpdateAmmoInfo()
         {

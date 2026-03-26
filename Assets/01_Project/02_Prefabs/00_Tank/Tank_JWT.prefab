@@ -287,7 +287,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 2893158704
+  GlobalObjectIdHash: 527159515
   InScenePlacedSourceGlobalObjectIdHash: 0
   DeferredDespawnTick: 0
   Ownership: 1
@@ -313,17 +313,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IronSarcophagus.Tank.TankDriver
   ShowTopMostFoldoutHeaderGroup: 1
-  cameraSwitcher: {fileID: 0}
-  tankRoot: {fileID: 4842480309330178724}
-  tankBody: {fileID: 5878232711514088250}
-  handleInteractable: {fileID: 0}
-  moveInputAction: {fileID: -60998027439631388, guid: c348712bda248c246b8c49b3db54643f,
-    type: 3}
-  moveSpeed: 20
-  turnSpeed: 60
-  inputDeadzone: 0.08
-  accelTime: 1.5
-  decelTime: 0.5
+  _cameraSwitcher: {fileID: 0}
+  _tankRoot: {fileID: 0}
+  _tankBody: {fileID: 0}
+  _handleInteractable: {fileID: 0}
+  _moveInputAction: {fileID: 0}
+  _moveSpeed: 5
+  _turnSpeed: 60
+  _inputDeadzone: 0.08
+  _accelTime: 1.5
+  _decelTime: 0.5
   onDriveStarted:
     m_PersistentCalls:
       m_Calls: []
@@ -633,9 +632,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IronSarcophagus.Tank.Gunner.BarrelLoader
   ShowTopMostFoldoutHeaderGroup: 1
-  aimController: {fileID: 3608614593660509297}
-  ballisticCalc: {fileID: 756691226766517429}
-  loadedIndicator: {fileID: 0}
+  _aimController: {fileID: 0}
+  _ballisticCalc: {fileID: 0}
+  _loadedIndicator: {fileID: 0}
 --- !u!114 &5001832935365562436
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1057,9 +1056,21 @@ MonoBehaviour:
   _fireInputAction: {fileID: 0}
   _yawSpeed: 30
   _pitchSpeed: 20
+  _sensitivityInputAction: {fileID: -8666952849799569744, guid: c348712bda248c246b8c49b3db54643f,
+    type: 3}
+  _sensitivityMin: 0.25
+  _sensitivityMax: 4
+  _sensitivityStep: 1.5
+  _zoomInAction: {fileID: -2103030483189574194, guid: c348712bda248c246b8c49b3db54643f,
+    type: 3}
+  _zoomOutAction: {fileID: -7351692169088088805, guid: c348712bda248c246b8c49b3db54643f,
+    type: 3}
+  _scopeCamera: {fileID: 7099657220472055727}
   _pitchMin: -10
   _pitchMax: 25
   _loadIndicatorRenderer: {fileID: 0}
+  _debugBallisticCalc: {fileID: 0}
+  _debugAmmoData: {fileID: 0}
 --- !u!114 &756691226766517429
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1089,7 +1100,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::IronSarcophagus.Tank.Gunner.FireSystem
   _aimController: {fileID: 3608614593660509297}
   _ballisticCalc: {fileID: 756691226766517429}
-  _barrelLoader: {fileID: 1137128915807660291}
   _projectileType: 0
   _muzzleTransform: {fileID: 7609559798852317186}
   _muzzleFlashVFX: {fileID: 0}
@@ -1402,7 +1412,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 2776407904
+  GlobalObjectIdHash: 4238294704
   InScenePlacedSourceGlobalObjectIdHash: 4238294704
   DeferredDespawnTick: 0
   Ownership: 1
@@ -1439,6 +1449,10 @@ MonoBehaviour:
     FrontMm: 100
     SideMm: 60
     RearMm: 40
+  _trackToHullMult: 0.2
+  _barrelToTurretMult: 0.5
+  _turretToHullMult: 0.3
+  _turretToBarrelMult: 0.4
 --- !u!1 &6631215629401865811
 GameObject:
   m_ObjectHideFlags: 0

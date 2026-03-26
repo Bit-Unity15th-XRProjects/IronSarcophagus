@@ -52,6 +52,19 @@ namespace IronSarcophagus.Tank.Gunner
         [Header("Sensitivity")]
         [SerializeField] private float _yawSpeed   = 30f; // 수평 회전 속도 (도/초)
         [SerializeField] private float _pitchSpeed = 20f; // 수직 회전 속도 (도/초)
+        [Tooltip("민감도 조절 입력 — 오른쪽 썸스틱 Y축 (Grab 중에만 동작)")]
+        [SerializeField] private InputActionReference _sensitivityInputAction;
+        [SerializeField] private float _sensitivityMin  = 0.25f;
+        [SerializeField] private float _sensitivityMax  = 4f;
+        [SerializeField] private float _sensitivityStep = 1.5f; // 초당 변화량
+
+        [Header("Zoom")]
+        [Tooltip("줌 인 버튼 — XRI Left Interaction / ZoomIn (X버튼)")]
+        [SerializeField] private InputActionReference _zoomInAction;
+        [Tooltip("줌 아웃 버튼 — XRI Left Interaction / ZoomOut (Y버튼)")]
+        [SerializeField] private InputActionReference _zoomOutAction;
+        [Tooltip("배율 적용 카메라 — 없으면 줌 시각 효과 없이 수치만 변경")]
+        [SerializeField] private Camera _scopeCamera;
 
         [Header("Clamp")]
         [SerializeField] private float _pitchMin = -10f;  // 포신 최소 각도
@@ -85,6 +98,12 @@ namespace IronSarcophagus.Tank.Gunner
         /// <summary>현재 포신 수직 각도 (도). GunnerHUD가 읽는다.</summary>
         public float CurrentPitch => _netPitch.Value;
 
+        /// <summary>현재 민감도 배율. GunnerHUD가 읽는다.</summary>
+        public float CurrentSensitivity => _sensitivityMultiplier;
+
+        /// <summary>현재 줌 배율 (1 / 2 / 4). GunnerHUD가 읽는다.</summary>
+        public float CurrentZoom => k_zoomLevels[_zoomIndex];
+
         /// <summary>장전 완료 상태. FireSystem에서 설정, HUD가 읽는다.</summary>
         public bool IsLoaded
         {
@@ -108,12 +127,23 @@ namespace IronSarcophagus.Tank.Gunner
         /// </summary>
         public event Action OnFireRequested;
 
+        /// <summary>민감도 변경 시 발생 — GunnerHUD가 구독하여 텍스트 갱신.</summary>
+        public event Action<float> OnSensitivityChanged;
+
+        /// <summary>줌 배율 변경 시 발생 — GunnerHUD가 구독하여 텍스트 갱신.</summary>
+        public event Action<float> OnZoomChanged;
+
         // ─────────────────────────────────────────────────
         // Private
         // ─────────────────────────────────────────────────
+        private static readonly float[] k_zoomLevels = { 1f, 2f, 4f };
+
         private Vector2 _aimInput;
-        private bool _isGrabbed;
-        private XROrigin _cachedOrigin; // Grab 시 찾은 XROrigin 캐시 (이후 재탐색 실패 대비)
+        private bool    _isGrabbed;
+        private XROrigin _cachedOrigin;
+        private float   _sensitivityMultiplier = 1f;
+        private int     _zoomIndex             = 0;
+        private float   _baseFOV               = 60f;
 #if UNITY_EDITOR
         private bool _editorIsLoaded; // NGO 미실행 시 IsLoaded 대용
         [Header("Debug (Editor Only)")]
@@ -225,6 +255,20 @@ namespace IronSarcophagus.Tank.Gunner
                 _fireInputAction.action.performed += OnFirePerformed;
             }
 
+            if (_sensitivityInputAction != null)
+                _sensitivityInputAction.action.Enable();
+
+            if (_zoomInAction != null)
+            {
+                _zoomInAction.action.Enable();
+                _zoomInAction.action.performed += OnZoomInPerformed;
+            }
+            if (_zoomOutAction != null)
+            {
+                _zoomOutAction.action.Enable();
+                _zoomOutAction.action.performed += OnZoomOutPerformed;
+            }
+
             if (_locomotionGrabTarget != null)
             {
                 _locomotionGrabTarget.selectEntered.AddListener(OnLocomotionGrabbed);
@@ -243,6 +287,20 @@ namespace IronSarcophagus.Tank.Gunner
                 _fireInputAction.action.Disable();
             }
 
+            if (_sensitivityInputAction != null)
+                _sensitivityInputAction.action.Disable();
+
+            if (_zoomInAction != null)
+            {
+                _zoomInAction.action.performed -= OnZoomInPerformed;
+                _zoomInAction.action.Disable();
+            }
+            if (_zoomOutAction != null)
+            {
+                _zoomOutAction.action.performed -= OnZoomOutPerformed;
+                _zoomOutAction.action.Disable();
+            }
+
             if (_locomotionGrabTarget != null)
             {
                 _locomotionGrabTarget.selectEntered.RemoveListener(OnLocomotionGrabbed);
@@ -252,8 +310,7 @@ namespace IronSarcophagus.Tank.Gunner
 
         private void Start()
         {
-            // 초기 상태: Grab 전 thumbstick = 플레이어 회전 (Turn 활성)
-            // Grab 시 SetTurnEnabled(false) → thumbstick이 조준에 독점
+            _baseFOV = _scopeCamera != null ? _scopeCamera.fieldOfView : 60f;
         }
 
         private void Update()
@@ -297,6 +354,7 @@ namespace IronSarcophagus.Tank.Gunner
 
             ReadInput();
             RotateTurret();
+            UpdateSensitivity();
         }
 
         // ─────────────────────────────────────────────────
@@ -353,15 +411,51 @@ namespace IronSarcophagus.Tank.Gunner
         // ─────────────────────────────────────────────────
         private void RotateTurret()
         {
-            // Owner가 직접 NetworkVariable을 갱신 → OnValueChanged로 모든 클라이언트에 동기화
-            _netYaw.Value += _aimInput.x * _yawSpeed * Time.deltaTime;
+            float speed = _sensitivityMultiplier;
+            _netYaw.Value += _aimInput.x * _yawSpeed * speed * Time.deltaTime;
             if (_turretYawTransform != null)
                 _turretYawTransform.localRotation = Quaternion.Euler(0f, _netYaw.Value, 0f);
 
             _netPitch.Value = Mathf.Clamp(
-                _netPitch.Value - _aimInput.y * _pitchSpeed * Time.deltaTime, _pitchMin, _pitchMax);
+                _netPitch.Value - _aimInput.y * _pitchSpeed * speed * Time.deltaTime, _pitchMin, _pitchMax);
             if (_barrelPitchTransform != null)
                 _barrelPitchTransform.localRotation = Quaternion.Euler(_netPitch.Value, 0f, 0f);
+        }
+
+        private void UpdateSensitivity()
+        {
+            if (_sensitivityInputAction == null) return;
+            float input = _sensitivityInputAction.action.ReadValue<Vector2>().y;
+            if (Mathf.Abs(input) < 0.1f) return;
+
+            float prev = _sensitivityMultiplier;
+            _sensitivityMultiplier = Mathf.Clamp(
+                _sensitivityMultiplier + input * _sensitivityStep * Time.deltaTime,
+                _sensitivityMin, _sensitivityMax);
+
+            if (!Mathf.Approximately(prev, _sensitivityMultiplier))
+                OnSensitivityChanged?.Invoke(_sensitivityMultiplier);
+        }
+
+        private void OnZoomInPerformed(InputAction.CallbackContext _)
+        {
+            if (!_isGrabbed) return;
+            _zoomIndex = (_zoomIndex + 1) % k_zoomLevels.Length;
+            ApplyZoom();
+        }
+
+        private void OnZoomOutPerformed(InputAction.CallbackContext _)
+        {
+            if (!_isGrabbed) return;
+            _zoomIndex = (_zoomIndex - 1 + k_zoomLevels.Length) % k_zoomLevels.Length;
+            ApplyZoom();
+        }
+
+        private void ApplyZoom()
+        {
+            if (_scopeCamera != null)
+                _scopeCamera.fieldOfView = _baseFOV / k_zoomLevels[_zoomIndex];
+            OnZoomChanged?.Invoke(k_zoomLevels[_zoomIndex]);
         }
 
         // ─────────────────────────────────────────────────
