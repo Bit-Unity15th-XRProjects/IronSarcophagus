@@ -50,6 +50,10 @@ namespace IronSarcophagus.Tank
         public UnityEvent onDriveStarted;
         public UnityEvent onDriveStopped;
 
+        /// <summary>씬을 넘어 구독 가능한 static 이벤트 (로컬 플레이어 기준).</summary>
+        public static event System.Action OnLocalDriveStarted;
+        public static event System.Action OnLocalDriveStopped;
+
         // ─── 내부 상태 ────────────────────────────────────────
         private bool _isDriving;
         private float _lastMoveInput;
@@ -161,6 +165,7 @@ namespace IronSarcophagus.Tank
 
             _cameraSwitcher?.SwitchDriverView();
             onDriveStarted.Invoke();
+            OnLocalDriveStarted?.Invoke();
         }
 
         private void OnHandleReleased(SelectExitEventArgs args)
@@ -180,6 +185,7 @@ namespace IronSarcophagus.Tank
 
             _cameraSwitcher?.SwitchPlayerView();
             onDriveStopped.Invoke();
+            OnLocalDriveStopped?.Invoke();
         }
 
         private void OnRoleSyncRoleChanged(RoleSync.StationRole newRole)
@@ -196,6 +202,7 @@ namespace IronSarcophagus.Tank
 
             _cameraSwitcher?.SwitchPlayerView();
             onDriveStopped.Invoke();
+            OnLocalDriveStopped?.Invoke();
         }
 
         private IEnumerator WaitForRoleSync()

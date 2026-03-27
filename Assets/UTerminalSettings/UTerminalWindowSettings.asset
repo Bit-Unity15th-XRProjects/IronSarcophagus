@@ -1,0 +1,273 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bc23a291fd625b047b1643cca1441694, type: 3}
+  m_Name: UTerminalWindowSettings
+  m_EditorClassIdentifier: UTerminal.Editor::UTerminal.UTerminalWindowSettings
+  profiles:
+  - profileId: 94c518cb-71a4-4476-a141-1c4a74a4a49a
+    profileName: PowerShell
+    shellExecutable: powershell.exe
+    arguments: -NoLogo -NoExit
+    workingDirectory: 
+    environmentVariables: []
+    colorTheme:
+      backgroundColor: {r: 0.08, g: 0.08, b: 0.15, a: 1}
+      borderColor: {r: 0.12, g: 0.12, b: 0.2, a: 1}
+      outputBackgroundColor: {r: 0.02, g: 0.02, b: 0.05, a: 1}
+      textColor: {r: 0.9, g: 0.9, b: 0.9, a: 1}
+      promptColor: {r: 0.4, g: 0.8, b: 1, a: 1}
+      errorColor: {r: 1, g: 0.4, b: 0.4, a: 1}
+    iconName: d_winbtn_mac_max
+    isBuiltIn: 1
+    sortOrder: 1
+    terminalColumns: 64
+    terminalRows: 27
+  - profileId: 95dbe645-f80f-417f-84de-b77147e831c4
+    profileName: CMD
+    shellExecutable: cmd.exe
+    arguments: 
+    workingDirectory: 
+    environmentVariables: []
+    colorTheme:
+      backgroundColor: {r: 0.12, g: 0.12, b: 0.12, a: 1}
+      borderColor: {r: 0.18, g: 0.18, b: 0.18, a: 1}
+      outputBackgroundColor: {r: 0.14, g: 0.14, b: 0.14, a: 1}
+      textColor: {r: 0.75, g: 0.75, b: 0.75, a: 1}
+      promptColor: {r: 0.3, g: 0.8, b: 0.3, a: 1}
+      errorColor: {r: 1, g: 0.4, b: 0.4, a: 1}
+    iconName: d_winbtn_mac_min
+    isBuiltIn: 1
+    sortOrder: 2
+    terminalColumns: 80
+    terminalRows: 24
+  - profileId: 59c62275-bebc-4584-8a61-b2e5f785f37c
+    profileName: Git Bash
+    shellExecutable: C:\Program Files\Git\bin\bash.exe
+    arguments: --login -i
+    workingDirectory: 
+    environmentVariables: []
+    colorTheme:
+      backgroundColor: {r: 0.1, g: 0.1, b: 0.1, a: 1}
+      borderColor: {r: 0.16, g: 0.16, b: 0.16, a: 1}
+      outputBackgroundColor: {r: 0.02, g: 0.02, b: 0.02, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      promptColor: {r: 0.4, g: 1, b: 0.4, a: 1}
+      errorColor: {r: 1, g: 0.3, b: 0.3, a: 1}
+    iconName: d_P4_CheckOutRemote
+    isBuiltIn: 1
+    sortOrder: 3
+    terminalColumns: 80
+    terminalRows: 24
+  - profileId: f766ad08-49de-460c-9085-7bde9567614b
+    profileName: Claude CLI
+    shellExecutable: claude
+    arguments: 
+    workingDirectory: 
+    environmentVariables: []
+    colorTheme:
+      backgroundColor: {r: 0.15, g: 0.1, b: 0.06, a: 1}
+      borderColor: {r: 0.2, g: 0.14, b: 0.08, a: 1}
+      outputBackgroundColor: {r: 0.04, g: 0.02, b: 0.01, a: 1}
+      textColor: {r: 0.95, g: 0.9, b: 0.85, a: 1}
+      promptColor: {r: 1, g: 0.7, b: 0.4, a: 1}
+      errorColor: {r: 1, g: 0.5, b: 0.5, a: 1}
+    iconName: d_CloudConnect
+    isBuiltIn: 1
+    sortOrder: 4
+    terminalColumns: 117
+    terminalRows: 32
+  - profileId: e2ba8ac4-7e11-43f3-b8d2-266c8e9a3571
+    profileName: Claude CLI (Bypass Permissions)
+    shellExecutable: claude
+    arguments: --dangerously-skip-permissions
+    workingDirectory: 
+    environmentVariables: []
+    colorTheme:
+      backgroundColor: {r: 0.18, g: 0.08, b: 0.08, a: 1}
+      borderColor: {r: 0.24, g: 0.12, b: 0.1, a: 1}
+      outputBackgroundColor: {r: 0.06, g: 0.02, b: 0.02, a: 1}
+      textColor: {r: 0.95, g: 0.88, b: 0.85, a: 1}
+      promptColor: {r: 1, g: 0.55, b: 0.35, a: 1}
+      errorColor: {r: 1, g: 0.4, b: 0.4, a: 1}
+    iconName: d_CloudConnect
+    isBuiltIn: 1
+    sortOrder: 5
+    terminalColumns: 80
+    terminalRows: 24
+  - profileId: 47b31233-0d01-4c6e-b657-ca36581e343b
+    profileName: Gemini CLI
+    shellExecutable: gemini
+    arguments: 
+    workingDirectory: 
+    environmentVariables: []
+    colorTheme:
+      backgroundColor: {r: 0.06, g: 0.1, b: 0.18, a: 1}
+      borderColor: {r: 0.1, g: 0.14, b: 0.24, a: 1}
+      outputBackgroundColor: {r: 0.02, g: 0.04, b: 0.08, a: 1}
+      textColor: {r: 0.9, g: 0.95, b: 1, a: 1}
+      promptColor: {r: 0.4, g: 0.7, b: 1, a: 1}
+      errorColor: {r: 1, g: 0.4, b: 0.4, a: 1}
+    iconName: d_CloudConnect
+    isBuiltIn: 1
+    sortOrder: 6
+    terminalColumns: 80
+    terminalRows: 24
+  - profileId: 0994ab94-9109-4ad7-a766-965fb820ff6d
+    profileName: Codex CLI
+    shellExecutable: codex
+    arguments: 
+    workingDirectory: 
+    environmentVariables: []
+    colorTheme:
+      backgroundColor: {r: 0.08, g: 0.12, b: 0.08, a: 1}
+      borderColor: {r: 0.12, g: 0.18, b: 0.12, a: 1}
+      outputBackgroundColor: {r: 0.02, g: 0.05, b: 0.02, a: 1}
+      textColor: {r: 0.9, g: 0.95, b: 0.9, a: 1}
+      promptColor: {r: 0.4, g: 1, b: 0.6, a: 1}
+      errorColor: {r: 1, g: 0.4, b: 0.4, a: 1}
+    iconName: d_CloudConnect
+    isBuiltIn: 1
+    sortOrder: 7
+    terminalColumns: 80
+    terminalRows: 24
+  - profileId: dc1ab420-1a27-41a3-96a4-949929a3f1d1
+    profileName: Python
+    shellExecutable: python
+    arguments: 
+    workingDirectory: 
+    environmentVariables:
+    - key: PYTHONDONTWRITEBYTECODE
+      value: 1
+    colorTheme:
+      backgroundColor: {r: 0.12, g: 0.12, b: 0.08, a: 1}
+      borderColor: {r: 0.18, g: 0.18, b: 0.12, a: 1}
+      outputBackgroundColor: {r: 0.03, g: 0.03, b: 0.01, a: 1}
+      textColor: {r: 0.95, g: 0.95, b: 0.85, a: 1}
+      promptColor: {r: 1, g: 0.85, b: 0.3, a: 1}
+      errorColor: {r: 1, g: 0.4, b: 0.4, a: 1}
+    iconName: d_TextScriptImporter Icon
+    isBuiltIn: 0
+    sortOrder: 10
+    terminalColumns: 80
+    terminalRows: 24
+  - profileId: 2a529f63-a75b-40fc-a3f6-291bff227de6
+    profileName: Node.js
+    shellExecutable: node
+    arguments: 
+    workingDirectory: 
+    environmentVariables: []
+    colorTheme:
+      backgroundColor: {r: 0.08, g: 0.12, b: 0.08, a: 1}
+      borderColor: {r: 0.12, g: 0.18, b: 0.12, a: 1}
+      outputBackgroundColor: {r: 0.01, g: 0.04, b: 0.01, a: 1}
+      textColor: {r: 0.9, g: 0.95, b: 0.9, a: 1}
+      promptColor: {r: 0.4, g: 0.9, b: 0.4, a: 1}
+      errorColor: {r: 1, g: 0.4, b: 0.4, a: 1}
+    iconName: d_js Script Icon
+    isBuiltIn: 0
+    sortOrder: 11
+    terminalColumns: 80
+    terminalRows: 24
+  - profileId: 81476a14-e943-4c34-bc01-21f568261631
+    profileName: .NET CLI
+    shellExecutable: cmd.exe
+    arguments: 
+    workingDirectory: 
+    environmentVariables:
+    - key: DOTNET_CLI_TELEMETRY_OPTOUT
+      value: 1
+    - key: DOTNET_NOLOGO
+      value: 1
+    colorTheme:
+      backgroundColor: {r: 0.1, g: 0.06, b: 0.14, a: 1}
+      borderColor: {r: 0.16, g: 0.1, b: 0.2, a: 1}
+      outputBackgroundColor: {r: 0.03, g: 0.01, b: 0.05, a: 1}
+      textColor: {r: 0.92, g: 0.88, b: 0.96, a: 1}
+      promptColor: {r: 0.7, g: 0.5, b: 1, a: 1}
+      errorColor: {r: 1, g: 0.4, b: 0.4, a: 1}
+    iconName: d_dll Script Icon
+    isBuiltIn: 0
+    sortOrder: 12
+    terminalColumns: 80
+    terminalRows: 24
+  - profileId: a2946810-fc3b-4729-83ff-af0f3b6dcb18
+    profileName: Docker
+    shellExecutable: docker
+    arguments: run -it --rm alpine sh
+    workingDirectory: 
+    environmentVariables: []
+    colorTheme:
+      backgroundColor: {r: 0.06, g: 0.1, b: 0.16, a: 1}
+      borderColor: {r: 0.1, g: 0.16, b: 0.22, a: 1}
+      outputBackgroundColor: {r: 0.01, g: 0.03, b: 0.06, a: 1}
+      textColor: {r: 0.88, g: 0.94, b: 1, a: 1}
+      promptColor: {r: 0.3, g: 0.7, b: 1, a: 1}
+      errorColor: {r: 1, g: 0.4, b: 0.4, a: 1}
+    iconName: d_Package Manager
+    isBuiltIn: 0
+    sortOrder: 13
+    terminalColumns: 80
+    terminalRows: 24
+  defaultProfileId: 94c518cb-71a4-4476-a141-1c4a74a4a49a
+  profileSchemaVersion: 2
+  fontSize: 12
+  maxOutputLines: 1000
+  maxHistorySize: 500
+  keyBindings:
+    search:
+      action: Search
+      key: 102
+      ctrl: 1
+      shift: 0
+      alt: 0
+    copy:
+      action: Copy
+      key: 99
+      ctrl: 1
+      shift: 0
+      alt: 0
+    paste:
+      action: Paste
+      key: 118
+      ctrl: 1
+      shift: 0
+      alt: 0
+    clearScreen:
+      action: Clear Screen
+      key: 108
+      ctrl: 1
+      shift: 0
+      alt: 0
+    newTab:
+      action: New Tab
+      key: 116
+      ctrl: 1
+      shift: 1
+      alt: 0
+    closeTab:
+      action: Close Tab
+      key: 119
+      ctrl: 1
+      shift: 0
+      alt: 0
+    nextMatch:
+      action: Next Match
+      key: 284
+      ctrl: 0
+      shift: 0
+      alt: 0
+    prevMatch:
+      action: Previous Match
+      key: 284
+      ctrl: 0
+      shift: 1
+      alt: 0

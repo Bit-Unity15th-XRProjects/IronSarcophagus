@@ -51,11 +51,12 @@
 
 using System.Collections;
 using System.Collections.Generic;
+using IronSarcophagus.Network;
+using IronSarcophagus.Tank;
 using Unity.Netcode;
 using Unity.XR.CoreUtils;
 using UnityEngine;
 using UnityEngine.UI;
-using IronSarcophagus.Network;
 
 namespace IronSarcophagus.UI
 {
@@ -98,6 +99,13 @@ namespace IronSarcophagus.UI
         // ─────────────────────────────────────────
         // 라이프사이클
         // ─────────────────────────────────────────
+        void Awake()
+        {
+            // SetActive(false) 시에도 구독이 유지되어야 하므로 OnEnable이 아닌 Awake에서 구독.
+            TankDriver.OnLocalDriveStarted += OnDriveStarted;
+            TankDriver.OnLocalDriveStopped += OnDriveStopped;
+        }
+
         void Start()
         {
             _xrOrigin = FindFirstObjectByType<XROrigin>();
@@ -131,9 +139,15 @@ namespace IronSarcophagus.UI
 
         void OnDestroy()
         {
+            TankDriver.OnLocalDriveStarted -= OnDriveStarted;
+            TankDriver.OnLocalDriveStopped -= OnDriveStopped;
+
             if (RoleSync.Instance != null)
                 RoleSync.Instance.OnStationOccupancyChanged -= OnOccupancyChanged;
         }
+
+        void OnDriveStarted() => gameObject.SetActive(false);
+        void OnDriveStopped() => gameObject.SetActive(true);
 
         // ─────────────────────────────────────────
         // 버튼 핸들러
