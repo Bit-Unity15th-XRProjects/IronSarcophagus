@@ -267,7 +267,7 @@ public class AmmoPackDispenser : NetworkBehaviour
         _interactionManager.SelectExit(interactor, _rackInteractable);
     }
 
-    protected override void OnDestroy()
+    public override void OnDestroy()
     {
         if (_rackInteractable != null)
             _rackInteractable.selectEntered.RemoveListener(OnDispenserGrabbed);
