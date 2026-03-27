@@ -190,7 +190,7 @@ namespace IronSarcophagus.Tank
 
         private void OnRoleSyncRoleChanged(RoleSync.StationRole newRole)
         {
-            if (newRole == RoleSync.StationRole.Driver || !_isDriving) return;
+            if (newRole == RoleSync.StationRole.Driver) return;
 
             _isDriving = false;
             _lastMoveInput = 0f;
