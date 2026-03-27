@@ -11,7 +11,8 @@
         "Unity.Services.Core",
         "Unity.TextMeshPro",
         "Unity.Services.Multiplayer",
-        "IronSarcophagus.Systems"
+        "IronSarcophagus.Systems",
+        "IronSarcophagus.Gameplay"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

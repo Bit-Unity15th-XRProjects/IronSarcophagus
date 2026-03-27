@@ -5,7 +5,9 @@
         "IronSarcophagus.Core",
         "IronSarcophagus.Tank",
         "IronSarcophagus.Enemy",
-        "Unity.Netcode.Runtime"
+        "IronSarcophagus.Systems",
+        "Unity.Netcode.Runtime",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
