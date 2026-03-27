@@ -88,7 +88,7 @@ public class AmmoPackDispenser : NetworkBehaviour
         GetComponentsInChildren(true, _preloadedShells);
 
         _interactionManager = _rackInteractable.interactionManager
-                              ?? FindObjectOfType<XRInteractionManager>();
+                              ?? FindAnyObjectByType<XRInteractionManager>();
     }
 
     private void OnDispenserGrabbed(SelectEnterEventArgs args)
@@ -267,7 +267,7 @@ public class AmmoPackDispenser : NetworkBehaviour
         _interactionManager.SelectExit(interactor, _rackInteractable);
     }
 
-    private void OnDestroy()
+    protected override void OnDestroy()
     {
         if (_rackInteractable != null)
             _rackInteractable.selectEntered.RemoveListener(OnDispenserGrabbed);
