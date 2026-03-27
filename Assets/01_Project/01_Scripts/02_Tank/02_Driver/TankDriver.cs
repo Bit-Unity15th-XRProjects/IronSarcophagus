@@ -1,4 +1,6 @@
+using System.Collections;
 using IronSarcophagus.Network;
+using IronSarcophagus.Systems;
 using Unity.Netcode;
 using Unity.XR.CoreUtils;
 using UnityEngine;
@@ -7,6 +9,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion;
+using UnityEngine.XR.Interaction.Toolkit.Locomotion.Movement;
 
 namespace IronSarcophagus.Tank
 {
@@ -195,9 +198,9 @@ namespace IronSarcophagus.Tank
             onDriveStopped.Invoke();
         }
 
-        private System.Collections.IEnumerator WaitForRoleSync()
+        private IEnumerator WaitForRoleSync()
         {
-            yield return new UnityEngine.WaitUntil(() => RoleSync.Instance != null);
+            yield return new WaitUntil(() => RoleSync.Instance != null);
             RoleSync.Instance.OnLocalRoleChanged += OnRoleSyncRoleChanged;
         }
 
@@ -206,7 +209,14 @@ namespace IronSarcophagus.Tank
         {
             var providers = origin.GetComponentsInChildren<LocomotionProvider>(includeInactive: true);
             foreach (var provider in providers)
+            {
+                // 씬 정책: 03_Game에서는 ContinuousMoveProvider를 복원하지 않는다
+                if (enabled && !XRLocomotionSceneController.IsMoveAllowed
+                    && provider is ContinuousMoveProvider)
+                    continue;
+
                 provider.enabled = enabled;
+            }
         }
 
         private void SetActionsEnabled(bool enabled)

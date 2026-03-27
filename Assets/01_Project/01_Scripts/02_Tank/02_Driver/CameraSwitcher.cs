@@ -64,9 +64,16 @@ namespace IronSarcophagus.Tank
         {
             if (!_isDriving || _driverCameraPos == null || _xrOrigin == null || _xrOrigin.Camera == null) return;
 
-            // _driverCameraPos 회전 델타를 XR Origin에 적용 (전차 회전 반영, 고개 회전 유지).
-            Quaternion rotDelta = _driverCameraPos.rotation * Quaternion.Inverse(_prevDriverCameraRot);
-            _xrOrigin.transform.rotation = rotDelta * _xrOrigin.transform.rotation;
+            // 전차 회전 중 Yaw(수평 회전)만 XR Origin에 반영.
+            // Pitch/Roll까지 적용하면 XR Origin에 기울기가 누적되어 뒤틀림이 발생한다.
+            float prevYaw = _prevDriverCameraRot.eulerAngles.y;
+            float currYaw = _driverCameraPos.rotation.eulerAngles.y;
+            float yawDelta = Mathf.DeltaAngle(prevYaw, currYaw);
+
+            if (Mathf.Abs(yawDelta) > 0.001f)
+                _xrOrigin.transform.RotateAround(
+                    _xrOrigin.Camera.transform.position, Vector3.up, yawDelta);
+
             _prevDriverCameraRot = _driverCameraPos.rotation;
 
             // XR Origin을 이동해 카메라 world position을 _driverCameraPos에 고정.
@@ -82,6 +89,9 @@ namespace IronSarcophagus.Tank
 
             EnsureReferences();
 
+            // XR Origin에 누적된 pitch/roll 제거 (yaw만 보존)
+            ClearOriginTilt();
+
             _xrOrigin.MoveCameraToWorldLocation(_driverSeatPos.position);
             _xrOrigin.MatchOriginUpCameraForward(Vector3.up, _driverSeatPos.forward);
         }
@@ -92,8 +102,20 @@ namespace IronSarcophagus.Tank
             _isDriving = true;
 
             EnsureReferences();
+
+            ClearOriginTilt();
+
             _xrOrigin.MoveCameraToWorldLocation(_driverCameraPos.position);
             _xrOrigin.MatchOriginUpCameraForward(Vector3.up, _driverCameraPos.forward);
+            _prevDriverCameraRot = _driverCameraPos.rotation; // 첫 LateUpdate 델타가 0이 되도록 초기화
+        }
+
+        /// <summary>XR Origin의 pitch/roll을 0으로 리셋하여 뒤틀림을 방지한다.</summary>
+        private void ClearOriginTilt()
+        {
+            if (_xrOrigin == null) return;
+            Vector3 euler = _xrOrigin.transform.eulerAngles;
+            _xrOrigin.transform.rotation = Quaternion.Euler(0f, euler.y, 0f);
         }
 
         /// <summary>null인 참조를 재탐색합니다.</summary>

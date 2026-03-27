@@ -4,6 +4,7 @@
     "references": [
         "IronSarcophagus.Core",
         "IronSarcophagus.Network",
+        "IronSarcophagus.Systems",
         "Unity.Netcode.Runtime",
         "Unity.XR.Interaction.Toolkit",
         "Unity.XR.CoreUtils",

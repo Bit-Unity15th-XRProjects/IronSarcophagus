@@ -384,14 +384,13 @@ namespace IronSarcophagus.Tank.Gunner
         }
 
         /// <summary>
-        /// XROrigin 하위의 회전 Provider(Snap/Continuous Turn)만 활성/비활성.
+        /// XROrigin 하위의 ContinuousTurnProvider만 활성/비활성.
         /// Grab 중 썸스틱을 조준에 독점 사용하기 위해 호출.
+        /// SnapTurnProvider는 XRLocomotionSceneController가 항상 꺼둔 상태이므로 건드리지 않는다.
         /// </summary>
         private static void SetTurnEnabled(XROrigin origin, bool enabled)
         {
             foreach (var p in origin.GetComponentsInChildren<ContinuousTurnProvider>(includeInactive: true))
-                p.enabled = enabled;
-            foreach (var p in origin.GetComponentsInChildren<SnapTurnProvider>(includeInactive: true))
                 p.enabled = enabled;
         }
 
