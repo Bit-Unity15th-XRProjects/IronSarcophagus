@@ -199,10 +199,10 @@ namespace IronSarcophagus.Network
             LeaveCurrentStationOnServer(clientId);
         }
 
-        private void OnGunnerChanged(ulong _, ulong v) => HandleOccupancyChanged(StationRole.Gunner, v);
-        private void OnDriverChanged(ulong _, ulong v) => HandleOccupancyChanged(StationRole.Driver, v);
-        private void OnLoaderChanged(ulong _, ulong v) => HandleOccupancyChanged(StationRole.Loader, v);
-        private void OnRepairChanged(ulong _, ulong v) => HandleOccupancyChanged(StationRole.Repair, v);
+        private void OnGunnerChanged(ulong oldClientId, ulong newClientId) => HandleOccupancyChanged(StationRole.Gunner, newClientId);
+        private void OnDriverChanged(ulong oldClientId, ulong newClientId) => HandleOccupancyChanged(StationRole.Driver, newClientId);
+        private void OnLoaderChanged(ulong oldClientId, ulong newClientId) => HandleOccupancyChanged(StationRole.Loader, newClientId);
+        private void OnRepairChanged(ulong oldClientId, ulong newClientId) => HandleOccupancyChanged(StationRole.Repair, newClientId);
 
         // ─────────────────────────────────────────
         // 공개 API (클라이언트에서 호출)
