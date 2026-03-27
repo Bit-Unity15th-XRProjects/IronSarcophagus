@@ -8,5 +8,9 @@
       "Bash(find /c/Users/NullMa/IronSarcophagus/Assets -type f -name *HUD* -o -type f -name *hud*)",
       "Bash(find /c/Users/NullMa/IronSarcophagus/Assets -type d -name *UI* -o -type d -name *HUD*)"
     ]
-  }
+  },
+  "enabledMcpjsonServers": [
+    "uterminal"
+  ],
+  "enableAllProjectMcpServers": true
 }

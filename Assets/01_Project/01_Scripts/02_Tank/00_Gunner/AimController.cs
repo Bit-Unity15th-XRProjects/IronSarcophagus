@@ -315,41 +315,6 @@ namespace IronSarcophagus.Tank.Gunner
 
         private void Update()
         {
-#if UNITY_EDITOR
-            // New Input System 키보드 API 사용 (레거시 Input.GetKey는 이 프로젝트에서 동작 안 함)
-            // NGO 미실행 시 IsOwner=false / _isGrabbed=false 가드를 우회하기 위해 가드 앞에 배치
-            var kb = UnityEngine.InputSystem.Keyboard.current;
-            if (kb != null)
-            {
-                // L: 장전 상태 토글 (NGO 미실행 시 _editorIsLoaded 사용)
-                if (kb.lKey.wasPressedThisFrame)
-                {
-                    IsLoaded = !IsLoaded;
-                    if (_debugBallisticCalc != null)
-                        _debugBallisticCalc.SetAmmoData(IsLoaded ? _debugAmmoData : null);
-                }
-
-                // 스페이스: 강제 발사 (NGO 없이 직접 이벤트 발행 — IsOwner/Rpc 경로 우회)
-                // NetworkVariable 쓰기보다 먼저 체크해야 NGO 미실행 시 예외로 중단되지 않음
-                if (kb.spaceKey.wasPressedThisFrame)
-                    OnFireRequested?.Invoke();
-
-                float keyYaw   = (kb.rightArrowKey.isPressed ? 1f : 0f)
-                                - (kb.leftArrowKey.isPressed  ? 1f : 0f);
-                float keyPitch = (kb.downArrowKey.isPressed  ? 1f : 0f)
-                                - (kb.upArrowKey.isPressed    ? 1f : 0f);
-
-                _netYaw.Value += keyYaw * _yawSpeed * Time.deltaTime;
-                if (_turretYawTransform != null)
-                    _turretYawTransform.localRotation = Quaternion.Euler(0f, _netYaw.Value, 0f);
-
-                _netPitch.Value = Mathf.Clamp(
-                    _netPitch.Value + keyPitch * _pitchSpeed * Time.deltaTime, _pitchMin, _pitchMax);
-                if (_barrelPitchTransform != null)
-                    _barrelPitchTransform.localRotation = Quaternion.Euler(_netPitch.Value, 0f, 0f);
-            }
-#endif
-
             if (!_isGrabbed) return;
 
             ReadInput();

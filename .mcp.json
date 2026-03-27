@@ -1,0 +1,9 @@
+﻿{
+  "mcpServers": {
+    "uterminal": {
+      "command": "C:\\Users\\Monstera\\OneDrive\\Desktop\\IronSarcophagus\\Library\\UTerminalMcpBridge\\win-x64\\UTerminalMcpBridge.exe",
+      "args": ["--pipe", "uterminal-mcp-645c7403"],
+      "description": "UTerminal MCP Server - Unity Editor Terminal + AI Tools"
+    }
+  }
+}
