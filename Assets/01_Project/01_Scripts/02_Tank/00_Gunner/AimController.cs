@@ -78,10 +78,10 @@ namespace IronSarcophagus.Tank.Gunner
         // Network Variables — 모든 클라이언트에 동기화
         // ─────────────────────────────────────────────────
         private readonly NetworkVariable<float> _netYaw = new(
-            0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+            0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
         private readonly NetworkVariable<float> _netPitch = new(
-            0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+            0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
         /// <summary>장전 완료 상태. BarrelLoader(서버)가 쓰고, HUD/FireSystem이 읽는다.</summary>
         private readonly NetworkVariable<bool> _netIsLoaded = new(
@@ -142,6 +142,9 @@ namespace IronSarcophagus.Tank.Gunner
         private bool    _isGrabbed;
         private XROrigin _cachedOrigin;
         private float   _sensitivityMultiplier = 1f;
+        // 클라이언트 측 로컬 예측값 — 서버 왕복 지연 없이 즉시 transform 반영용
+        private float _localYaw;
+        private float _localPitch;
         private int     _zoomIndex             = 0;
         private float   _baseFOV               = 60f;
 #if UNITY_EDITOR
@@ -332,6 +335,10 @@ namespace IronSarcophagus.Tank.Gunner
             var origin = args.interactorObject.transform.GetComponentInParent<XROrigin>();
             if (origin == null) return;
 
+            // 비-서버 클라이언트: grab 시작 시 로컬 예측값을 서버 값과 동기화
+            _localYaw   = _netYaw.Value;
+            _localPitch = _netPitch.Value;
+
             _isGrabbed = true;
             _cachedOrigin = origin;
             SetTurnEnabled(_cachedOrigin, false);          // thumbstick → 조준 전용
@@ -375,15 +382,41 @@ namespace IronSarcophagus.Tank.Gunner
         // ─────────────────────────────────────────────────
         private void RotateTurret()
         {
-            float speed = _sensitivityMultiplier;
-            _netYaw.Value += _aimInput.x * _yawSpeed * speed * Time.deltaTime;
-            if (_turretYawTransform != null)
-                _turretYawTransform.localRotation = Quaternion.Euler(0f, _netYaw.Value, 0f);
+            float speed      = _sensitivityMultiplier;
+            float yawDelta   =  _aimInput.x * _yawSpeed   * speed * Time.deltaTime;
+            float pitchDelta =  _aimInput.y * _pitchSpeed * speed * Time.deltaTime;
 
-            _netPitch.Value = Mathf.Clamp(
-                _netPitch.Value - _aimInput.y * _pitchSpeed * speed * Time.deltaTime, _pitchMin, _pitchMax);
-            if (_barrelPitchTransform != null)
-                _barrelPitchTransform.localRotation = Quaternion.Euler(_netPitch.Value, 0f, 0f);
+            if (IsServer)
+            {
+                // 서버(또는 호스트 Gunner): NetworkVariable에 직접 씀
+                _netYaw.Value  += yawDelta;
+                _netPitch.Value = Mathf.Clamp(_netPitch.Value - pitchDelta, _pitchMin, _pitchMax);
+                // 서버는 OnValueChanged가 발생하지 않으므로 직접 transform 적용
+                if (_turretYawTransform   != null) _turretYawTransform.localRotation   = Quaternion.Euler(0f, _netYaw.Value, 0f);
+                if (_barrelPitchTransform != null) _barrelPitchTransform.localRotation = Quaternion.Euler(_netPitch.Value, 0f, 0f);
+            }
+            else
+            {
+                // 비-서버 Gunner 클라이언트: 로컬 예측으로 즉시 transform 반영 후 delta를 서버로 전달
+                _localYaw   += yawDelta;
+                _localPitch  = Mathf.Clamp(_localPitch - pitchDelta, _pitchMin, _pitchMax);
+
+                if (_turretYawTransform   != null) _turretYawTransform.localRotation   = Quaternion.Euler(0f, _localYaw,   0f);
+                if (_barrelPitchTransform != null) _barrelPitchTransform.localRotation = Quaternion.Euler(_localPitch, 0f, 0f);
+
+                UpdateAimServerRpc(yawDelta, pitchDelta);
+            }
+        }
+
+        /// <summary>
+        /// 비-서버 Gunner 클라이언트가 회전 delta를 서버로 전달.
+        /// 서버에서 NetworkVariable을 갱신하여 나머지 클라이언트에 동기화된다.
+        /// </summary>
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+        private void UpdateAimServerRpc(float yawDelta, float pitchDelta)
+        {
+            _netYaw.Value  += yawDelta;
+            _netPitch.Value = Mathf.Clamp(_netPitch.Value - pitchDelta, _pitchMin, _pitchMax);
         }
 
         private void UpdateSensitivity()
@@ -454,7 +487,7 @@ namespace IronSarcophagus.Tank.Gunner
         /// </summary>
         public void ResetAim(float yaw = 0f, float pitch = 0f)
         {
-            if (!IsOwner) return;
+            if (!IsServer) return;
             _netYaw.Value   = yaw;
             _netPitch.Value = pitch;
         }
