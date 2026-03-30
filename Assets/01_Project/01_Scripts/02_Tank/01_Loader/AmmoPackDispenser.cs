@@ -51,6 +51,9 @@ public class AmmoPackDispenser : NetworkBehaviour
     // ServerRpc 요청과 ClientRpc 응답 사이에 잡은 Interactor를 임시 보관합니다.
     private UnityEngine.XR.Interaction.Toolkit.Interactors.IXRSelectInteractor _pendingInteractor;
 
+    // 요청 처리 중 재요청을 차단하는 플래그 (Grab → Release → Re-Grab 레이스 컨디션 방지)
+    private bool _isRequestPending;
+
     private void Awake()
     {
         // AmmoPack과 동일한 이유로 NGO 부모 계층 검사 비활성화
@@ -104,6 +107,14 @@ public class AmmoPackDispenser : NetworkBehaviour
             return;
         }
 
+        if (_isRequestPending)
+        {
+            Debug.LogWarning("[AmmoDispenser] OnDispenserGrabbed: 이전 요청 처리 중 — 중복 Grab 해제");
+            StartCoroutine(ReleaseNextFrame(args.interactorObject));
+            return;
+        }
+
+        _isRequestPending = true;
         _pendingInteractor = args.interactorObject;
         RequestPackRpc();
         Debug.Log("[AmmoDispenser] RequestPackRpc 호출");
@@ -135,6 +146,7 @@ public class AmmoPackDispenser : NetworkBehaviour
     {
         var interactor = _pendingInteractor;
         _pendingInteractor = null;
+        _isRequestPending = false;
 
         Debug.Log($"[AmmoDispenser] ReceivePackRpc: shellId={shellNetworkObjectId}");
 

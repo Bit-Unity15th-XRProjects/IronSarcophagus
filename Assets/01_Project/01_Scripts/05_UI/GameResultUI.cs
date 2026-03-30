@@ -55,7 +55,7 @@ namespace IronSarcophagus.UI
         private void HandleEnemyCountChanged(int count)
         {
             if (_enemyCountText != null)
-                _enemyCountText.text = $"남은 적: {count}";
+                _enemyCountText.text = $"Enemy Count: {count}";
         }
 
         public void ShowGameOver()
