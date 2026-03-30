@@ -561,6 +561,8 @@ namespace IronSarcophagus.Enemy
             ProjectilePoolManager.Instance?.Get(
                 _projectileType, muzzlePos, Quaternion.LookRotation(fireDir), fireDir * speed);
 
+            NotifyFired(muzzlePos);
+
             if (_ammoData == null) return;
             if (!Physics.Raycast(muzzlePos, fireDir, out RaycastHit hit, _attackRange * 2f, _hitMask)) return;
 
@@ -582,6 +584,7 @@ namespace IronSarcophagus.Enemy
         {
             yield return new WaitForSeconds(delay);
             SplashDamageUtils.Apply(info, _splashOcclusionMask);
+            NotifyImpact(info);
         }
 
         private static bool TryCalculateLaunchDir(

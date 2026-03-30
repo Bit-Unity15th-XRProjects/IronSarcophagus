@@ -128,6 +128,7 @@ GameObject:
   - component: {fileID: 2442951877633007075}
   - component: {fileID: 3411337582010771148}
   - component: {fileID: 2341237140330296509}
+  - component: {fileID: 749966015123486708}
   m_Layer: 8
   m_Name: Enemy - Infantry_AT
   m_TagString: Enemy_AntiTank
@@ -273,6 +274,25 @@ MonoBehaviour:
   _deathVFXPrefab: {fileID: 0}
   _despawnAfterDeath: 1
   _despawnDelay: 3
+--- !u!114 &749966015123486708
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5946742964583067264}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4cf69ad6a7aba04c9bb79559b878c1c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: IronSarcophagus.Enemy::IronSarcophagus.Enemy.EnemyVFXHandler
+  _enemyBase: {fileID: 2442951877633007075}
+  _muzzleFlashVFXPrefab: {fileID: 4158566037266319950, guid: 59ef204e571681a45aa56e4770dddf0b,
+    type: 3}
+  _impactVFXPrefabs:
+  - {fileID: 4158566037266319950, guid: 7a42db52c95702648bbb79e8a382cc21, type: 3}
+  _scaleWithBlastRadius: 1
+  _blastScaleMultiplier: 1
 --- !u!1 &8352635173164690092
 GameObject:
   m_ObjectHideFlags: 0

@@ -38,8 +38,8 @@ namespace IronSarcophagus.Tank.Gunner
         [SerializeField] private LayerMask _splashOcclusionMask;
 
         // ─── 이벤트 ──────────────────────────────────────────────
-        /// <summary>착탄 발생. 매개변수: 착탄 월드 위치. LJY VFX/SFX가 구독.</summary>
-        public event System.Action<Vector3> OnImpact;
+        /// <summary>착탄 발생. 매개변수: 착탄 DamageInfo (위치·탄종·스플래시 반경 포함). ImpactVFXHandler가 구독.</summary>
+        public event System.Action<DamageInfo> OnImpact;
 
         // ─── 생애주기 ─────────────────────────────────────────────
         private void OnEnable()
@@ -66,8 +66,8 @@ namespace IronSarcophagus.Tank.Gunner
                 return;
             }
 
-            // 포구 화염 VFX (미구현)
-            //_muzzleFlashVFX?.Play();
+            // 포구 화염 VFX
+            _muzzleFlashVFX?.Play();
 
             SpawnVisualProjectile();
 
@@ -111,7 +111,7 @@ namespace IronSarcophagus.Tank.Gunner
             yield return new WaitForSeconds(delay);
 
             SplashDamageUtils.Apply(info, _splashOcclusionMask);
-            OnImpact?.Invoke(info.HitPoint);
+            OnImpact?.Invoke(info);
         }
 
         // ─── 시각 발사체 ─────────────────────────────────────────

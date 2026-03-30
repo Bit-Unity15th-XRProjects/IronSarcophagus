@@ -6,11 +6,13 @@
       "Bash(git commit:*)",
       "Bash(grep \"\\\\.cs$\")",
       "Bash(find /c/Users/NullMa/IronSarcophagus/Assets -type f -name *HUD* -o -type f -name *hud*)",
-      "Bash(find /c/Users/NullMa/IronSarcophagus/Assets -type d -name *UI* -o -type d -name *HUD*)"
+      "Bash(find /c/Users/NullMa/IronSarcophagus/Assets -type d -name *UI* -o -type d -name *HUD*)",
+      "Bash(awk 'NR>=580 && NR<=650' \"Assets/01_Project/02_Prefabs/00_Tank/DisplayHUD_Gunner.prefab\")",
+      "Bash(grep -B1 \"$guid\")"
     ]
   },
+  "enableAllProjectMcpServers": true,
   "enabledMcpjsonServers": [
     "uterminal"
-  ],
-  "enableAllProjectMcpServers": true
+  ]
 }

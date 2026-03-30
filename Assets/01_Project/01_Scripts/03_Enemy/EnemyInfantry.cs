@@ -194,6 +194,8 @@ namespace IronSarcophagus.Enemy
             // 연출 — 풀에서 투사체 생성
             ProjectilePoolManager.Instance?.Get(_projectileType, muzzlePos, Quaternion.LookRotation(fireDir), fireDir * _projectileSpeed);
 
+            NotifyFired(muzzlePos);
+
             // 판정 — Hitscan
             if (!Physics.Raycast(muzzlePos, fireDir, out RaycastHit hit, _attackRange * 2f, _hitMask)) return;
 
@@ -212,6 +214,7 @@ namespace IronSarcophagus.Enemy
         {
             yield return new WaitForSeconds(delay);
             SplashDamageUtils.Apply(info, default);
+            NotifyImpact(info);
         }
 
         protected override void Die()
