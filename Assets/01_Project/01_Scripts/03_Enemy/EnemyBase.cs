@@ -28,6 +28,12 @@ namespace IronSarcophagus.Enemy
         /// <summary>사망 시 발생. WaveManager가 구독하여 적 수를 추적한다.</summary>
         public event Action OnDied;
 
+        /// <summary>발사 시 발생. 매개변수: 포구 위치. EnemyVFXHandler가 Muzzle VFX에 구독.</summary>
+        public event Action<Vector3> OnFired;
+
+        /// <summary>착탄 확정 시 발생. EnemyVFXHandler가 착탄 VFX에 구독.</summary>
+        public event Action<DamageInfo> OnImpact;
+
         public bool IsDead => _currentHP <= 0f;
 
         protected virtual void Awake()
@@ -102,6 +108,14 @@ namespace IronSarcophagus.Enemy
             OnDied?.Invoke();
             // NetworkObject 제거는 WaveManager 또는 외부에서 담당
         }
+
+        // ─── 이벤트 발행 헬퍼 ────────────────────────────────────
+
+        /// <summary>서브클래스에서 발사 시 호출. EnemyVFXHandler에 Muzzle VFX를 알린다.</summary>
+        protected void NotifyFired(Vector3 muzzlePos) => OnFired?.Invoke(muzzlePos);
+
+        /// <summary>서브클래스에서 착탄 확정 시 호출. EnemyVFXHandler에 착탄 VFX를 알린다.</summary>
+        protected void NotifyImpact(DamageInfo info) => OnImpact?.Invoke(info);
 
         // ─── 공통 유틸리티 ───────────────────────────────────────
 

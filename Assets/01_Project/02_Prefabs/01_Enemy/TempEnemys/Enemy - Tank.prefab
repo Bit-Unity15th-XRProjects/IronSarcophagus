@@ -862,6 +862,7 @@ GameObject:
   - component: {fileID: 1028133218602204531}
   - component: {fileID: -4272975764459026489}
   - component: {fileID: 6622693818724032623}
+  - component: {fileID: -8589787352678325476}
   m_Layer: 8
   m_Name: Enemy - Tank
   m_TagString: Enemy_Tank
@@ -898,7 +899,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 830729305
+  GlobalObjectIdHash: 4260663610
   InScenePlacedSourceGlobalObjectIdHash: 4238294704
   DeferredDespawnTick: 0
   Ownership: 1
@@ -975,7 +976,7 @@ MonoBehaviour:
   _ammoData: {fileID: 11400000, guid: 8cd31a5fff65dbb4cbfc5f04f4a8e3ec, type: 2}
   _hitMask:
     serializedVersion: 2
-    m_Bits: 2624
+    m_Bits: 7872
   _splashOcclusionMask:
     serializedVersion: 2
     m_Bits: 3072
@@ -1034,6 +1035,25 @@ MonoBehaviour:
   _deathVFXPrefab: {fileID: 0}
   _despawnAfterDeath: 1
   _despawnDelay: 3
+--- !u!114 &-8589787352678325476
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5724111681583870622}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4cf69ad6a7aba04c9bb79559b878c1c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: IronSarcophagus.Enemy::IronSarcophagus.Enemy.EnemyVFXHandler
+  _enemyBase: {fileID: 1028133218602204531}
+  _muzzleFlashVFXPrefab: {fileID: 4158566037266319950, guid: 59ef204e571681a45aa56e4770dddf0b,
+    type: 3}
+  _impactVFXPrefabs:
+  - {fileID: 4158566037266319950, guid: 7a42db52c95702648bbb79e8a382cc21, type: 3}
+  _scaleWithBlastRadius: 1
+  _blastScaleMultiplier: 1
 --- !u!1 &6631215629401865811
 GameObject:
   m_ObjectHideFlags: 0
