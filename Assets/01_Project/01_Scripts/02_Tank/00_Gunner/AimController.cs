@@ -342,6 +342,10 @@ namespace IronSarcophagus.Tank.Gunner
             _isGrabbed = true;
             _cachedOrigin = origin;
             SetTurnEnabled(_cachedOrigin, false);          // thumbstick → 조준 전용
+
+            // 방어적 재활성화: ContinuousTurnProvider.OnDisable()가 공유 InputAction을
+            // 비활성화했을 수 있으므로 aim action을 즉시 재활성화
+            if (_aimInputAction != null) _aimInputAction.action.Enable();
         }
 
         private void OnLocomotionReleased(SelectExitEventArgs args)
