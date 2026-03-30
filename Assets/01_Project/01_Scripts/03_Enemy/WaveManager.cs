@@ -128,7 +128,12 @@ namespace IronSarcophagus.Enemy
 
         private IEnumerator SpawnWave(WaveData wave)
         {
-            _aliveCount = 0;
+            // 스폰 전에 총 예정 수를 미리 설정해 broadcast
+            // → UI가 즉시 초기 카운트를 표시하고, 스폰 도중 적이 죽어도 0이 되지 않음 (Race Condition 방지)
+            _aliveCount = wave.infantryPrefabs.Length
+                        + wave.lightVehiclePrefabs.Length
+                        + wave.tankPrefabs.Length;
+            OnAliveCountChanged?.Invoke(_aliveCount);
             ShuffleSpawnPoints();   // 웨이브 시작마다 순서 재셔플
 
             foreach (var prefab in wave.infantryPrefabs)
@@ -187,7 +192,13 @@ namespace IronSarcophagus.Enemy
             {
                 enemy.SetTarget(_playerTank);
                 enemy.OnDied += HandleEnemyDied;
-                _aliveCount++;
+            }
+            else
+            {
+                // EnemyBase가 없으면 죽음 이벤트를 받을 수 없으므로 미리 설정한 카운트에서 제외
+                _aliveCount--;
+                OnAliveCountChanged?.Invoke(_aliveCount);
+                Debug.LogWarning($"[WaveManager] {prefab.name}에 EnemyBase가 없습니다. 카운트에서 제외합니다.");
             }
         }
 
