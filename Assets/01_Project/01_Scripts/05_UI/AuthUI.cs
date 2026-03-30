@@ -25,7 +25,7 @@ namespace IronSarcophagus.UI
 
             if (result)
             {
-                _successAlert.SetActive(true);
+                gameObject.SetActive(false);
             }
             else
             {

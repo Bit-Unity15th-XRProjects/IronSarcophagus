@@ -10,7 +10,6 @@
 //
 // 2. BarrelLoader 컴포넌트 인스펙터 설정
 //    - Aim Controller    : AimController 컴포넌트 연결 (포수 GameObject)
-//    - Loaded Indicator  : 색상을 표시할 Renderer 연결 (장전:초록 / 미장전:빨강)
 //    - Socket            : 이 GameObject에 달린 XRSocketInteractor 자동 연결됨
 //
 // 3. AmmoPack 프리팹 설정 확인
@@ -47,10 +46,6 @@ namespace IronSarcophagus.Tank.Gunner
         [Header("References")]
         [SerializeField] private AimController _aimController;
         [SerializeField] private BallisticCalc  _ballisticCalc;
-        [SerializeField] private Renderer _loadedIndicator;
-
-        private static readonly Color k_loadedColor   = Color.green;
-        private static readonly Color k_unloadedColor = Color.red;
 
         // 서버에서만 쓰고, 모든 클라이언트가 읽습니다.
         // 값이 바뀌면 OnValueChanged 로 자동 전파되어 색상을 동기화합니다.
@@ -75,14 +70,10 @@ namespace IronSarcophagus.Tank.Gunner
             _socket = GetComponent<XRSocketInteractor>();
             _socket.selectEntered.AddListener(OnAmmoInserted);
             _socket.selectExited.AddListener(OnAmmoRemoved);
-            SetIndicatorColor(false); // 네트워크 스폰 전 초기값
         }
 
         public override void OnNetworkSpawn()
         {
-            _netIsLoaded.OnValueChanged += OnLoadedNetworkChanged;
-            SetIndicatorColor(_netIsLoaded.Value);
-
             // 서버에서만 발사 이벤트 구독 — FireSystem._barrelLoader 인스턴스 불일치 문제 우회
             if (IsServer && _aimController != null)
                 _aimController.OnFireRequested += NotifyFired;
@@ -90,8 +81,6 @@ namespace IronSarcophagus.Tank.Gunner
 
         public override void OnNetworkDespawn()
         {
-            _netIsLoaded.OnValueChanged -= OnLoadedNetworkChanged;
-
             if (_aimController != null)
                 _aimController.OnFireRequested -= NotifyFired;
         }
@@ -101,14 +90,6 @@ namespace IronSarcophagus.Tank.Gunner
             if (_socket == null) return;
             _socket.selectEntered.RemoveListener(OnAmmoInserted);
             _socket.selectExited.RemoveListener(OnAmmoRemoved);
-        }
-
-        private void OnLoadedNetworkChanged(bool prev, bool current) => SetIndicatorColor(current);
-
-        private void SetIndicatorColor(bool loaded)
-        {
-            if (_loadedIndicator == null) return;
-            _loadedIndicator.material.color = loaded ? k_loadedColor : k_unloadedColor;
         }
 
         // ─── 삽입 ─────────────────────────────────────────────────

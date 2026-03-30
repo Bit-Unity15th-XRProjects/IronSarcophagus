@@ -12,6 +12,9 @@ EditorBuildSettings:
     path: Assets/01_Project/00_Scenes/01_Title.unity
     guid: 411466f312194974abf24448c4dd5593
   - enabled: 1
+    path: Assets/01_Project/00_Scenes/02_Lobby.unity
+    guid: 3cb15aa9935b63a409e73e847eef9f28
+  - enabled: 1
     path: Assets/01_Project/00_Scenes/03_Game.unity
     guid: 1668570767700b9498d0335b963db998
   m_configObjects:

@@ -16,7 +16,9 @@
 //   비활성화하거나 "Host 대기 중" 안내 텍스트로 대체 권장.
 // ============================================================
 
+using IronSarcophagus.Gameplay;
 using IronSarcophagus.Systems;
+using TMPro;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -26,9 +28,7 @@ namespace IronSarcophagus.UI
     {
         [SerializeField] private GameObject _gameOverPanel;
         [SerializeField] private GameObject _gameClearPanel;
-
-        [Tooltip("Host가 아닐 때 재시작 버튼 자동 비활성화")]
-        [SerializeField] private GameObject _restartButton;
+        [SerializeField] private TMP_Text   _enemyCountText;
 
         private GameManager _gameManager;
 
@@ -40,11 +40,22 @@ namespace IronSarcophagus.UI
             if (_gameClearPanel != null) _gameClearPanel.SetActive(false);
         }
 
-        private void Start()
+        private void OnEnable()
         {
-            // Host가 아니면 재시작 버튼 숨김
-            if (_restartButton != null && NetworkManager.Singleton != null)
-                _restartButton.SetActive(NetworkManager.Singleton.IsHost);
+            AnnihilationGameMode.OnEnemyCountChanged += HandleEnemyCountChanged;
+            AnnihilationGameMode.OnGameClear         += ShowGameClear;
+        }
+
+        private void OnDisable()
+        {
+            AnnihilationGameMode.OnEnemyCountChanged -= HandleEnemyCountChanged;
+            AnnihilationGameMode.OnGameClear         -= ShowGameClear;
+        }
+
+        private void HandleEnemyCountChanged(int count)
+        {
+            if (_enemyCountText != null)
+                _enemyCountText.text = $"Enemy Count: {count}";
         }
 
         public void ShowGameOver()

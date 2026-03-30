@@ -94,7 +94,6 @@ namespace IronSarcophagus.UI
         // XROrigin 캐시
         XROrigin _xrOrigin;
         bool _roleSyncSubscribed;
-        static readonly WaitForSeconds k_pollInterval = new(0.5f);
 
         // ─────────────────────────────────────────
         // 라이프사이클
@@ -123,6 +122,9 @@ namespace IronSarcophagus.UI
 
         void OnEnable()
         {
+            // RoleSync 준비 전에 버튼 클릭이 들어오지 않도록 먼저 비활성화
+            SetSlotsInteractable(false);
+
             // Canvas가 활성화될 때마다 구독 시도
             // (비활성화 시 코루틴이 중단되므로 OnEnable에서 재시작)
             if (!TrySubscribeRoleSync())
@@ -222,11 +224,15 @@ namespace IronSarcophagus.UI
 
         IEnumerator WaitForRoleSync()
         {
-            while (!_roleSyncSubscribed)
-            {
-                yield return k_pollInterval;
-                TrySubscribeRoleSync();
-            }
+            // 0.5초 폴링 대신 WaitUntil 사용 — Instance가 설정되는 즉시 다음 프레임에 반응
+            yield return new WaitUntil(() => RoleSync.Instance != null);
+            TrySubscribeRoleSync();
+        }
+
+        void SetSlotsInteractable(bool interactable)
+        {
+            foreach (var slot in _slots)
+                if (slot.button != null) slot.button.interactable = interactable;
         }
 
         void RefreshAllSlots()

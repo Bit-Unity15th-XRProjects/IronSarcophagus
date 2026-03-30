@@ -51,6 +51,8 @@ namespace IronSarcophagus.Enemy
 
         /// <summary>웨이브 시작 시 발행. 매개변수: 현재 웨이브 인덱스 (0부터).</summary>
         public event Action<int> OnWaveStarted;
+        /// <summary>적 1마리 사망 시 발행. 매개변수: 현재 생존 적 수.</summary>
+        public event Action<int> OnAliveCountChanged;
         /// <summary>모든 웨이브 클리어 시 발행. GameManager가 구독하여 승리 판정.</summary>
         public event Action OnAllWavesCleared;
 
@@ -79,9 +81,12 @@ namespace IronSarcophagus.Enemy
         }
 #endif
 
-        public override void OnNetworkSpawn()
+        public override void OnNetworkSpawn() { }
+
+        /// <summary>서버에서 웨이브를 시작한다. AnnihilationGameMode 등 모드 컨트롤러가 호출.</summary>
+        public void StartGame()
         {
-            if (!IsServer) return;
+            if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer) return;
             StartNextWave();
         }
 
@@ -123,7 +128,12 @@ namespace IronSarcophagus.Enemy
 
         private IEnumerator SpawnWave(WaveData wave)
         {
-            _aliveCount = 0;
+            // 스폰 전에 총 예정 수를 미리 설정해 broadcast
+            // → UI가 즉시 초기 카운트를 표시하고, 스폰 도중 적이 죽어도 0이 되지 않음 (Race Condition 방지)
+            _aliveCount = wave.infantryPrefabs.Length
+                        + wave.lightVehiclePrefabs.Length
+                        + wave.tankPrefabs.Length;
+            OnAliveCountChanged?.Invoke(_aliveCount);
             ShuffleSpawnPoints();   // 웨이브 시작마다 순서 재셔플
 
             foreach (var prefab in wave.infantryPrefabs)
@@ -182,13 +192,20 @@ namespace IronSarcophagus.Enemy
             {
                 enemy.SetTarget(_playerTank);
                 enemy.OnDied += HandleEnemyDied;
-                _aliveCount++;
+            }
+            else
+            {
+                // EnemyBase가 없으면 죽음 이벤트를 받을 수 없으므로 미리 설정한 카운트에서 제외
+                _aliveCount--;
+                OnAliveCountChanged?.Invoke(_aliveCount);
+                Debug.LogWarning($"[WaveManager] {prefab.name}에 EnemyBase가 없습니다. 카운트에서 제외합니다.");
             }
         }
 
         private void HandleEnemyDied()
         {
             _aliveCount--;
+            OnAliveCountChanged?.Invoke(_aliveCount);
             if (_aliveCount <= 0)
                 StartNextWave();
         }

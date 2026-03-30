@@ -14,6 +14,7 @@ namespace IronSarcophagus.Systems
         Authenticating,
         Authenticated,
         Connecting,
+        ModeSelecting,    // 세션 생성 후 게임 모드 선택 대기
         Lobby,            // 세션 참가 직후 → Lobby 씬 로드 요청
         InLobby,          // Lobby 씬 안에서 플레이어가 대기 중
         Connected,
@@ -24,6 +25,8 @@ namespace IronSarcophagus.Systems
 
     public class GameManager : MonoBehaviour
     {
+        public static GameMode SelectedMode { get; private set; }
+
         public GameState State { get; private set; }
 
         // 현재 활성화된 비-Boot 씬 (Additive로 로드된 씬)
@@ -31,19 +34,24 @@ namespace IronSarcophagus.Systems
 
         private async void Start()
         {
+            // Boot 씬 보존: NGO 기본값(Single)은 클라이언트 접속 시 모든 씬을 언로드하므로
+            // Additive로 변경해 Boot 씬을 유지하고 SynchronizeNetworkObjectScene 오류를 방지
+            NetworkManager.Singleton.OnClientStarted += SetAdditiveSceneSync;
+            NetworkManager.Singleton.OnServerStarted += SetAdditiveSceneSync;
+
             if (UnityServices.State == ServicesInitializationState.Uninitialized)
             {
-                try
-                {
-                    await UnityServices.InitializeAsync();
-                }
-                catch (Exception ex)
-                {
-                    Debug.LogError($"초기화 실패. {ex.Message}");
-                }
+                try { await UnityServices.InitializeAsync(); }
+                catch (Exception ex) { Debug.LogError($"초기화 실패. {ex.Message}"); }
             }
 
             StartCoroutine(Workflow());
+        }
+
+        private void SetAdditiveSceneSync()
+        {
+            if (NetworkManager.Singleton.IsServer)
+                NetworkManager.Singleton.SceneManager.SetClientSynchronizationMode(LoadSceneMode.Additive);
         }
 
         IEnumerator Workflow()
@@ -201,6 +209,13 @@ namespace IronSarcophagus.Systems
             while (!op.isDone) yield return null;
 
             _activeScene = default;
+        }
+
+        public void SelectMode(GameMode mode)
+        {
+            if (!NetworkManager.Singleton.IsHost) return;
+            SelectedMode = mode;
+            State = GameState.Connected;
         }
 
         public void StartGame()
