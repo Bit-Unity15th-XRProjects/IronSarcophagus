@@ -2893,8 +2893,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 330233940
-  InScenePlacedSourceGlobalObjectIdHash: 0
+  GlobalObjectIdHash: 2719078628
+  InScenePlacedSourceGlobalObjectIdHash: 1544592709
   DeferredDespawnTick: 0
   Ownership: 1
   AlwaysReplicateAsRoot: 0
@@ -3813,8 +3813,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 4242154381
-  InScenePlacedSourceGlobalObjectIdHash: 0
+  GlobalObjectIdHash: 1188053627
+  InScenePlacedSourceGlobalObjectIdHash: 1544592709
   DeferredDespawnTick: 0
   Ownership: 1
   AlwaysReplicateAsRoot: 0
@@ -5769,8 +5769,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  GlobalObjectIdHash: 2950302817
-  InScenePlacedSourceGlobalObjectIdHash: 4041630486
+  GlobalObjectIdHash: 3289551201
+  InScenePlacedSourceGlobalObjectIdHash: 1544592709
   DeferredDespawnTick: 0
   Ownership: 0
   AlwaysReplicateAsRoot: 0
@@ -7161,8 +7161,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 4142694378
-  InScenePlacedSourceGlobalObjectIdHash: 0
+  GlobalObjectIdHash: 2257231385
+  InScenePlacedSourceGlobalObjectIdHash: 1544592709
   DeferredDespawnTick: 0
   Ownership: 1
   AlwaysReplicateAsRoot: 0
@@ -10082,8 +10082,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 1670683998
-  InScenePlacedSourceGlobalObjectIdHash: 0
+  GlobalObjectIdHash: 4103659192
+  InScenePlacedSourceGlobalObjectIdHash: 1544592709
   DeferredDespawnTick: 0
   Ownership: 1
   AlwaysReplicateAsRoot: 0
@@ -10796,12 +10796,12 @@ PrefabInstance:
     - target: {fileID: 2225811714480416698, guid: 119cc7219de2ba444b28547746228cb4,
         type: 3}
       propertyPath: GlobalObjectIdHash
-      value: 713366545
+      value: 2227083332
       objectReference: {fileID: 0}
     - target: {fileID: 2225811714480416698, guid: 119cc7219de2ba444b28547746228cb4,
         type: 3}
       propertyPath: InScenePlacedSourceGlobalObjectIdHash
-      value: 1872419559
+      value: 1544592709
       objectReference: {fileID: 0}
     - target: {fileID: 3492822295834454196, guid: 119cc7219de2ba444b28547746228cb4,
         type: 3}
@@ -11063,12 +11063,12 @@ PrefabInstance:
     - target: {fileID: 2225811714480416698, guid: fe4e5b5491b432a4d99bec6b11b24bd2,
         type: 3}
       propertyPath: GlobalObjectIdHash
-      value: 1869072160
+      value: 2969921994
       objectReference: {fileID: 0}
     - target: {fileID: 2225811714480416698, guid: fe4e5b5491b432a4d99bec6b11b24bd2,
         type: 3}
       propertyPath: InScenePlacedSourceGlobalObjectIdHash
-      value: 1226427486
+      value: 1544592709
       objectReference: {fileID: 0}
     - target: {fileID: 3492822295834454196, guid: fe4e5b5491b432a4d99bec6b11b24bd2,
         type: 3}
@@ -11592,12 +11592,12 @@ PrefabInstance:
     - target: {fileID: 2225811714480416698, guid: 0baabc5ec2976ff43ac1bb6ce8f13075,
         type: 3}
       propertyPath: GlobalObjectIdHash
-      value: 3559687231
+      value: 2344603517
       objectReference: {fileID: 0}
     - target: {fileID: 2225811714480416698, guid: 0baabc5ec2976ff43ac1bb6ce8f13075,
         type: 3}
       propertyPath: InScenePlacedSourceGlobalObjectIdHash
-      value: 3392467097
+      value: 1544592709
       objectReference: {fileID: 0}
     - target: {fileID: 3492822295834454196, guid: 0baabc5ec2976ff43ac1bb6ce8f13075,
         type: 3}

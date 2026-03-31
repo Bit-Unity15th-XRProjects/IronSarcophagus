@@ -659,7 +659,6 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   _aimController: {fileID: 0}
   _ballisticCalc: {fileID: 0}
-  _loadedIndicator: {fileID: 0}
 --- !u!114 &5001832935365562436
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1214,8 +1213,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 381277479
-  InScenePlacedSourceGlobalObjectIdHash: 0
+  GlobalObjectIdHash: 3236407259
+  InScenePlacedSourceGlobalObjectIdHash: 4238294704
   DeferredDespawnTick: 0
   Ownership: 1
   AlwaysReplicateAsRoot: 0
@@ -1239,11 +1238,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1bc06f77e5fa13f46ae6fd62383bee9e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: IronSarcophagus.Tank::IronSarcophagus.Tank.Gunner.ImpactVFXHandler
-  _fireSystem: {fileID: 0}
+  _fireSystem: {fileID: 8135979100017465562}
   _impactVFXPrefabs:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
+  - {fileID: 6372287369205285200, guid: da7cb4a0bc17a514ca2041ebd8a6c413, type: 3}
+  - {fileID: 4158566037266319950, guid: 7a42db52c95702648bbb79e8a382cc21, type: 3}
+  - {fileID: 3345248989584403936, guid: 55abdbfa2eef75e4bb26e39b6fa55f6c, type: 3}
   _scaleWithBlastRadius: 1
   _blastScaleMultiplier: 1
 --- !u!1 &4913725932708995032

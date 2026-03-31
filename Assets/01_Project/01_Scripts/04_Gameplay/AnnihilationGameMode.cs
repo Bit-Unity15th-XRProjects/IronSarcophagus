@@ -36,9 +36,22 @@ namespace IronSarcophagus.Gameplay
         /// <summary>전 클라이언트에서 발행. 모든 웨이브 클리어 시.</summary>
         public static event Action OnGameClear;
 
+        // 서버가 기록하는 최신 적 수. 클라이언트 진입 시 초기값 제공에 사용.
+        private readonly NetworkVariable<int> _syncedEnemyCount = new(
+            0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+
         public override void OnNetworkSpawn()
         {
-            if (!IsServer) return;
+            // 클라이언트: NetworkVariable 변경 구독 + 진입 시 현재 값으로 즉시 초기화
+            _syncedEnemyCount.OnValueChanged += HandleSyncedEnemyCountChanged;
+
+            if (!IsServer)
+            {
+                if (_syncedEnemyCount.Value > 0)
+                    OnEnemyCountChanged?.Invoke(_syncedEnemyCount.Value);
+                return;
+            }
+
             if (GameManager.SelectedMode != GameMode.Annihilation) return;
 
             _waveManager.OnAliveCountChanged += HandleAliveCountChanged;
@@ -48,15 +61,23 @@ namespace IronSarcophagus.Gameplay
 
         public override void OnNetworkDespawn()
         {
+            _syncedEnemyCount.OnValueChanged -= HandleSyncedEnemyCountChanged;
+
             if (!IsServer) return;
 
             _waveManager.OnAliveCountChanged -= HandleAliveCountChanged;
             _waveManager.OnAllWavesCleared   -= HandleAllWavesCleared;
         }
 
+        private void HandleSyncedEnemyCountChanged(int _, int newVal) => OnEnemyCountChanged?.Invoke(newVal);
+
         // ─── 서버 이벤트 핸들러 ──────────────────────────────────
 
-        private void HandleAliveCountChanged(int count) => UpdateEnemyCountRpc(count);
+        private void HandleAliveCountChanged(int count)
+        {
+            _syncedEnemyCount.Value = count;
+            UpdateEnemyCountRpc(count);
+        }
 
         private void HandleAllWavesCleared() => ShowGameClearRpc();
 
