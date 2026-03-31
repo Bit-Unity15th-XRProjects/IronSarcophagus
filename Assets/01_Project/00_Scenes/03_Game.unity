@@ -314,29 +314,6 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 2776407904
       objectReference: {fileID: 0}
-    - target: {fileID: 381414323384558055, guid: 541123dd7bcb45d4eadcc7de4849ab20,
-        type: 3}
-      propertyPath: _fireSystem
-      value: 
-      objectReference: {fileID: 87953709}
-    - target: {fileID: 381414323384558055, guid: 541123dd7bcb45d4eadcc7de4849ab20,
-        type: 3}
-      propertyPath: '_impactVFXPrefabs.Array.data[0]'
-      value: 
-      objectReference: {fileID: 6372287369205285200, guid: da7cb4a0bc17a514ca2041ebd8a6c413,
-        type: 3}
-    - target: {fileID: 381414323384558055, guid: 541123dd7bcb45d4eadcc7de4849ab20,
-        type: 3}
-      propertyPath: '_impactVFXPrefabs.Array.data[1]'
-      value: 
-      objectReference: {fileID: 4158566037266319950, guid: 7a42db52c95702648bbb79e8a382cc21,
-        type: 3}
-    - target: {fileID: 381414323384558055, guid: 541123dd7bcb45d4eadcc7de4849ab20,
-        type: 3}
-      propertyPath: '_impactVFXPrefabs.Array.data[2]'
-      value: 
-      objectReference: {fileID: 3345248989584403936, guid: 55abdbfa2eef75e4bb26e39b6fa55f6c,
-        type: 3}
     - target: {fileID: 518920800824236731, guid: 541123dd7bcb45d4eadcc7de4849ab20,
         type: 3}
       propertyPath: GlobalObjectIdHash
@@ -402,16 +379,16 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 3236407259
       objectReference: {fileID: 0}
-    - target: {fileID: 5564122245060926807, guid: 541123dd7bcb45d4eadcc7de4849ab20,
-        type: 3}
-      propertyPath: InScenePlacedSourceGlobalObjectIdHash
-      value: 4238294704
-      objectReference: {fileID: 0}
     - target: {fileID: 5724111681583870622, guid: 541123dd7bcb45d4eadcc7de4849ab20,
         type: 3}
       propertyPath: m_Name
       value: Tank_JWT (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 6731908472619834521, guid: 541123dd7bcb45d4eadcc7de4849ab20,
+        type: 3}
+      propertyPath: _interiorRoot
+      value: 
+      objectReference: {fileID: 1330206212}
     - target: {fileID: 7472773688152420694, guid: 541123dd7bcb45d4eadcc7de4849ab20,
         type: 3}
       propertyPath: _cameraSwitcher
@@ -432,6 +409,11 @@ PrefabInstance:
       propertyPath: onDriveStopped.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 1393383776}
+    - target: {fileID: 7477215246111614603, guid: 541123dd7bcb45d4eadcc7de4849ab20,
+        type: 3}
+      propertyPath: _interiorRoot
+      value: 
+      objectReference: {fileID: 1330206212}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -455,18 +437,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
---- !u!114 &87953709 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8135979100017465562, guid: 541123dd7bcb45d4eadcc7de4849ab20,
-    type: 3}
-  m_PrefabInstance: {fileID: 87953706}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b0e83009805196f4fab2a5a49a43b32d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::IronSarcophagus.Tank.Gunner.FireSystem
 --- !u!114 &87953710 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 5564122245060926807, guid: 541123dd7bcb45d4eadcc7de4849ab20,
@@ -3901,7 +3871,6 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   _aimController: {fileID: 261543813}
   _ballisticCalc: {fileID: 261543812}
-  _loadedIndicator: {fileID: 1990840739}
 --- !u!114 &1260657424
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6783,6 +6752,74 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1963995957}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1001 &1988654321
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 377425392378314786, guid: 0e994c7ab14a52648a0a86b2944c7e3e,
+        type: 3}
+      propertyPath: m_Name
+      value: SoundManager
+      objectReference: {fileID: 0}
+    - target: {fileID: 6599417194419520974, guid: 0e994c7ab14a52648a0a86b2944c7e3e,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6599417194419520974, guid: 0e994c7ab14a52648a0a86b2944c7e3e,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6599417194419520974, guid: 0e994c7ab14a52648a0a86b2944c7e3e,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6599417194419520974, guid: 0e994c7ab14a52648a0a86b2944c7e3e,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6599417194419520974, guid: 0e994c7ab14a52648a0a86b2944c7e3e,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6599417194419520974, guid: 0e994c7ab14a52648a0a86b2944c7e3e,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6599417194419520974, guid: 0e994c7ab14a52648a0a86b2944c7e3e,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6599417194419520974, guid: 0e994c7ab14a52648a0a86b2944c7e3e,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6599417194419520974, guid: 0e994c7ab14a52648a0a86b2944c7e3e,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6599417194419520974, guid: 0e994c7ab14a52648a0a86b2944c7e3e,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 0e994c7ab14a52648a0a86b2944c7e3e, type: 3}
 --- !u!1 &1990840736
 GameObject:
   m_ObjectHideFlags: 0
@@ -14322,3 +14359,4 @@ SceneRoots:
   - {fileID: 914100035}
   - {fileID: 1393383773}
   - {fileID: 1321910752}
+  - {fileID: 1988654321}

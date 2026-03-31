@@ -863,6 +863,7 @@ GameObject:
   - component: {fileID: -4272975764459026489}
   - component: {fileID: 6622693818724032623}
   - component: {fileID: -8589787352678325476}
+  - component: {fileID: 1748291038472618475}
   m_Layer: 8
   m_Name: Enemy - Tank
   m_TagString: Enemy_Tank
@@ -1307,3 +1308,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: IronSarcophagus.Tank::IronSarcophagus.Tank.TankPartCollider
   Part: 4
+--- !u!114 &1748291038472618475
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5724111681583870622}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a0c02aa0edb3a04898190b0ab3ab853, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: IronSarcophagus.Sound::IronSarcophagus.Sound.EnemySoundController
+  _fireSound: {fileID: 11400000, guid: 3568d747e21848ad840fa1daaabf5cc4, type: 2}
+  _impactSound: {fileID: 11400000, guid: 018b9b1afcb344289a6fd37bd944e96e, type: 2}
+  _deathSound: {fileID: 11400000, guid: afa5454a11c64c3e893d2da07762cc1a, type: 2}

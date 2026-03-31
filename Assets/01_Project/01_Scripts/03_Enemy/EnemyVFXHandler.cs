@@ -51,6 +51,8 @@ namespace IronSarcophagus.Enemy
         [SerializeField] private bool _scaleWithBlastRadius = true;
         [Tooltip("스케일 비례 계수 (VFX 설계 크기에 맞게 조정)")]
         [SerializeField] private float _blastScaleMultiplier = 1f;
+        [Tooltip("착탄 지점에서 HitNormal 방향으로 스폰 위치를 올리는 거리(m). 권장: 0.1~0.3")]
+        [SerializeField] private float _spawnNormalOffset = 0.15f;
 
         // ─── 생애주기 ─────────────────────────────────────────────
         private void OnEnable()
@@ -94,7 +96,7 @@ namespace IronSarcophagus.Enemy
 
         private void HandleImpact(DamageInfo info)
         {
-            VFXSpawnHelper.SpawnImpactVFX(info, _impactVFXPrefabs, _scaleWithBlastRadius, _blastScaleMultiplier);
+            VFXSpawnHelper.SpawnImpactVFX(info, _impactVFXPrefabs, _scaleWithBlastRadius, _blastScaleMultiplier, _spawnNormalOffset);
         }
     }
 }

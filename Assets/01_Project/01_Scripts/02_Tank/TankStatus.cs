@@ -68,6 +68,8 @@ namespace IronSarcophagus.Tank
         // ─── 이벤트 ──────────────────────────────────────────────
         public event Action<PartHPState> OnPartHPChanged;
         public event Action OnDestroyed;
+        /// <summary>피격 시 모든 클라이언트에서 발화. part = 피격 부위, hitNormal = 월드 공간 피격면 법선.</summary>
+        public event Action<TankPart, Vector3> OnPartDamaged;
 
         // ─── 프로퍼티 ─────────────────────────────────────────────
         public float       MaxPartHP  => _maxPartHP;
@@ -107,7 +109,7 @@ namespace IronSarcophagus.Tank
             float finalDamage = CalculateFinalDamage(info, part);
 
             if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
-                TakeDamageServerRpc(finalDamage, part);
+                TakeDamageServerRpc(finalDamage, part, info.HitNormal);
 #if UNITY_EDITOR
             else
                 ApplyDamageEditor(finalDamage, part);
@@ -117,7 +119,7 @@ namespace IronSarcophagus.Tank
         // ─── 공개 API ─────────────────────────────────────────────
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
-        public void TakeDamageServerRpc(float amount, TankPart targetPart = TankPart.None)
+        public void TakeDamageServerRpc(float amount, TankPart targetPart = TankPart.None, Vector3 hitNormal = default)
         {
             if (IsDestroyed || targetPart == TankPart.None) return;
 
@@ -125,6 +127,8 @@ namespace IronSarcophagus.Tank
             float newPartHP = Mathf.Max(0f, state.Get(targetPart) - amount);
             state.Set(targetPart, newPartHP);
             _partHP.Value = state;
+
+            NotifyHitClientRpc(targetPart, hitNormal);
 
             if (newPartHP <= 0f)
             {
@@ -136,6 +140,10 @@ namespace IronSarcophagus.Tank
                     ApplySpilloverDamage(targetPart, amount, state);
             }
         }
+
+        [Rpc(SendTo.ClientsAndHost)]
+        private void NotifyHitClientRpc(TankPart part, Vector3 hitNormal)
+            => OnPartDamaged?.Invoke(part, hitNormal);
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
         public void RepairPartServerRpc(TankPart part)

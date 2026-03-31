@@ -2819,6 +2819,21 @@ PrefabInstance:
       propertyPath: m_ConstrainProportionsScale
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 205596742026036644, guid: 53cc8692c5de61148b5301830771ad99,
+        type: 3}
+      propertyPath: m_LODs.Array.data[0].screenRelativeHeight
+      value: 0.30045804
+      objectReference: {fileID: 0}
+    - target: {fileID: 205596742026036644, guid: 53cc8692c5de61148b5301830771ad99,
+        type: 3}
+      propertyPath: m_LODs.Array.data[1].screenRelativeHeight
+      value: 0.11324734
+      objectReference: {fileID: 0}
+    - target: {fileID: 205596742026036644, guid: 53cc8692c5de61148b5301830771ad99,
+        type: 3}
+      propertyPath: m_LODs.Array.data[2].screenRelativeHeight
+      value: 0.034330346
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
