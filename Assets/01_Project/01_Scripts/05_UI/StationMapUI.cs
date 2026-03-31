@@ -93,7 +93,6 @@ namespace IronSarcophagus.UI
 
         // XROrigin 캐시
         XROrigin _xrOrigin;
-        bool _roleSyncSubscribed;
 
         // ─────────────────────────────────────────
         // 라이프사이클
@@ -136,7 +135,6 @@ namespace IronSarcophagus.UI
             StopAllCoroutines();
             if (RoleSync.Instance != null)
                 RoleSync.Instance.OnStationOccupancyChanged -= OnOccupancyChanged;
-            _roleSyncSubscribed = false;
         }
 
         void OnDestroy()
@@ -216,7 +214,6 @@ namespace IronSarcophagus.UI
         {
             if (RoleSync.Instance == null) return false;
             RoleSync.Instance.OnStationOccupancyChanged += OnOccupancyChanged;
-            _roleSyncSubscribed = true;
             Debug.Log("[StationMapUI] RoleSync 구독 완료, 슬롯 초기화");
             RefreshAllSlots();
             return true;

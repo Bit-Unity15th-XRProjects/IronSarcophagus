@@ -147,7 +147,7 @@ namespace IronSarcophagus.Tank.Gunner
             SetLoadedServerRpc(false, 0);
         }
 
-        // 소유자가 아닌 클라이언트(장전수)도 호출 가능하도록 RequireOwnership = false
+        // 소유자가 아닌 클라이언트(장전수)도 호출 가능하도록 InvokePermission = Everyone
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
         private void SetLoadedServerRpc(bool loaded, ulong ammoPackId, RpcParams rpcParams = default)
         {

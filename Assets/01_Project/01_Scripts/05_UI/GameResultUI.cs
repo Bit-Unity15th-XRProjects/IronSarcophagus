@@ -34,7 +34,7 @@ namespace IronSarcophagus.UI
 
         private void Awake()
         {
-            _gameManager = FindObjectOfType<GameManager>();
+            _gameManager = FindFirstObjectByType<GameManager>();
 
             if (_gameOverPanel  != null) _gameOverPanel.SetActive(false);
             if (_gameClearPanel != null) _gameClearPanel.SetActive(false);
