@@ -31,7 +31,13 @@ namespace IronSarcophagus.Tank.Gunner
         [SerializeField] private Transform      _muzzleTransform; // 포구 위치·방향
 
         [Header("VFX / SFX")]
+        [Tooltip("포구 화염 VFX (순간 점화 — Stop Action: Destroy 또는 루프 없음 권장)")]
         [SerializeField] private ParticleSystem _muzzleFlashVFX;
+        [Tooltip("포신 연기 VFX (발사 후 잔연 — 루프 On, 발사 시 Play 후 수 초 뒤 Stop).\n" +
+                 "포구 Transform 하위에 배치하면 포신 회전을 자동으로 따라갑니다.")]
+        [SerializeField] private ParticleSystem _muzzleSmokeVFX;
+        [Tooltip("포신 연기가 사라지는 데 걸리는 시간 (초). 실제 연기 잔류 시간.")]
+        [SerializeField] private float _smokeFadeTime = 4f;
 
         [Header("스플래시 차폐")]
         [Tooltip("스플래시 Linecast가 막힐 레이어. 전차 차체·부위 콜라이더 레이어를 포함.")]
@@ -40,6 +46,12 @@ namespace IronSarcophagus.Tank.Gunner
         // ─── 이벤트 ──────────────────────────────────────────────
         /// <summary>착탄 발생. 매개변수: 착탄 DamageInfo (위치·탄종·스플래시 반경 포함). ImpactVFXHandler가 구독.</summary>
         public event System.Action<DamageInfo> OnImpact;
+
+        // ─── 연기 VFX 코루틴 추적 ────────────────────────────────
+        private Coroutine _stopSmokeCoroutine;
+
+        /// <summary>포구 Transform. TankSoundController가 발사음 위치 계산에 사용.</summary>
+        public Transform MuzzleTransform => _muzzleTransform;
 
         // ─── 생애주기 ─────────────────────────────────────────────
         private void OnEnable()
@@ -68,6 +80,14 @@ namespace IronSarcophagus.Tank.Gunner
 
             // 포구 화염 VFX
             _muzzleFlashVFX?.Play();
+
+            // 포신 연기 VFX — 연속 발사 시 타이머 리셋
+            if (_muzzleSmokeVFX != null)
+            {
+                if (!_muzzleSmokeVFX.isPlaying) _muzzleSmokeVFX.Play();
+                if (_stopSmokeCoroutine != null) StopCoroutine(_stopSmokeCoroutine);
+                _stopSmokeCoroutine = StartCoroutine(StopSmokeAfterDelay(_smokeFadeTime));
+            }
 
             SpawnVisualProjectile();
 
@@ -125,5 +145,13 @@ namespace IronSarcophagus.Tank.Gunner
                 _muzzleTransform.forward * _ballisticCalc.GetCurrentMuzzleVelocity());
         }
 
+        // ─── 연기 VFX 타이머 ─────────────────────────────────────
+
+        private System.Collections.IEnumerator StopSmokeAfterDelay(float delay)
+        {
+            yield return new UnityEngine.WaitForSeconds(delay);
+            _muzzleSmokeVFX?.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            _stopSmokeCoroutine = null;
+        }
     }
 }
