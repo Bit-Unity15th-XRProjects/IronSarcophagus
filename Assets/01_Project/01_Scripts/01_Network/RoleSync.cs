@@ -257,7 +257,7 @@ namespace IronSarcophagus.Network
         // Server RPC
         // ─────────────────────────────────────────
 
-        [Rpc(SendTo.Server, RequireOwnership = false)]
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
         void RequestBoardServerRpc(StationRole role, ulong clientId)
         {
             Debug.Log($"[RoleSync] RequestBoardServerRpc 수신: role={role}, clientId={clientId}");
@@ -272,7 +272,7 @@ namespace IronSarcophagus.Network
             Debug.Log($"[RoleSync] RequestBoardServerRpc 완료: role={role}, clientId={clientId} 탑승 처리됨");
         }
 
-        [Rpc(SendTo.Server, RequireOwnership = false)]
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
         void RequestLeaveServerRpc(StationRole role, ulong clientId)
         {
             if (GetOccupantOnServer(role) == clientId)

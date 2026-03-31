@@ -346,6 +346,7 @@ namespace IronSarcophagus.Tank.Gunner
             // 방어적 재활성화: ContinuousTurnProvider.OnDisable()가 공유 InputAction을
             // 비활성화했을 수 있으므로 aim action을 즉시 재활성화
             if (_aimInputAction != null) _aimInputAction.action.Enable();
+            if (_fireInputAction != null) _fireInputAction.action.Enable();
         }
 
         private void OnLocomotionReleased(SelectExitEventArgs args)
