@@ -127,25 +127,15 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 1077350206835105197, guid: 232ddf496d9aaeb428bd222626ae96f1,
+    - target: {fileID: 225085750507470705, guid: 232ddf496d9aaeb428bd222626ae96f1,
         type: 3}
-      propertyPath: m_SmoothTurnEnabled
+      propertyPath: m_PresetInfoIsWorld
       value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1077350206835105197, guid: 232ddf496d9aaeb428bd222626ae96f1,
-        type: 3}
-      propertyPath: m_SmoothMotionEnabled
-      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2546525403113704138, guid: 232ddf496d9aaeb428bd222626ae96f1,
         type: 3}
       propertyPath: m_Name
       value: XR Origin (XR Rig)
-      objectReference: {fileID: 0}
-    - target: {fileID: 2806500749488051932, guid: 232ddf496d9aaeb428bd222626ae96f1,
-        type: 3}
-      propertyPath: m_SmoothTurnEnabled
-      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3945346057253091662, guid: 232ddf496d9aaeb428bd222626ae96f1,
         type: 3}
@@ -195,11 +185,6 @@ PrefabInstance:
     - target: {fileID: 3945346057253091662, guid: 232ddf496d9aaeb428bd222626ae96f1,
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 9134979084363575196, guid: 232ddf496d9aaeb428bd222626ae96f1,
-        type: 3}
-      propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
