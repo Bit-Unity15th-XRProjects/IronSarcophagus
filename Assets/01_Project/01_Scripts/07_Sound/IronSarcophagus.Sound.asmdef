@@ -1,0 +1,20 @@
+{
+    "name": "IronSarcophagus.Sound",
+    "rootNamespace": "",
+    "references": [
+        "IronSarcophagus.Core",
+        "IronSarcophagus.Network",
+        "IronSarcophagus.Tank",
+        "IronSarcophagus.Enemy",
+        "Unity.Netcode.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
