@@ -568,12 +568,6 @@
       },
       "url": "https://packages.unity.com"
     },
-    "com.uterminal.editor": {
-      "version": "file:C:/Users/NullMa/Desktop/Dev/Claude_MCP_UTerminal/com.uterminal.editor-1.0.0.tgz",
-      "depth": 0,
-      "source": "local-tarball",
-      "dependencies": {}
-    },
     "com.unity.modules.accessibility": {
       "version": "1.0.0",
       "depth": 0,
