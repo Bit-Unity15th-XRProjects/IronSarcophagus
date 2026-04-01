@@ -67,3 +67,14 @@ crashlytics-build.properties
 # Temporary auto-generated Android Assets
 [Aa]ssets/[Ss]treamingAssets/aa.meta
 [Aa]ssets/[Ss]treamingAssets/aa/*
+
+# Assets - 01_Project 폴더만 추적
+Assets/*
+!Assets/01_Project/
+!Assets/01_Project.meta
+
+# 01_Project - Art/Audio 폴더 제외
+Assets/01_Project/03_Art/
+Assets/01_Project/03_Art.meta
+Assets/01_Project/04_Audio/
+Assets/01_Project/04_Audio.meta

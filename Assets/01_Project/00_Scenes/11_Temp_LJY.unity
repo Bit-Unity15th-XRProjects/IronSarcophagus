@@ -211,7 +211,7 @@ PrefabInstance:
         type: 3}
       propertyPath: _playerTank
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 1329814355}
     - target: {fileID: 8226001638512117592, guid: a4598d898ac3e6648b61bfa8a0cafae0,
         type: 3}
       propertyPath: _testStartButton
