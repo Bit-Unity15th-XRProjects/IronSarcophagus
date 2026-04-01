@@ -258,6 +258,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5244859026317521829}
+  - component: {fileID: 5960905310201916246}
   m_Layer: 0
   m_Name: InteriorVisual
   m_TagString: Untagged
@@ -282,6 +283,22 @@ Transform:
   - {fileID: 6907803956168748234}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5960905310201916246
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6367166334999727033}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a18f5fcf7e4cc74d9cae7f778026c3c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: IronSarcophagus.Sound::IronSarcophagus.Sound.RandomSoundTrigger
+  _data: {fileID: 11400000, guid: 240e09fd2fdd4b23951a0c03da296d82, type: 2}
+  _minInterval: 8
+  _maxInterval: 20
+  _use2D: 0
 --- !u!1 &6693029637424495559
 GameObject:
   m_ObjectHideFlags: 0

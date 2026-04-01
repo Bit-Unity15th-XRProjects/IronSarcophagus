@@ -68,12 +68,11 @@ crashlytics-build.properties
 [Aa]ssets/[Ss]treamingAssets/aa.meta
 [Aa]ssets/[Ss]treamingAssets/aa/*
 
-# Assets - 01_Project 폴더만 추적
+# 용량이 큰 외부 에셋 제외 — 01_Project 폴더만 추적
+# Art/Audio는 각자 로컬에서 에셋스토어 다운로드
 Assets/*
 !Assets/01_Project/
 !Assets/01_Project.meta
-
-# 01_Project - Art/Audio 폴더 제외
 Assets/01_Project/03_Art/
 Assets/01_Project/03_Art.meta
 Assets/01_Project/04_Audio/

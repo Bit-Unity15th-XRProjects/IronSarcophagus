@@ -354,6 +354,118 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!1 &906180013357517432
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4814955318767331880}
+  - component: {fileID: 2281824102666361705}
+  - component: {fileID: 6095942194546902001}
+  - component: {fileID: 2269742109536497657}
+  m_Layer: 6
+  m_Name: ExhaustSmoke
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4814955318767331880
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 906180013357517432}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1.43, y: -2, z: -5.29}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4842480309330178724}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &2281824102666361705
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 906180013357517432}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!23 &6095942194546902001
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 906180013357517432}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &2269742109536497657
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 906180013357517432}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &1246678284248790870
 GameObject:
   m_ObjectHideFlags: 0
@@ -703,7 +815,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0.462}
   m_LocalScale: {x: 1.5, y: 1.5, z: 0.1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1120028683909308896}
   m_Father: {fileID: 7291016046034033622}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &6539646270300869126
@@ -1179,6 +1292,9 @@ MonoBehaviour:
   _muzzleTransform: {fileID: 7609559798852317186}
   _muzzleFlashVFX: {fileID: 4158566037266319947, guid: 59ef204e571681a45aa56e4770dddf0b,
     type: 3}
+  _muzzleSmokeVFX: {fileID: 2485894908735336831, guid: be52042ec5ea8724eaeb51e79dd7f45d,
+    type: 3}
+  _smokeFadeTime: 4
   _splashOcclusionMask:
     serializedVersion: 2
     m_Bits: 2048
@@ -1258,6 +1374,7 @@ GameObject:
   - component: {fileID: 470895700175044997}
   - component: {fileID: 5516600319670547924}
   - component: {fileID: 2916647393860913607}
+  - component: {fileID: 384484122398150669}
   m_Layer: 11
   m_Name: Turret
   m_TagString: Untagged
@@ -1373,6 +1490,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: IronSarcophagus.Tank::IronSarcophagus.Tank.TankPartCollider
   Part: 2
+--- !u!114 &384484122398150669
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4913725932708995032}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c4e16677673b944384300b14d1da3e1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: IronSarcophagus.Tank::IronSarcophagus.Tank.Gunner.BarrelRecoil
+  _aimController: {fileID: 3608614593660509297}
+  _barrelTransform: {fileID: 4612148291037186750}
+  _recoilDistance: 0.3
+  _recoilSpeed: 8
+  _returnSpeed: 2
 --- !u!1 &5548248494258763160
 GameObject:
   m_ObjectHideFlags: 0
@@ -1561,6 +1695,9 @@ GameObject:
   - component: {fileID: 271724423504012680}
   - component: {fileID: 4016929759547237332}
   - component: {fileID: 2616614675756798337}
+  - component: {fileID: 6731908472619834521}
+  - component: {fileID: 7477215246111614603}
+  - component: {fileID: 1449428710713405003}
   m_Layer: 6
   m_Name: Tank_JWT
   m_TagString: Untagged
@@ -1585,6 +1722,7 @@ Transform:
   - {fileID: 5878232711514088250}
   - {fileID: 4149855376971590495}
   - {fileID: 7786899168098177577}
+  - {fileID: 4814955318767331880}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: -0.383, y: 0.032, z: -0.017}
 --- !u!114 &271724423504012680
@@ -1686,6 +1824,86 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
+--- !u!114 &6731908472619834521
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5724111681583870622}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d909bc45a2871504a889dc5b8d4e4ec4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: IronSarcophagus.Sound::IronSarcophagus.Sound.TankSoundController
+  _aimController: {fileID: 3608614593660509297}
+  _fireSystem: {fileID: 8135979100017465562}
+  _tankStatus: {fileID: 4016929759547237332}
+  _tankDriver: {fileID: 7472773688152420694}
+  _interiorRoot: {fileID: 0}
+  _interiorHitRadius: 0.5
+  _hitPlayDuration: 0.75
+  _hitFadeTime: 0.5
+  _interiorSnapshot: {fileID: 24500006, guid: dad2ec26caf93f243aae7f693dc73145, type: 2}
+  _exteriorSnapshot: {fileID: 24500007, guid: dad2ec26caf93f243aae7f693dc73145, type: 2}
+  _audioSpaceTransitionTime: 0.3
+  _fireSoundInside: {fileID: 11400000, guid: 860d9fff82394b9fa8234d825b832aea, type: 2}
+  _fireSoundOutside: {fileID: 11400000, guid: 3568d747e21848ad840fa1daaabf5cc4, type: 2}
+  _shellLoadSound: {fileID: 11400000, guid: b1d27263775043348aad12b2d088930a, type: 2}
+  _impactSound: {fileID: 11400000, guid: 018b9b1afcb344289a6fd37bd944e96e, type: 2}
+  _impactSoundDisplay: {fileID: 11400000, guid: 018b9b1afcb344289a6fd37bd944e96e,
+    type: 2}
+  _engineSound: {fileID: 11400000, guid: 49a92b74b5934c14ae52518049699baa, type: 2}
+  _hitSound: {fileID: 11400000, guid: 08d555a37f704c529dac3bfeb837edfe, type: 2}
+  _interiorEngineAmbient: {fileID: 11400000, guid: 1942d0f79b5940f1b09019aa59701093,
+    type: 2}
+  _interiorFanAmbient: {fileID: 11400000, guid: ac87a1fd3ff7423390b9fd0a9eeef6a5,
+    type: 2}
+  _engineMaxPitch: 2
+  _engineMinPitch: 0.6
+  _engineSmoothSpeed: 3
+--- !u!114 &7477215246111614603
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5724111681583870622}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d9e7ab8fce84484ea0508e54f27ba53, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: IronSarcophagus.Tank::IronSarcophagus.Tank.TankShakeController
+  _aimController: {fileID: 3608614593660509297}
+  _tankStatus: {fileID: 4016929759547237332}
+  _interiorRoot: {fileID: 0}
+  _fireShakeMagnitude: 0.01
+  _fireShakeRotation: 0.2
+  _fireShakeDuration: 0.3
+  _hitShakeMagnitude: 0.015
+  _hitShakeRotation: 0.3
+  _hitShakeDuration: 0.4
+  _shakeFrequency: 30
+--- !u!114 &1449428710713405003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5724111681583870622}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0782e4e45f847a498e7ddb0cd11bb15, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: IronSarcophagus.Tank::IronSarcophagus.Tank.ExhaustVFX
+  _tankDriver: {fileID: 7472773688152420694}
+  _exhaustPoints:
+  - Socket: {fileID: 4814955318767331880}
+    VFX: {fileID: 2989178546500547303, guid: 2b65a366e5425f342a696ba19d57c6fc, type: 3}
+  _idleEmissionRate: 5
+  _maxEmissionRate: 35
+  _accelBurstMult: 2
+  _smoothSpeed: 4
 --- !u!1 &6631215629401865811
 GameObject:
   m_ObjectHideFlags: 0
@@ -1957,3 +2175,82 @@ Transform:
   m_Children: []
   m_Father: {fileID: 5878232711514088250}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &7034069325409483542
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 7609559798852317186}
+    m_Modifications:
+    - target: {fileID: 2485894908735336831, guid: be52042ec5ea8724eaeb51e79dd7f45d,
+        type: 3}
+      propertyPath: InitialModule.maxNumParticles
+      value: 300
+      objectReference: {fileID: 0}
+    - target: {fileID: 7162182715644937196, guid: be52042ec5ea8724eaeb51e79dd7f45d,
+        type: 3}
+      propertyPath: m_Name
+      value: VFX_MuzzleSmoke
+      objectReference: {fileID: 0}
+    - target: {fileID: 7932295727586826998, guid: be52042ec5ea8724eaeb51e79dd7f45d,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7932295727586826998, guid: be52042ec5ea8724eaeb51e79dd7f45d,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7932295727586826998, guid: be52042ec5ea8724eaeb51e79dd7f45d,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7932295727586826998, guid: be52042ec5ea8724eaeb51e79dd7f45d,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7932295727586826998, guid: be52042ec5ea8724eaeb51e79dd7f45d,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7932295727586826998, guid: be52042ec5ea8724eaeb51e79dd7f45d,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7932295727586826998, guid: be52042ec5ea8724eaeb51e79dd7f45d,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7932295727586826998, guid: be52042ec5ea8724eaeb51e79dd7f45d,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7932295727586826998, guid: be52042ec5ea8724eaeb51e79dd7f45d,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7932295727586826998, guid: be52042ec5ea8724eaeb51e79dd7f45d,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: be52042ec5ea8724eaeb51e79dd7f45d, type: 3}
+--- !u!4 &1120028683909308896 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7932295727586826998, guid: be52042ec5ea8724eaeb51e79dd7f45d,
+    type: 3}
+  m_PrefabInstance: {fileID: 7034069325409483542}
+  m_PrefabAsset: {fileID: 0}

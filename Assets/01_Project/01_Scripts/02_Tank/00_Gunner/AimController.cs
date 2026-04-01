@@ -127,6 +127,9 @@ namespace IronSarcophagus.Tank.Gunner
         /// </summary>
         public event Action OnFireRequested;
 
+        /// <summary>장전 상태 변경 시 모든 클라이언트에서 발생 (true = 장전 완료, false = 해제). TankSoundController가 구독.</summary>
+        public event Action<bool> OnLoadedChanged;
+
         /// <summary>민감도 변경 시 발생 — GunnerHUD가 구독하여 텍스트 갱신.</summary>
         public event Action<float> OnSensitivityChanged;
 
@@ -240,7 +243,11 @@ namespace IronSarcophagus.Tank.Gunner
                 _barrelPitchTransform.localRotation = Quaternion.Euler(next, 0f, 0f);
         }
 
-        private void OnIsLoadedChanged(bool _, bool next) => UpdateLoadIndicator(next);
+        private void OnIsLoadedChanged(bool _, bool next)
+        {
+            UpdateLoadIndicator(next);
+            OnLoadedChanged?.Invoke(next);
+        }
 
         private void UpdateLoadIndicator(bool loaded)
         {
