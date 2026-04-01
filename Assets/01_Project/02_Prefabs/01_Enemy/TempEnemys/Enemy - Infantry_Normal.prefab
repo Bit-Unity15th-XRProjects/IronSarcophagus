@@ -15,7 +15,6 @@ GameObject:
   - component: {fileID: 3458594925196596866}
   - component: {fileID: 3037544967593513963}
   - component: {fileID: 8356399973305599549}
-  - component: {fileID: 7193847261930481927}
   m_Layer: 8
   m_Name: Enemy - Infantry_Normal
   m_TagString: Enemy_Infantry
@@ -272,18 +271,3 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 2581619550182796457}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &7193847261930481927
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7697242283873621800}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8a0c02aa0edb3a04898190b0ab3ab853, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: IronSarcophagus.Sound::IronSarcophagus.Sound.EnemySoundController
-  _fireSound: {fileID: 0}
-  _impactSound: {fileID: 0}
-  _deathSound: {fileID: 0}

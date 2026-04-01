@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 1543620150791362658}
   - component: {fileID: 8989641976900123051}
   - component: {fileID: 3591139339737337761}
-  - component: {fileID: 5827394850123948571}
+  - component: {fileID: 9182736450192837465}
   m_Layer: 8
   m_Name: Enemy - LightVehicle
   m_TagString: Enemy_LightVehicle
@@ -162,6 +162,21 @@ MonoBehaviour:
   _deathVFXPrefab: {fileID: 0}
   _despawnAfterDeath: 1
   _despawnDelay: 3
+--- !u!114 &9182736450192837465
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2707668148606089386}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a0c02aa0edb3a04898190b0ab3ab853, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: IronSarcophagus.Sound::IronSarcophagus.Sound.EnemySoundController
+  _fireSound: {fileID: 0}
+  _impactSound: {fileID: 11400000, guid: 018b9b1afcb344289a6fd37bd944e96e, type: 2}
+  _deathSound: {fileID: 11400000, guid: 639fd29eec224e22ac4be7a95275c96b, type: 2}
 --- !u!1001 &8818909028123895878
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -287,18 +302,3 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 8818909028123895878}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &5827394850123948571
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2707668148606089386}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8a0c02aa0edb3a04898190b0ab3ab853, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: IronSarcophagus.Sound::IronSarcophagus.Sound.EnemySoundController
-  _fireSound: {fileID: 0}
-  _impactSound: {fileID: 11400000, guid: 018b9b1afcb344289a6fd37bd944e96e, type: 2}
-  _deathSound: {fileID: 11400000, guid: 639fd29eec224e22ac4be7a95275c96b, type: 2}

@@ -303,7 +303,7 @@ MonoBehaviour:
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96
   m_DynamicPixelsPerUnit: 1
-  m_PresetInfoIsWorld: 0
+  m_PresetInfoIsWorld: 1
 --- !u!114 &7580247344324417799
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -419,7 +419,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: IronSarcophagus.UI::IronSarcophagus.UI.HUDFollower
   _followDistance: 0.6
-  _heightOffset: 0.1
+  _heightOffset: -0.1
   _instantFollow: 1
   _followSpeed: 60
   _rotateSpeed: 60

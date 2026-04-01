@@ -17,8 +17,9 @@
 //
 // [네트워크 동작]
 //    - XR 소켓 이벤트는 로컬에서 발생 → SetLoadedServerRpc 로 서버에 전달
-//    - 서버가 _netIsLoaded(NetworkVariable) 를 갱신
-//    - 모든 클라이언트가 OnValueChanged 콜백으로 색상 동기화
+//    - 서버가 _netIsLoaded / _netLoadedPackId(NetworkVariable) 를 갱신
+//    - _netLoadedPackId OnValueChanged → 모든 클라이언트가 _loadedPack 참조 동기화
+//    - HUD 프로퍼티(CurrentAmmoRounds 등)는 _loadedPack 기반으로 모든 클라이언트에서 정상 동작
 // ============================================================
 
 using IronSarcophagus.Core;
@@ -32,13 +33,13 @@ namespace IronSarcophagus.Tank.Gunner
 {
     /// <summary>
     /// 포신 약실 소켓 — AmmoPack 삽입/제거를 감지해 AimController의 장전 상태를 갱신하고
-    /// NetworkVariable 로 장전 표시 색상을 모든 클라이언트에 동기화합니다.
+    /// NetworkVariable 로 모든 클라이언트에 동기화합니다.
     ///
     /// 의존 관계:
     ///   - XRSocketInteractor  → selectEntered / selectExited 이벤트 구독
     ///   - AmmoPack            → NotifyLoaded() / CancelLoad() 호출 (서버에서만)
     ///   - AimController       → IsLoaded 플래그 설정
-    ///   - NetworkVariable     → _netIsLoaded 로 색상 상태 전파
+    ///   - NetworkVariable     → _netIsLoaded / _netLoadedPackId 로 상태 전파
     /// </summary>
     [RequireComponent(typeof(XRSocketInteractor))]
     public class BarrelLoader : NetworkBehaviour
@@ -48,8 +49,12 @@ namespace IronSarcophagus.Tank.Gunner
         [SerializeField] private BallisticCalc  _ballisticCalc;
 
         // 서버에서만 쓰고, 모든 클라이언트가 읽습니다.
-        // 값이 바뀌면 OnValueChanged 로 자동 전파되어 색상을 동기화합니다.
         private readonly NetworkVariable<bool> _netIsLoaded = new(false,
+            NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+
+        // 현재 장전된 AmmoPack의 NetworkObjectId. 0 = 미장전.
+        // OnValueChanged → 모든 클라이언트가 _loadedPack 참조를 갱신해 HUD 프로퍼티를 정상 반환합니다.
+        private readonly NetworkVariable<ulong> _netLoadedPackId = new(0,
             NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
         private XRSocketInteractor _socket;
@@ -74,6 +79,13 @@ namespace IronSarcophagus.Tank.Gunner
 
         public override void OnNetworkSpawn()
         {
+            // _netLoadedPackId 변경 시 모든 클라이언트에서 _loadedPack 참조 갱신
+            _netLoadedPackId.OnValueChanged += OnLoadedPackIdChanged;
+
+            // 늦게 참가한 클라이언트: 이미 장전 중이면 즉시 _loadedPack 설정
+            if (_netLoadedPackId.Value != 0)
+                OnLoadedPackIdChanged(0, _netLoadedPackId.Value);
+
             // 서버에서만 발사 이벤트 구독 — FireSystem._barrelLoader 인스턴스 불일치 문제 우회
             if (IsServer && _aimController != null)
                 _aimController.OnFireRequested += NotifyFired;
@@ -81,6 +93,7 @@ namespace IronSarcophagus.Tank.Gunner
 
         public override void OnNetworkDespawn()
         {
+            _netLoadedPackId.OnValueChanged -= OnLoadedPackIdChanged;
             if (_aimController != null)
                 _aimController.OnFireRequested -= NotifyFired;
         }
@@ -90,6 +103,19 @@ namespace IronSarcophagus.Tank.Gunner
             if (_socket == null) return;
             _socket.selectEntered.RemoveListener(OnAmmoInserted);
             _socket.selectExited.RemoveListener(OnAmmoRemoved);
+        }
+
+        // ─── 팩 ID 변경 → _loadedPack 참조 갱신 (모든 클라이언트) ──────
+        // Bug Fix #2: _loadedPack을 서버가 권한적으로 설정한 팩 ID 기반으로 갱신해
+        //             Loader가 아닌 클라이언트(Gunner 등)에서도 HUD 프로퍼티가 정상 반환되도록 합니다.
+        private void OnLoadedPackIdChanged(ulong _, ulong newId)
+        {
+            if (newId == 0 || !NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(newId, out var netObj))
+            {
+                _loadedPack = null;
+                return;
+            }
+            _loadedPack = netObj.GetComponent<AmmoPack>();
         }
 
         // ─── 삽입 ─────────────────────────────────────────────────
@@ -112,14 +138,10 @@ namespace IronSarcophagus.Tank.Gunner
 
             Debug.Log($"[BarrelLoader] OnAmmoInserted: AmmoPack NetworkObjectId={pack.NetworkObjectId} → SetLoadedServerRpc 호출");
 
-            // 이미 다른 탄이 구독 중이면 해제 후 교체
-            if (_loadedPack != null)
-                _loadedPack.OnRoundsChanged -= OnLoadedPackRoundsChanged;
-
-            _loadedPack = pack;
-            _loadedPack.OnRoundsChanged += OnLoadedPackRoundsChanged;
-
-            pack.NotifyLoaded();
+            // Bug Fix #1: pack.NotifyLoaded()를 클라이언트에서 직접 호출하지 않습니다.
+            // 호스트가 Loader일 때 NotifyLoaded()가 _netIsLoaded.Value를 먼저 true로 설정하면
+            // SetLoadedServerRpc의 중복 방지 체크에서 조기 반환되어 _aimController.IsLoaded가
+            // 미설정되는 버그가 있었습니다. 서버가 SetLoadedServerRpc 내에서 호출하도록 위임합니다.
             SetLoadedServerRpc(true, pack.NetworkObjectId);
         }
 
@@ -128,22 +150,11 @@ namespace IronSarcophagus.Tank.Gunner
         {
             // Loader 역할인 플레이어만 처리
             if (RoleSync.Instance == null || RoleSync.Instance.LocalRole != RoleSync.StationRole.Loader) return;
+
+            // _loadedPack은 OnLoadedPackIdChanged로 갱신됩니다.
+            // null이면 이미 서버가 장전 해제를 처리한 것이므로 RPC 불필요.
             if (_loadedPack == null) return;
 
-            _loadedPack.OnRoundsChanged -= OnLoadedPackRoundsChanged;
-            _loadedPack.CancelLoad();
-            _loadedPack = null;
-
-            SetLoadedServerRpc(false, 0);
-        }
-
-        // ─── 잔탄 소진 감지 ───────────────────────────────────────
-        private void OnLoadedPackRoundsChanged(int current, int total)
-        {
-            if (current > 0) return;
-
-            _loadedPack.OnRoundsChanged -= OnLoadedPackRoundsChanged;
-            _loadedPack = null;
             SetLoadedServerRpc(false, 0);
         }
 
@@ -171,11 +182,13 @@ namespace IronSarcophagus.Tank.Gunner
                 if (!NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(ammoPackId, out var netObj)) return;
                 _loadedPack = netObj.GetComponent<AmmoPack>();
                 if (_loadedPack != null) _loadedPack.NotifyLoaded();
+                _netLoadedPackId.Value = ammoPackId; // → 모든 클라이언트 OnLoadedPackIdChanged 트리거
             }
             else
             {
                 if (_loadedPack != null) _loadedPack.CancelLoad();
                 _loadedPack = null;
+                _netLoadedPackId.Value = 0; // → 모든 클라이언트 _loadedPack = null
             }
 
             _netIsLoaded.Value = loaded;
@@ -206,6 +219,7 @@ namespace IronSarcophagus.Tank.Gunner
             if (pack.IsEmpty)
             {
                 _netIsLoaded.Value = false;
+                _netLoadedPackId.Value = 0; // → 모든 클라이언트 _loadedPack = null
                 if (_aimController != null) _aimController.IsLoaded = false;
                 if (_ballisticCalc != null) _ballisticCalc.SetAmmoData(null);
                 _loadedPack = null;

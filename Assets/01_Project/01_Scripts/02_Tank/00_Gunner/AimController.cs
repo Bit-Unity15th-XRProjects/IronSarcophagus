@@ -229,12 +229,16 @@ namespace IronSarcophagus.Tank.Gunner
 
         private void OnYawChanged(float _, float next)
         {
+            // 로컬 예측 중인 Gunner 클라이언트는 스스로 transform을 관리하므로 서버 보정을 무시
+            if (!IsServer && _isGrabbed) return;
             if (_turretYawTransform != null)
                 _turretYawTransform.localRotation = Quaternion.Euler(0f, next, 0f);
         }
 
         private void OnPitchChanged(float _, float next)
         {
+            // 로컬 예측 중인 Gunner 클라이언트는 스스로 transform을 관리하므로 서버 보정을 무시
+            if (!IsServer && _isGrabbed) return;
             if (_barrelPitchTransform != null)
                 _barrelPitchTransform.localRotation = Quaternion.Euler(next, 0f, 0f);
         }
@@ -256,28 +260,16 @@ namespace IronSarcophagus.Tank.Gunner
         // ─────────────────────────────────────────────────
         private void OnEnable()
         {
-            if (_aimInputAction != null)
-                _aimInputAction.action.Enable();
-
+            // InputAction Enable/Disable은 OnNetworkSpawn 이후 역할 확인 후 결정하므로
+            // 여기서는 이벤트 구독만 한다 (스폰 전 오발사 방지)
             if (_fireInputAction != null)
-            {
-                _fireInputAction.action.Enable();
                 _fireInputAction.action.performed += OnFirePerformed;
-            }
-
-            if (_sensitivityInputAction != null)
-                _sensitivityInputAction.action.Enable();
 
             if (_zoomInAction != null)
-            {
-                _zoomInAction.action.Enable();
                 _zoomInAction.action.performed += OnZoomInPerformed;
-            }
+
             if (_zoomOutAction != null)
-            {
-                _zoomOutAction.action.Enable();
                 _zoomOutAction.action.performed += OnZoomOutPerformed;
-            }
 
             if (_locomotionGrabTarget != null)
             {
@@ -416,7 +408,9 @@ namespace IronSarcophagus.Tank.Gunner
                 if (_turretYawTransform   != null) _turretYawTransform.localRotation   = Quaternion.Euler(0f, _localYaw,   0f);
                 if (_barrelPitchTransform != null) _barrelPitchTransform.localRotation = Quaternion.Euler(_localPitch, 0f, 0f);
 
-                UpdateAimServerRpc(yawDelta, pitchDelta);
+                // 변경량이 있을 때만 RPC 전송 (매 프레임 불필요한 네트워크 트래픽 방지)
+                if (yawDelta != 0f || pitchDelta != 0f)
+                    UpdateAimServerRpc(yawDelta, pitchDelta);
             }
         }
 
