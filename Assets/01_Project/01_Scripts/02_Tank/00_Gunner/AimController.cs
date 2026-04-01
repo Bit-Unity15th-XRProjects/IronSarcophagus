@@ -66,6 +66,10 @@ namespace IronSarcophagus.Tank.Gunner
         [Tooltip("배율 적용 카메라 — 없으면 줌 시각 효과 없이 수치만 변경")]
         [SerializeField] private Camera _scopeCamera;
 
+        [Header("Fire Cooldown")]
+        [Tooltip("발사 쿨타임 (초). 연속 발사 방지.")]
+        [SerializeField] private float _fireCooldown = 2f;
+
         [Header("Clamp")]
         [SerializeField] private float _pitchMin = -10f;  // 포신 최소 각도
         [SerializeField] private float _pitchMax =  25f;  // 포신 최대 각도
@@ -140,6 +144,9 @@ namespace IronSarcophagus.Tank.Gunner
         // Private
         // ─────────────────────────────────────────────────
         private static readonly float[] k_zoomLevels = { 1f, 2f, 4f };
+
+        private float   _lastFireTime       = -999f; // 클라이언트 쿨타임
+        private float   _serverLastFireTime = -999f; // 서버 쿨타임
 
         private Vector2 _aimInput;
         private bool    _isGrabbed;
@@ -473,12 +480,16 @@ namespace IronSarcophagus.Tank.Gunner
         {
             if (!_isGrabbed) return;
             if (!IsLoaded) return;
+            if (Time.time - _lastFireTime < _fireCooldown) return;
+            _lastFireTime = Time.time;
             FireServerRpc();
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
         private void FireServerRpc(RpcParams rpcParams = default)
         {
+            if (Time.time - _serverLastFireTime < _fireCooldown) return;
+            _serverLastFireTime = Time.time;
             FireClientRpc();
         }
 

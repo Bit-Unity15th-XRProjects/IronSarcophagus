@@ -1733,8 +1733,8 @@ MonoBehaviour:
   _interiorHitRadius: 0.5
   _hitPlayDuration: 1
   _hitFadeTime: 0.5
-  _interiorSnapshot: {fileID: 0}
-  _exteriorSnapshot: {fileID: 0}
+  _interiorSnapshot: {fileID: 24500006, guid: dad2ec26caf93f243aae7f693dc73145, type: 2}
+  _exteriorSnapshot: {fileID: 24500007, guid: dad2ec26caf93f243aae7f693dc73145, type: 2}
   _audioSpaceTransitionTime: 0.3
   _fireSoundInside: {fileID: 11400000, guid: 860d9fff82394b9fa8234d825b832aea, type: 2}
   _fireSoundOutside: {fileID: 11400000, guid: 3568d747e21848ad840fa1daaabf5cc4, type: 2}
@@ -3182,6 +3182,7 @@ MonoBehaviour:
   _zoomOutAction: {fileID: -7351692169088088805, guid: c348712bda248c246b8c49b3db54643f,
     type: 3}
   _scopeCamera: {fileID: 840386194027535855}
+  _fireCooldown: 2
   _pitchMin: -20
   _pitchMax: 5
   _loadIndicatorRenderer: {fileID: 0}
@@ -3214,6 +3215,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b0e83009805196f4fab2a5a49a43b32d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IronSarcophagus.Tank.Gunner.FireSystem
+  ShowTopMostFoldoutHeaderGroup: 1
   _aimController: {fileID: 778786477728075325}
   _ballisticCalc: {fileID: 8074002604129800782}
   _projectileType: 0
@@ -3415,7 +3417,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d0782e4e45f847a498e7ddb0cd11bb15, type: 3}
   m_Name: 
   m_EditorClassIdentifier: IronSarcophagus.Tank::IronSarcophagus.Tank.ExhaustVFX
-  _tankDriver: {fileID: 0}
+  _tankDriver: {fileID: 2366498317745389723}
   _exhaustPoints:
   - Socket: {fileID: 1516010766362001644}
     VFX: {fileID: 2485894908735336831, guid: be52042ec5ea8724eaeb51e79dd7f45d, type: 3}

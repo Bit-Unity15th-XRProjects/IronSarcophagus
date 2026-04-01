@@ -1,6 +1,7 @@
 using System.Collections;
 using IronSarcophagus.Core;
 using IronSarcophagus.Tank;
+using Unity.Netcode;
 using UnityEngine;
 
 namespace IronSarcophagus.Tank.Gunner
@@ -20,7 +21,7 @@ namespace IronSarcophagus.Tank.Gunner
     /// 에디터 디버그:
     ///   착탄 시 씬뷰에 스플래시 범위(주황), 직격 반경(빨강) 구체를 2초간 표시.
     /// </summary>
-    public class FireSystem : MonoBehaviour
+    public class FireSystem : NetworkBehaviour
     {
         [Header("참조")]
         [SerializeField] private AimController _aimController;
@@ -70,18 +71,9 @@ namespace IronSarcophagus.Tank.Gunner
 
         private void HandleFireRequested()
         {
-            if (!_aimController.IsLoaded)
-            {
-#if UNITY_EDITOR
-                Debug.Log("[FireSystem] 발사 요청 — 미장전 상태로 무시됨");
-#endif
-                return;
-            }
-
-            // 포구 화염 VFX
+            // ── 연출 (모든 클라이언트) ────────────────────────────
             _muzzleFlashVFX?.Play();
 
-            // 포신 연기 VFX — 연속 발사 시 타이머 리셋
             if (_muzzleSmokeVFX != null)
             {
                 if (!_muzzleSmokeVFX.isPlaying) _muzzleSmokeVFX.Play();
@@ -91,7 +83,9 @@ namespace IronSarcophagus.Tank.Gunner
 
             SpawnVisualProjectile();
 
-            // 착탄 지점이 없으면 (허공 발사) 연출만 하고 판정 없음
+            // ── 피해 판정 (서버 전용) ─────────────────────────────
+            if (!IsServer) return;
+
             if (!_ballisticCalc.TryGetImpactData(
                     _muzzleTransform.position,
                     _muzzleTransform.forward,
@@ -132,6 +126,34 @@ namespace IronSarcophagus.Tank.Gunner
             yield return new WaitForSeconds(delay);
 
             SplashDamageUtils.Apply(info, _splashOcclusionMask);
+
+            // 폭발 VFX·SFX를 모든 클라이언트에 브로드캐스트
+            BroadcastImpactClientRpc(
+                info.HitPoint, info.HitNormal,
+                (int)info.AmmoType, info.BlastRadius,
+                info.BaseDamage, info.PenetrationMm,
+                info.ProjectileDir);
+        }
+
+        /// <summary>서버가 착탄 데이터를 모든 클라이언트에 전파 → VFX·SFX 재생.</summary>
+        [Rpc(SendTo.ClientsAndHost)]
+        private void BroadcastImpactClientRpc(
+            Vector3 impactPoint, Vector3 hitNormal,
+            int ammoTypeInt, float blastRadius,
+            float damage, float penetrationMm,
+            Vector3 projectileDir)
+        {
+            var info = new DamageInfo
+            {
+                HitPoint      = impactPoint,
+                HitNormal     = hitNormal,
+                AmmoType      = (AmmoType)ammoTypeInt,
+                BlastRadius   = blastRadius,
+                BaseDamage    = damage,
+                PenetrationMm = penetrationMm,
+                ProjectileDir = projectileDir,
+                Instigator    = GetComponentInParent<IDamageable>(),
+            };
             OnImpact?.Invoke(info);
         }
 

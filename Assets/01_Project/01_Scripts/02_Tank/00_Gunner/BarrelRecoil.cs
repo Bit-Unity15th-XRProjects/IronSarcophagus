@@ -30,7 +30,7 @@ namespace IronSarcophagus.Tank.Gunner
         [Tooltip("후퇴 거리 (m, 로컬 -X 방향). 권장: 0.2~0.5")]
         [SerializeField] private float _recoilDistance = 0.3f;
         [Tooltip("후퇴 속도 (m/s). 클수록 순간적인 충격감. 권장: 6~12")]
-        [SerializeField] private float _recoilSpeed    = 8f;
+        [SerializeField] private float _recoilSpeed    = 0.25f;
         [Tooltip("복원 속도 (m/s). 작을수록 천천히 원위치 복귀. 권장: 1~3")]
         [SerializeField] private float _returnSpeed    = 2f;
 

@@ -17,7 +17,7 @@ GameObject:
   - component: {fileID: 8356399973305599549}
   - component: {fileID: 7193847261930481927}
   m_Layer: 8
-  m_Name: Enemy - Infantry_Normal
+  m_Name: Enemy - Infantry_Normal_temp
   m_TagString: Enemy_Infantry
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33,8 +33,8 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 3, y: 3, z: 3}
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 2619256809996946242}
   m_Father: {fileID: 0}
@@ -73,14 +73,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 3124374789
-  InScenePlacedSourceGlobalObjectIdHash: 0
+  GlobalObjectIdHash: 975804133
+  InScenePlacedSourceGlobalObjectIdHash: 3028730304
   DeferredDespawnTick: 0
   Ownership: 1
   AlwaysReplicateAsRoot: 0
   SynchronizeTransform: 1
   ActiveSceneSynchronization: 0
-  SceneMigrationSynchronization: 1
+  SceneMigrationSynchronization: 0
   SpawnWithObservers: 1
   DontDestroyWithOwner: 0
   AutoObjectParentSync: 1
@@ -183,6 +183,21 @@ CapsuleCollider:
   m_Height: 2
   m_Direction: 1
   m_Center: {x: 0, y: 1, z: 0}
+--- !u!114 &7193847261930481927
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7697242283873621800}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a0c02aa0edb3a04898190b0ab3ab853, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: IronSarcophagus.Sound::IronSarcophagus.Sound.EnemySoundController
+  _fireSound: {fileID: 0}
+  _impactSound: {fileID: 0}
+  _deathSound: {fileID: 0}
 --- !u!1001 &2581619550182796457
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -272,18 +287,3 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 2581619550182796457}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &7193847261930481927
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7697242283873621800}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8a0c02aa0edb3a04898190b0ab3ab853, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: IronSarcophagus.Sound::IronSarcophagus.Sound.EnemySoundController
-  _fireSound: {fileID: 0}
-  _impactSound: {fileID: 0}
-  _deathSound: {fileID: 0}
