@@ -31,6 +31,7 @@ namespace IronSarcophagus.Tank
         [SerializeField] private CameraSwitcher _cameraSwitcher;
         [SerializeField] private Transform _tankRoot;          // 이동 대상
         [SerializeField] private Transform _tankBody;          // 회전 대상 (바디만)
+        [SerializeField] private Rigidbody  _rigidbody;        // _tankRoot의 Rigidbody (충돌 이동용)
         [SerializeField] private XRGrabInteractable _handleInteractable; // 조종 핸들
 
         // ─── 입력 액션 ────────────────────────────────────────
@@ -59,6 +60,7 @@ namespace IronSarcophagus.Tank
         private float _lastMoveInput;
         private float _lastTurnInput;
         private XROrigin _cachedOrigin;
+        private float _serverCurrentSpeed;   // 서버 전용 속도 (FixedUpdate와 Update 사이 공유)
 
         // ─── 네트워크 동기화 변수 (서버 -> 클라이언트 전파) ────
         private NetworkVariable<float> _netMoveInput = new NetworkVariable<float>(0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
@@ -128,7 +130,7 @@ namespace IronSarcophagus.Tank
                 }
             }
 
-            // 서버 전용 로직: 물리적인 이동 처리 및 NetworkVariable 갱신 (클라이언트로 전파)
+            // 서버 전용: 속도 계산 및 NetworkVariable 갱신 (실제 이동은 FixedUpdate)
             if (!IsServer) return;
 
             if (_tankRoot != null && _tankBody != null)
@@ -138,15 +140,32 @@ namespace IronSarcophagus.Tank
                                    || (targetSpeed != 0f && Mathf.Sign(targetSpeed) != Mathf.Sign(_netCurrentSpeed.Value));
                 float rate = isDecelerating ? _moveSpeed / _decelTime : _moveSpeed / _accelTime;
 
-                // 속도를 NetworkVariable로 갱신하면 클라이언트에 자동 전파됩니다.
-                _netCurrentSpeed.Value = Mathf.MoveTowards(_netCurrentSpeed.Value, targetSpeed, rate * Time.deltaTime);
-
-                _tankRoot.Translate(_tankBody.forward * (_netCurrentSpeed.Value * Time.deltaTime), Space.World);
+                _serverCurrentSpeed = Mathf.MoveTowards(_serverCurrentSpeed, targetSpeed, rate * Time.deltaTime);
+                _netCurrentSpeed.Value = _serverCurrentSpeed;
             }
+        }
 
-            if (_tankBody != null)
+        private void FixedUpdate()
+        {
+            // 서버 전용: Rigidbody velocity 기반 이동 — 물리엔진이 충돌을 처리합니다.
+            if (!IsServer || _tankRoot == null || _tankBody == null) return;
+
+            // 회전 (forward 방향에 영향을 주므로 먼저 처리)
+            if (!Mathf.Approximately(_netTurnInput.Value, 0f))
+                _tankBody.Rotate(Vector3.up, _netTurnInput.Value * _turnSpeed * Time.fixedDeltaTime, Space.Self);
+
+            if (_rigidbody != null)
             {
-                _tankBody.Rotate(Vector3.up, _netTurnInput.Value * _turnSpeed * Time.deltaTime, Space.Self);
+                // Y 속도는 유지(중력/경사 처리), X·Z만 이동 방향으로 덮어씁니다.
+                Vector3 moveVel = _tankBody.forward * _serverCurrentSpeed;
+                _rigidbody.linearVelocity = new Vector3(moveVel.x, _rigidbody.linearVelocity.y, moveVel.z);
+            }
+            else
+            {
+#if UNITY_EDITOR
+                Debug.LogWarning("[TankDriver] Rigidbody가 연결되지 않았습니다. Inspector에서 연결하세요.");
+#endif
+                _tankRoot.Translate(_tankBody.forward * (_serverCurrentSpeed * Time.fixedDeltaTime), Space.World);
             }
         }
 

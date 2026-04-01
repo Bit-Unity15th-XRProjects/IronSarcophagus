@@ -119,6 +119,7 @@ namespace IronSarcophagus.Tank.Gunner
                 HitPoint      = impactPoint,
                 HitNormal     = hitNormal,
                 ProjectileDir = (impactPoint - _muzzleTransform.position).normalized,
+                Instigator    = GetComponentInParent<IDamageable>(),
             };
 
             StartCoroutine(ApplyDamageAfterFlight(info, tof));

@@ -129,7 +129,7 @@ GameObject:
   - component: {fileID: 3411337582010771148}
   - component: {fileID: 2341237140330296509}
   - component: {fileID: 749966015123486708}
-  - component: {fileID: 3847561029384756102}
+  - component: {fileID: 6234891702938471029}
   m_Layer: 8
   m_Name: Enemy - Infantry_AT
   m_TagString: Enemy_AntiTank
@@ -408,7 +408,7 @@ CapsuleCollider:
   m_Height: 2
   m_Direction: 1
   m_Center: {x: 0.000000059604645, y: 0, z: -0.00000008940697}
---- !u!114 &3847561029384756102
+--- !u!114 &6234891702938471029
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

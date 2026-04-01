@@ -27,7 +27,7 @@ namespace IronSarcophagus.Tank.Gunner
         [SerializeField] private Transform     _barrelTransform;
 
         [Header("Recoil Settings")]
-        [Tooltip("후퇴 거리 (m, 로컬 -Z 방향). 권장: 0.2~0.5")]
+        [Tooltip("후퇴 거리 (m, 로컬 -X 방향). 권장: 0.2~0.5")]
         [SerializeField] private float _recoilDistance = 0.3f;
         [Tooltip("후퇴 속도 (m/s). 클수록 순간적인 충격감. 권장: 6~12")]
         [SerializeField] private float _recoilSpeed    = 8f;
@@ -65,7 +65,7 @@ namespace IronSarcophagus.Tank.Gunner
         {
             if (_barrelTransform == null) return;
             // 복원 중에 재발사해도 즉시 최대 후퇴로 전환
-            _recoiledLocalPos = _originLocalPos + Vector3.back * _recoilDistance;
+            _recoiledLocalPos = _originLocalPos + Vector3.left * _recoilDistance;
             _state = RecoilState.Recoiling;
         }
 

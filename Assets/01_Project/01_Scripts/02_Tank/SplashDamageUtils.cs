@@ -40,7 +40,7 @@ namespace IronSarcophagus.Tank
                 if (dist > GameConst.Tank.ImpactDetectionRadius) continue;
 
                 var d = col.GetComponentInParent<IDamageable>();
-                if (d == null) continue;
+                if (d == null || d == info.Instigator) continue;
 
                 if (dist < closestDist)
                 {
@@ -75,7 +75,7 @@ namespace IronSarcophagus.Tank
             foreach (var col in hits)
             {
                 var d = col.GetComponentInParent<IDamageable>();
-                if (d == null || damaged.Contains(d)) continue;
+                if (d == null || d == info.Instigator || damaged.Contains(d)) continue;
 
                 Vector3 targetPos = col.ClosestPoint(info.HitPoint);
                 float   dist      = Vector3.Distance(info.HitPoint, targetPos);

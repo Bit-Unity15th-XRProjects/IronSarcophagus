@@ -176,6 +176,11 @@ namespace IronSarcophagus.Tank.UI
         // 피해 상태
         private Coroutine[] _blinkCoroutines;
 
+        // 미니맵 — 포탑 아이콘
+        // 차체 회전에 무관하게 포수 입력(CurrentYaw 변화분)만 누적해 독립적으로 추적한다.
+        private float _minimapTurretDisplayYaw;
+        private float _prevAimYaw;
+
         // 미니맵 — 적 마커
         private const string k_TagInfantry     = "Enemy_Infantry";
         private const string k_TagLightVehicle = "Enemy_LightVehicle";
@@ -245,6 +250,13 @@ namespace IronSarcophagus.Tank.UI
 
                 HandleLocalRoleChanged(RoleSync.Instance.LocalRole);
                 RefreshAllSeatIcons();
+            }
+
+            // 미니맵 포탑 아이콘 초기 절대 방향 설정
+            if (_aimController != null && _tankBodyTf != null)
+            {
+                _prevAimYaw              = _aimController.CurrentYaw;
+                _minimapTurretDisplayYaw = _tankBodyTf.eulerAngles.y + _prevAimYaw;
             }
         }
 
@@ -344,10 +356,15 @@ namespace IronSarcophagus.Tank.UI
             if (_minimapBodyIcon != null)
                 _minimapBodyIcon.localRotation = Quaternion.Euler(0f, 0f, -bodyWorldYaw);
 
-            // 포탑 아이콘 — 차체 월드 Yaw + 포탑 상대 Yaw(CurrentYaw)
+            // 포탑 아이콘 — 포수 입력(CurrentYaw 변화분)만 누적
+            // bodyWorldYaw는 더하지 않음 → 차체 회전 시 포탑 아이콘이 따라 돌지 않음
             if (_minimapTurretIcon != null && _aimController != null)
-                _minimapTurretIcon.localRotation =
-                    Quaternion.Euler(0f, 0f, -(bodyWorldYaw + _aimController.CurrentYaw));
+            {
+                float aimYaw = _aimController.CurrentYaw;
+                _minimapTurretDisplayYaw += aimYaw - _prevAimYaw;
+                _prevAimYaw = aimYaw;
+                _minimapTurretIcon.localRotation = Quaternion.Euler(0f, 0f, -_minimapTurretDisplayYaw);
+            }
 
             // 적 마커 — 1초마다 스캔 갱신
             _enemyScanTimer -= Time.deltaTime;

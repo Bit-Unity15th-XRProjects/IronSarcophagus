@@ -39,6 +39,13 @@ namespace IronSarcophagus.Core
         /// <summary>피격된 전차 부위. TankPartCollider 탐색 결과를 FireSystem/EnemyProjectile이 채워 넣는다.</summary>
         public TankPart HitPart;
 
+        /// <summary>
+        /// 이 피해를 유발한 IDamageable (발사자).
+        /// null이면 발사자 제외 없이 모두 피격 대상으로 취급한다.
+        /// SplashDamageUtils가 자폭 방지에 사용한다.
+        /// </summary>
+        public IDamageable Instigator;
+
         // ─── 파생 계산 ───────────────────────────────────────────
 
         /// <summary>
