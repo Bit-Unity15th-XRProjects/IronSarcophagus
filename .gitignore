@@ -77,3 +77,7 @@ Assets/01_Project/03_Art/
 Assets/01_Project/03_Art.meta
 Assets/01_Project/04_Audio/
 Assets/01_Project/04_Audio.meta
+
+# PPT 관련 제외
+# 필요하시면 공유 가능합니다.
+PPT/*
