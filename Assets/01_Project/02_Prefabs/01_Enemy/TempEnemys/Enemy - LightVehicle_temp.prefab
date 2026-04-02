@@ -47,7 +47,7 @@ NavMeshAgent:
   m_GameObject: {fileID: 2707668148606089386}
   m_Enabled: 1
   m_AgentTypeID: 0
-  m_Radius: 10
+  m_Radius: 7
   m_Speed: 3.5
   m_Acceleration: 8
   avoidancePriority: 50
@@ -56,9 +56,9 @@ NavMeshAgent:
   m_AutoTraverseOffMeshLink: 1
   m_AutoBraking: 1
   m_AutoRepath: 1
-  m_Height: 2
+  m_Height: 3
   m_BaseOffset: 0
-  m_WalkableMask: 3
+  m_WalkableMask: 1
   m_ObstacleAvoidanceType: 4
 --- !u!114 &946806795246695275
 MonoBehaviour:
@@ -72,7 +72,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 369455302
+  GlobalObjectIdHash: 2570632769
   InScenePlacedSourceGlobalObjectIdHash: 2324326914
   DeferredDespawnTick: 0
   Ownership: 1

@@ -35,9 +35,9 @@ namespace IronSarcophagus.Enemy
             [Tooltip("보병 스폰 시 Y축 추가 높이")]
             public float infantryHeightOffset    = 0f;
             [Tooltip("경차량 스폰 시 Y축 추가 높이")]
-            public float lightVehicleHeightOffset = 1f;
+            public float lightVehicleHeightOffset = 0.5f;
             [Tooltip("전차 스폰 시 Y축 추가 높이")]
-            public float tankHeightOffset         = 1.5f;
+            public float tankHeightOffset         = 0.5f;
         }
 
         [Header("웨이브 설정")]
