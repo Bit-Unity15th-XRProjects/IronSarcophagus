@@ -53,13 +53,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2366498317745389723, guid: 0ae207d60d77eaf42a5e6952966df9de,
         type: 3}
+      propertyPath: _rigidbody
+      value: 
+      objectReference: {fileID: 6223920342768421815}
+    - target: {fileID: 2366498317745389723, guid: 0ae207d60d77eaf42a5e6952966df9de,
+        type: 3}
+      propertyPath: _cameraSwitcher
+      value: 
+      objectReference: {fileID: 1382183557375442115}
+    - target: {fileID: 2366498317745389723, guid: 0ae207d60d77eaf42a5e6952966df9de,
+        type: 3}
       propertyPath: _handleInteractable
       value: 
       objectReference: {fileID: 3451631704164134506}
     - target: {fileID: 2502760118816838198, guid: 0ae207d60d77eaf42a5e6952966df9de,
         type: 3}
       propertyPath: GlobalObjectIdHash
-      value: 1591811168
+      value: 1212877983
       objectReference: {fileID: 0}
     - target: {fileID: 2960370555319862543, guid: 0ae207d60d77eaf42a5e6952966df9de,
         type: 3}
@@ -119,12 +129,12 @@ PrefabInstance:
     - target: {fileID: 5375597324287707924, guid: 0ae207d60d77eaf42a5e6952966df9de,
         type: 3}
       propertyPath: GlobalObjectIdHash
-      value: 4213350505
+      value: 1236326447
       objectReference: {fileID: 0}
     - target: {fileID: 7415135372085720758, guid: 0ae207d60d77eaf42a5e6952966df9de,
         type: 3}
       propertyPath: GlobalObjectIdHash
-      value: 2073888962
+      value: 1719899290
       objectReference: {fileID: 0}
     - target: {fileID: 7675970177025859073, guid: 0ae207d60d77eaf42a5e6952966df9de,
         type: 3}
@@ -136,7 +146,8 @@ PrefabInstance:
       propertyPath: _interiorRoot
       value: 
       objectReference: {fileID: 4240116649925997687}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 5765250341067824963, guid: 0ae207d60d77eaf42a5e6952966df9de, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []

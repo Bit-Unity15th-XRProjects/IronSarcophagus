@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 3037544967593513963}
   - component: {fileID: 8356399973305599549}
   - component: {fileID: 7193847261930481927}
+  - component: {fileID: 669064759269294312}
   m_Layer: 8
   m_Name: Enemy - Infantry_Normal_temp
   m_TagString: Enemy_Infantry
@@ -59,7 +60,7 @@ NavMeshAgent:
   m_AutoRepath: 1
   m_Height: 2
   m_BaseOffset: 0
-  m_WalkableMask: 3
+  m_WalkableMask: 1
   m_ObstacleAvoidanceType: 4
 --- !u!114 &3946536842540401708
 MonoBehaviour:
@@ -102,7 +103,7 @@ MonoBehaviour:
   _maxHP: 100
   _role: 0
   _moveSpeed: 3.5
-  _detectionRange: 120
+  _detectionRange: 80
   _attackRange: 3
   _attackDamage: 10
   _attackCooldown: 2
@@ -198,6 +199,29 @@ MonoBehaviour:
   _fireSound: {fileID: 0}
   _impactSound: {fileID: 0}
   _deathSound: {fileID: 0}
+--- !u!136 &669064759269294312
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7697242283873621800}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.5
+  m_Height: 2
+  m_Direction: 1
+  m_Center: {x: 0, y: 1, z: 0}
 --- !u!1001 &2581619550182796457
 PrefabInstance:
   m_ObjectHideFlags: 0

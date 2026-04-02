@@ -102,6 +102,10 @@ namespace IronSarcophagus.Network
 
             [Tooltip("XR Rig를 이 위치로 텔레포트")]
             public Transform seatTransform;
+
+            [Tooltip("이 역할 담당자에게 표시할 Outline 컴포넌트 목록\n" +
+                     "탑승 시 enabled=true, 이탈 시 enabled=false로 전환됩니다.")]
+            public Outline[] outlineComponents;
         }
 
         [Header("스테이션 설정")]
@@ -166,13 +170,18 @@ namespace IronSarcophagus.Network
             HandleOccupancyChanged(StationRole.Loader,  _netLoaderClientId.Value);
             HandleOccupancyChanged(StationRole.Repair,  _netRepairClientId.Value);
 
-            // 초기 상태: UI 오브젝트 전부 비활성화
+            // 초기 상태: UI 오브젝트 및 Outline 전부 비활성화
             foreach (var station in _stations)
             {
                 foreach (var obj in station.roleObjects)
                 {
                     if (obj != null)
                         obj.SetActive(false);
+                }
+                foreach (var outline in station.outlineComponents)
+                {
+                    if (outline != null)
+                        outline.enabled = false;
                 }
             }
         }
@@ -385,6 +394,11 @@ namespace IronSarcophagus.Network
                 {
                     if (obj != null)
                         obj.SetActive(active);
+                }
+                foreach (var outline in station.outlineComponents)
+                {
+                    if (outline != null)
+                        outline.enabled = active;
                 }
             }
         }

@@ -8,7 +8,8 @@
         "Unity.Services.Authentication",
         "Unity.Services.Multiplayer",
         "Unity.TextMeshPro",
-        "Unity.XR.CoreUtils"
+        "Unity.XR.CoreUtils",
+        "QuickOutline"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
