@@ -65,17 +65,16 @@ MonoBehaviour:
   _aimDot: {fileID: 3733591186865530441}
   _aimDotBG: {fileID: 2889364041481757049}
   _guideLines: {fileID: 8012089307946553234}
-  _loadAnimDuration: 2
   _colorUnloaded: {r: 0, g: 0, b: 0, a: 0.2}
-  _colorLoading: {r: 0, g: 0, b: 0, a: 0.2}
+  _colorLoading: {r: 1, g: 0.7332937, b: 0, a: 0.69803923}
   _colorLoaded: {r: 0, g: 0.94117653, b: 0.10588236, a: 1}
   _compassController: {fileID: 8612330094278396498}
   _ammoIcon: {fileID: 3937686959272171829}
   _ammoCountText: {fileID: 4022581356003666496}
   _ammoIconSprites:
-  - {fileID: 21300000, guid: fe2c4a0653bbe1b49b1ee3f2e4f05f20, type: 3}
-  - {fileID: 21300000, guid: b2b77a65cd5166b4abad12af42dd5dfc, type: 3}
   - {fileID: 21300000, guid: a19e9861bc89b52498ab2e24dea51d1b, type: 3}
+  - {fileID: 21300000, guid: b2b77a65cd5166b4abad12af42dd5dfc, type: 3}
+  - {fileID: 21300000, guid: fe2c4a0653bbe1b49b1ee3f2e4f05f20, type: 3}
   _hullIndicatorTf: {fileID: 9173939615408818850}
   _sensitivityText: {fileID: 3923386446630307737}
   _zoomText: {fileID: 2850342643936498826}

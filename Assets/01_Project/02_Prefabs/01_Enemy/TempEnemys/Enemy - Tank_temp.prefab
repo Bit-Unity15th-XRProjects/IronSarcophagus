@@ -2528,7 +2528,8 @@ Transform:
   m_LocalPosition: {x: -0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 4710949803457686145}
   m_Father: {fileID: 6130671742348770826}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &2305715674066748562
@@ -6593,7 +6594,7 @@ GameObject:
   - component: {fileID: -8589787352678325476}
   - component: {fileID: 4938271046573921847}
   m_Layer: 8
-  m_Name: Enemy - Tank
+  m_Name: Enemy - Tank_temp
   m_TagString: Enemy_Tank
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6609,7 +6610,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0.0033448467, y: 0.00027507916, z: -0.0001517637, w: 0.99999434}
   m_LocalPosition: {x: -11.404403, y: 3.6001806, z: -4.9999256}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 3, y: 3, z: 3}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 6445532420651386621}
@@ -6627,7 +6628,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 4260663610
+  GlobalObjectIdHash: 2459773273
   InScenePlacedSourceGlobalObjectIdHash: 4238294704
   DeferredDespawnTick: 0
   Ownership: 1
@@ -6649,7 +6650,7 @@ NavMeshAgent:
   m_GameObject: {fileID: 5724111681583870622}
   m_Enabled: 1
   m_AgentTypeID: 0
-  m_Radius: 20
+  m_Radius: 5
   m_Speed: 3.5
   m_Acceleration: 8
   avoidancePriority: 50
@@ -6675,39 +6676,39 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IronSarcophagus.Enemy.EnemyTank
   ShowTopMostFoldoutHeaderGroup: 1
-  _maxHP: 100
-  _detectionRange: 100
+  _maxHP: 150
+  _detectionRange: 200
   _fovHalfAngle: 60
   _nearPerceptionMult: 0.6
   _awarenessFastRate: 30
   _awarenessNormRate: 15
   _awarenessSlowRate: 5
   _awarenessDecayRate: 10
-  _combatRetainTime: 30
+  _combatRetainTime: 10
   _coverMask:
     serializedVersion: 2
-    m_Bits: 1024
+    m_Bits: 5120
   _attackRange: 400
   _aimDuration: 2
-  _fireCooldown: 10
+  _fireCooldown: 4
   _moveSpeed: 8
   _alertMoveSpeed: 3
   _accuracy: 0.5
   _maxSpreadAngle: 10
-  _turretTransform: {fileID: 0}
+  _turretTransform: {fileID: 4407599124269177383}
   _turretRotateSpeed: 45
   _bodyRotateSpeed: 30
   _bodyAlignThreshold: 20
   _repositionRadius: 20
   _projectileType: 1
-  _muzzlePoint: {fileID: 0}
+  _muzzlePoint: {fileID: 4710949803457686145}
   _ammoData: {fileID: 11400000, guid: 8cd31a5fff65dbb4cbfc5f04f4a8e3ec, type: 2}
   _hitMask:
     serializedVersion: 2
-    m_Bits: 7872
+    m_Bits: 8128
   _splashOcclusionMask:
     serializedVersion: 2
-    m_Bits: 3072
+    m_Bits: 7936
   _maxHullHP: 200
   _maxPartHP: 100
   _hullArmor:
@@ -6741,7 +6742,7 @@ Rigidbody:
   m_ImplicitCom: 1
   m_ImplicitTensor: 1
   m_UseGravity: 1
-  m_IsKinematic: 1
+  m_IsKinematic: 0
   m_Interpolate: 0
   m_Constraints: 80
   m_CollisionDetection: 0
@@ -6760,7 +6761,8 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   _animator: {fileID: 0}
   _deathTrigger: Death
-  _deathVFXPrefab: {fileID: 0}
+  _deathVFXPrefab: {fileID: 3345248989584403936, guid: 55abdbfa2eef75e4bb26e39b6fa55f6c,
+    type: 3}
   _despawnAfterDeath: 1
   _despawnDelay: 3
 --- !u!114 &-8589787352678325476
@@ -6782,6 +6784,22 @@ MonoBehaviour:
   - {fileID: 4158566037266319950, guid: 7a42db52c95702648bbb79e8a382cc21, type: 3}
   _scaleWithBlastRadius: 1
   _blastScaleMultiplier: 1
+  _spawnNormalOffset: 0.15
+--- !u!114 &4938271046573921847
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5724111681583870622}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a0c02aa0edb3a04898190b0ab3ab853, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: IronSarcophagus.Sound::IronSarcophagus.Sound.EnemySoundController
+  _fireSound: {fileID: 11400000, guid: f81bbcd9c45f4f3aa5caf6ecbe16e519, type: 2}
+  _impactSound: {fileID: 11400000, guid: 018b9b1afcb344289a6fd37bd944e96e, type: 2}
+  _deathSound: {fileID: 11400000, guid: afa5454a11c64c3e893d2da07762cc1a, type: 2}
 --- !u!1 &5767930364937551168
 GameObject:
   m_ObjectHideFlags: 0
@@ -8969,6 +8987,37 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &7740872699432320730
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4710949803457686145}
+  m_Layer: 9
+  m_Name: MuzzlePoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4710949803457686145
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7740872699432320730}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.05604, y: 0, z: 0.01849}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6746696448252466228}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7754790859131126395
 GameObject:
   m_ObjectHideFlags: 0
@@ -10039,18 +10088,3 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!114 &4938271046573921847
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5724111681583870622}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8a0c02aa0edb3a04898190b0ab3ab853, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: IronSarcophagus.Sound::IronSarcophagus.Sound.EnemySoundController
-  _fireSound: {fileID: 11400000, guid: f81bbcd9c45f4f3aa5caf6ecbe16e519, type: 2}
-  _impactSound: {fileID: 11400000, guid: 018b9b1afcb344289a6fd37bd944e96e, type: 2}
-  _deathSound: {fileID: 11400000, guid: afa5454a11c64c3e893d2da07762cc1a, type: 2}

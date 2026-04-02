@@ -179,7 +179,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 2698629004
+  GlobalObjectIdHash: 3770534299
   InScenePlacedSourceGlobalObjectIdHash: 0
   DeferredDespawnTick: 0
   Ownership: 1
@@ -253,7 +253,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 2111036537
+  GlobalObjectIdHash: 508264764
   InScenePlacedSourceGlobalObjectIdHash: 0
   DeferredDespawnTick: 0
   Ownership: 1
@@ -2346,26 +2346,38 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7946559428070033339, guid: d5a3442a1f356414fbdf624420b72eb6,
         type: 3}
+      propertyPath: '_waves.Array.data[0].tankPrefabs.Array.data[0]'
+      value: 
+      objectReference: {fileID: 5724111681583870622, guid: e1d98af4749a44d8ac91867003feae88,
+        type: 3}
+    - target: {fileID: 7946559428070033339, guid: d5a3442a1f356414fbdf624420b72eb6,
+        type: 3}
+      propertyPath: '_waves.Array.data[0].tankPrefabs.Array.data[1]'
+      value: 
+      objectReference: {fileID: 5724111681583870622, guid: e1d98af4749a44d8ac91867003feae88,
+        type: 3}
+    - target: {fileID: 7946559428070033339, guid: d5a3442a1f356414fbdf624420b72eb6,
+        type: 3}
       propertyPath: '_waves.Array.data[0].tankPrefabs.Array.data[2]'
       value: 
-      objectReference: {fileID: 5724111681583870622, guid: c13e60d257955f24392056921b594aec,
+      objectReference: {fileID: 5724111681583870622, guid: e1d98af4749a44d8ac91867003feae88,
         type: 3}
     - target: {fileID: 7946559428070033339, guid: d5a3442a1f356414fbdf624420b72eb6,
         type: 3}
       propertyPath: '_waves.Array.data[0].tankPrefabs.Array.data[3]'
       value: 
-      objectReference: {fileID: 5724111681583870622, guid: c13e60d257955f24392056921b594aec,
+      objectReference: {fileID: 5724111681583870622, guid: e1d98af4749a44d8ac91867003feae88,
         type: 3}
     - target: {fileID: 7946559428070033339, guid: d5a3442a1f356414fbdf624420b72eb6,
         type: 3}
       propertyPath: '_waves.Array.data[0].tankPrefabs.Array.data[4]'
       value: 
-      objectReference: {fileID: 5724111681583870622, guid: c13e60d257955f24392056921b594aec,
+      objectReference: {fileID: 5724111681583870622, guid: e1d98af4749a44d8ac91867003feae88,
         type: 3}
     - target: {fileID: 7946559428070033339, guid: d5a3442a1f356414fbdf624420b72eb6,
         type: 3}
       propertyPath: _waves.Array.data[0].infantryPrefabs.Array.size
-      value: 10
+      value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 7946559428070033339, guid: d5a3442a1f356414fbdf624420b72eb6,
         type: 3}
@@ -2375,62 +2387,86 @@ PrefabInstance:
         type: 3}
     - target: {fileID: 7946559428070033339, guid: d5a3442a1f356414fbdf624420b72eb6,
         type: 3}
+      propertyPath: '_waves.Array.data[0].infantryPrefabs.Array.data[2]'
+      value: 
+      objectReference: {fileID: 5946742964583067264, guid: 02387f744d8330d44994d143cb0894b4,
+        type: 3}
+    - target: {fileID: 7946559428070033339, guid: d5a3442a1f356414fbdf624420b72eb6,
+        type: 3}
       propertyPath: '_waves.Array.data[0].infantryPrefabs.Array.data[3]'
       value: 
-      objectReference: {fileID: 7697242283873621800, guid: bba9de1da04056648b3c33397cc97e10,
+      objectReference: {fileID: 5946742964583067264, guid: 02387f744d8330d44994d143cb0894b4,
         type: 3}
     - target: {fileID: 7946559428070033339, guid: d5a3442a1f356414fbdf624420b72eb6,
         type: 3}
       propertyPath: '_waves.Array.data[0].infantryPrefabs.Array.data[4]'
       value: 
-      objectReference: {fileID: 7697242283873621800, guid: bba9de1da04056648b3c33397cc97e10,
+      objectReference: {fileID: 5946742964583067264, guid: 02387f744d8330d44994d143cb0894b4,
         type: 3}
     - target: {fileID: 7946559428070033339, guid: d5a3442a1f356414fbdf624420b72eb6,
         type: 3}
       propertyPath: '_waves.Array.data[0].infantryPrefabs.Array.data[5]'
       value: 
-      objectReference: {fileID: 7697242283873621800, guid: bba9de1da04056648b3c33397cc97e10,
+      objectReference: {fileID: 5946742964583067264, guid: 02387f744d8330d44994d143cb0894b4,
         type: 3}
     - target: {fileID: 7946559428070033339, guid: d5a3442a1f356414fbdf624420b72eb6,
         type: 3}
       propertyPath: '_waves.Array.data[0].infantryPrefabs.Array.data[6]'
       value: 
-      objectReference: {fileID: 7697242283873621800, guid: bba9de1da04056648b3c33397cc97e10,
+      objectReference: {fileID: 5946742964583067264, guid: 02387f744d8330d44994d143cb0894b4,
         type: 3}
     - target: {fileID: 7946559428070033339, guid: d5a3442a1f356414fbdf624420b72eb6,
         type: 3}
       propertyPath: '_waves.Array.data[0].infantryPrefabs.Array.data[7]'
       value: 
-      objectReference: {fileID: 7697242283873621800, guid: bba9de1da04056648b3c33397cc97e10,
+      objectReference: {fileID: 5946742964583067264, guid: 02387f744d8330d44994d143cb0894b4,
         type: 3}
     - target: {fileID: 7946559428070033339, guid: d5a3442a1f356414fbdf624420b72eb6,
         type: 3}
       propertyPath: '_waves.Array.data[0].infantryPrefabs.Array.data[8]'
       value: 
-      objectReference: {fileID: 7697242283873621800, guid: bba9de1da04056648b3c33397cc97e10,
+      objectReference: {fileID: 5946742964583067264, guid: 02387f744d8330d44994d143cb0894b4,
         type: 3}
     - target: {fileID: 7946559428070033339, guid: d5a3442a1f356414fbdf624420b72eb6,
         type: 3}
       propertyPath: '_waves.Array.data[0].infantryPrefabs.Array.data[9]'
       value: 
-      objectReference: {fileID: 7697242283873621800, guid: bba9de1da04056648b3c33397cc97e10,
+      objectReference: {fileID: 5946742964583067264, guid: 02387f744d8330d44994d143cb0894b4,
+        type: 3}
+    - target: {fileID: 7946559428070033339, guid: d5a3442a1f356414fbdf624420b72eb6,
+        type: 3}
+      propertyPath: '_waves.Array.data[0].infantryPrefabs.Array.data[10]'
+      value: 
+      objectReference: {fileID: 5946742964583067264, guid: 02387f744d8330d44994d143cb0894b4,
+        type: 3}
+    - target: {fileID: 7946559428070033339, guid: d5a3442a1f356414fbdf624420b72eb6,
+        type: 3}
+      propertyPath: '_waves.Array.data[0].infantryPrefabs.Array.data[11]'
+      value: 
+      objectReference: {fileID: 5946742964583067264, guid: 02387f744d8330d44994d143cb0894b4,
         type: 3}
     - target: {fileID: 7946559428070033339, guid: d5a3442a1f356414fbdf624420b72eb6,
         type: 3}
       propertyPath: _waves.Array.data[0].lightVehiclePrefabs.Array.size
-      value: 5
+      value: 3
       objectReference: {fileID: 0}
+    - target: {fileID: 7946559428070033339, guid: d5a3442a1f356414fbdf624420b72eb6,
+        type: 3}
+      propertyPath: '_waves.Array.data[0].lightVehiclePrefabs.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2707668148606089386, guid: e922541d62514c2a86ed917571cfc3d3,
+        type: 3}
     - target: {fileID: 7946559428070033339, guid: d5a3442a1f356414fbdf624420b72eb6,
         type: 3}
       propertyPath: '_waves.Array.data[0].lightVehiclePrefabs.Array.data[1]'
       value: 
-      objectReference: {fileID: 2707668148606089386, guid: e13c5b81b2f84cc46bb820a26e49da3b,
+      objectReference: {fileID: 2707668148606089386, guid: e922541d62514c2a86ed917571cfc3d3,
         type: 3}
     - target: {fileID: 7946559428070033339, guid: d5a3442a1f356414fbdf624420b72eb6,
         type: 3}
       propertyPath: '_waves.Array.data[0].lightVehiclePrefabs.Array.data[2]'
       value: 
-      objectReference: {fileID: 2707668148606089386, guid: e13c5b81b2f84cc46bb820a26e49da3b,
+      objectReference: {fileID: 2707668148606089386, guid: e922541d62514c2a86ed917571cfc3d3,
         type: 3}
     - target: {fileID: 7946559428070033339, guid: d5a3442a1f356414fbdf624420b72eb6,
         type: 3}
@@ -2447,7 +2483,7 @@ PrefabInstance:
     - target: {fileID: 8608898321654980526, guid: d5a3442a1f356414fbdf624420b72eb6,
         type: 3}
       propertyPath: GlobalObjectIdHash
-      value: 2494511491
+      value: 2698305433
       objectReference: {fileID: 0}
     - target: {fileID: 8608898321654980526, guid: d5a3442a1f356414fbdf624420b72eb6,
         type: 3}

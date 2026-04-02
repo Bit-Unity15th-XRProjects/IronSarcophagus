@@ -8,7 +8,7 @@ This gives you both Unity Editor control AND a real terminal.
 - **Unity Editor operations** → Use `Unity.*` tools (ManageScene, ManageGameObject, ManageComponent, etc.)
 - **Shell commands** → Use `UTerminal.Execute` (git, npm, dotnet, etc.)
 - **Script creation** → Write file with Write tool, then `Unity.ManageScript` with action `compileCheck` to poll
-- **C# one-off code** → Use `Unity.RunCode` (when available)
+- **C# one-off code** → Use `Unity.RunCode` (requires UTERMINAL_CODE_EXECUTE define + Roslyn DLLs)
 
 ## Workflow: Adding a Permanent Script
 
