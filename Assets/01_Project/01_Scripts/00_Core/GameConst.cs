@@ -73,7 +73,7 @@ namespace IronSarcophagus.Core
             public const float ProjectilePhysicsSettleDelay = 0.1f;
 
             /// <summary>NavMesh.SamplePosition 탐색 반경(m). WaveManager 스폰 위치 보정.</summary>
-            public const float NavMeshSampleRadius = 5f;
+            public const float NavMeshSampleRadius = 20f;
 
             /// <summary>경량 차량에서 보병 하차 시 우측 오프셋(m). EnemyLightVehicle.</summary>
             public const float InfantrySpawnRightOffset = 2f;

@@ -33,9 +33,9 @@
 //   각 적 프리팹에 설정해야 미니맵에 표시됩니다.
 //
 // [조준선 상태]
-//   미장전 : _colorUnloaded (Inspector), fill = 0, AimDot OFF
-//   장전중 : _colorLoading  (Inspector), fill 0 → 1 (loadAnimDuration 초), AimDot ON
-//   장전완 : _colorLoaded   (Inspector), fill = 1, AimDot ON
+//   미장전                     : _colorUnloaded, fill = 0,   AimDot OFF
+//   장전됨 + 쿨타임 진행 중    : _colorLoading,  fill 0 → 1, AimDot ON
+//   장전됨 + 쿨타임 완료(발사가능) : _colorLoaded,   fill = 1,   AimDot ON
 // ============================================================
 
 using IronSarcophagus.Core;
@@ -75,8 +75,6 @@ namespace IronSarcophagus.Tank.UI
         [SerializeField] private Image     _aimDotBG;
         [Tooltip("조준선 보조선 부모 오브젝트 — 자식 Image 전체에 장전 상태 색상 적용")]
         [SerializeField] private Transform _guideLines;
-        [Tooltip("미장전 → 장전완료 슬라이더 채움 시간(초)")]
-        [SerializeField] private float     _loadAnimDuration = 2f;
         [Tooltip("미장전 상태 색상")]
         [SerializeField] private Color     _colorUnloaded    = new Color(0f, 0f, 0f, 0.2f);
         [Tooltip("장전 중 색상")]
@@ -104,14 +102,9 @@ namespace IronSarcophagus.Tank.UI
         [Tooltip("현재 줌 배율을 표시할 TMP 텍스트")]
         [SerializeField] private TextMeshProUGUI _zoomText;
 
-
         // ─────────────────────────────────────────────────────────
         // 내부 상태
         // ─────────────────────────────────────────────────────────
-        private bool  _prevIsLoaded;
-        private float _loadAnimProgress;
-        private bool  _isAnimating;
-
         private Image[] _guideLineImages;
 
 
@@ -124,7 +117,6 @@ namespace IronSarcophagus.Tank.UI
                 _guideLineImages = _guideLines.GetComponentsInChildren<Image>();
 
             SetCrosshairState(0f, _colorUnloaded);
-            _prevIsLoaded = false;
 
             if (_aimController != null)
             {
@@ -158,38 +150,27 @@ namespace IronSarcophagus.Tank.UI
 
         private void UpdateCrosshair()
         {
-            bool isLoaded = _aimController != null && _aimController.IsLoaded;
+            if (_aimController == null) return;
 
-            if (isLoaded && !_prevIsLoaded)
+            bool  isLoaded = _aimController.IsLoaded;
+            float cooldown = _aimController.FireCooldownRatio; // 0 = 방금 발사, 1 = 재발사 가능
+
+            if (!isLoaded)
             {
-                // 미장전 → 장전 시작: 채움 애니메이션 개시
-                _isAnimating      = true;
-                _loadAnimProgress = 0f;
-            }
-            else if (!isLoaded && _prevIsLoaded)
-            {
-                // 발사 또는 취소: 즉시 초기화
-                _isAnimating = false;
+                // 미장전: fill 없음
                 SetCrosshairState(0f, _colorUnloaded);
             }
-
-            if (_isAnimating)
+            else if (cooldown < 1f)
             {
-                _loadAnimProgress += Time.deltaTime / Mathf.Max(_loadAnimDuration, 0.01f);
-
-                if (_loadAnimProgress >= 1f)
-                {
-                    _loadAnimProgress = 1f;
-                    _isAnimating      = false;
-                    SetCrosshairState(1f, _colorLoaded);
-                }
-                else
-                {
-                    SetCrosshairState(_loadAnimProgress, _colorLoading);
-                }
+                // 장전됨 + 쿨타임 진행 중: fill이 0→1로 채워짐
+                SetCrosshairState(cooldown, _colorLoading);
+            }
+            else
+            {
+                // 장전됨 + 쿨타임 완료: 발사 가능
+                SetCrosshairState(1f, _colorLoaded);
             }
 
-            _prevIsLoaded = isLoaded;
         }
 
         private void SetCrosshairState(float fill, Color color)
@@ -253,7 +234,7 @@ namespace IronSarcophagus.Tank.UI
         }
 
         // ─────────────────────────────────────────────────────────
-        // 3. 탄약 정보 (Ammo Info)
+        // 4. 탄약 정보 (Ammo Info)
         // ─────────────────────────────────────────────────────────
 
         private void RefreshSensitivityText(float sensitivity)

@@ -108,6 +108,11 @@ namespace IronSarcophagus.Tank.Gunner
         /// <summary>현재 줌 배율 (1 / 2 / 4). GunnerHUD가 읽는다.</summary>
         public float CurrentZoom => k_zoomLevels[_zoomIndex];
 
+        /// <summary>
+        /// 발사 쿨타임 진행 비율 (0 = 방금 발사, 1 = 재발사 가능). GunnerHUD가 읽는다.
+        /// </summary>
+        public float FireCooldownRatio => Mathf.Clamp01((Time.time - _lastFireTime) / Mathf.Max(_fireCooldown, 0.01f));
+
         /// <summary>장전 완료 상태. FireSystem에서 설정, HUD가 읽는다.</summary>
         public bool IsLoaded
         {

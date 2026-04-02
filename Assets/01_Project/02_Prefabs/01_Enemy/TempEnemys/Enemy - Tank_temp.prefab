@@ -6650,7 +6650,7 @@ NavMeshAgent:
   m_GameObject: {fileID: 5724111681583870622}
   m_Enabled: 1
   m_AgentTypeID: 0
-  m_Radius: 20
+  m_Radius: 5
   m_Speed: 3.5
   m_Acceleration: 8
   avoidancePriority: 50
@@ -6676,21 +6676,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IronSarcophagus.Enemy.EnemyTank
   ShowTopMostFoldoutHeaderGroup: 1
-  _maxHP: 100
-  _detectionRange: 100
+  _maxHP: 150
+  _detectionRange: 200
   _fovHalfAngle: 60
   _nearPerceptionMult: 0.6
   _awarenessFastRate: 30
   _awarenessNormRate: 15
   _awarenessSlowRate: 5
   _awarenessDecayRate: 10
-  _combatRetainTime: 30
+  _combatRetainTime: 10
   _coverMask:
     serializedVersion: 2
-    m_Bits: 1024
+    m_Bits: 5120
   _attackRange: 400
   _aimDuration: 2
-  _fireCooldown: 10
+  _fireCooldown: 4
   _moveSpeed: 8
   _alertMoveSpeed: 3
   _accuracy: 0.5
@@ -6705,10 +6705,10 @@ MonoBehaviour:
   _ammoData: {fileID: 11400000, guid: 8cd31a5fff65dbb4cbfc5f04f4a8e3ec, type: 2}
   _hitMask:
     serializedVersion: 2
-    m_Bits: 7872
+    m_Bits: 8128
   _splashOcclusionMask:
     serializedVersion: 2
-    m_Bits: 7168
+    m_Bits: 7936
   _maxHullHP: 200
   _maxPartHP: 100
   _hullArmor:
@@ -6742,7 +6742,7 @@ Rigidbody:
   m_ImplicitCom: 1
   m_ImplicitTensor: 1
   m_UseGravity: 1
-  m_IsKinematic: 1
+  m_IsKinematic: 0
   m_Interpolate: 0
   m_Constraints: 80
   m_CollisionDetection: 0
@@ -6761,7 +6761,8 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   _animator: {fileID: 0}
   _deathTrigger: Death
-  _deathVFXPrefab: {fileID: 0}
+  _deathVFXPrefab: {fileID: 3345248989584403936, guid: 55abdbfa2eef75e4bb26e39b6fa55f6c,
+    type: 3}
   _despawnAfterDeath: 1
   _despawnDelay: 3
 --- !u!114 &-8589787352678325476
@@ -9011,7 +9012,7 @@ Transform:
   m_GameObject: {fileID: 7740872699432320730}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.0544, y: 0, z: 0.0185}
+  m_LocalPosition: {x: -0.05604, y: 0, z: 0.01849}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

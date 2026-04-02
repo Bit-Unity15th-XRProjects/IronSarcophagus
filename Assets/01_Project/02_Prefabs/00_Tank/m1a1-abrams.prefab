@@ -1586,8 +1586,8 @@ GameObject:
   - component: {fileID: 7183024163092025198}
   - component: {fileID: 3847291056478293841}
   - component: {fileID: 8137237322224579881}
-  - component: {fileID: 3253893120574413336}
   - component: {fileID: 314330066147694612}
+  - component: {fileID: 2541177457570255023}
   m_Layer: 0
   m_Name: m1a1-abrams
   m_TagString: Untagged
@@ -1605,8 +1605,8 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -12.95, y: 0, z: 0}
-  m_LocalScale: {x: 100, y: 100, z: 100}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 300, y: 300, z: 300}
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 5569977261690345941}
   - {fileID: 4360007686940362590}
@@ -1626,7 +1626,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 2768093224
+  GlobalObjectIdHash: 1719899290
   InScenePlacedSourceGlobalObjectIdHash: 2768093224
   DeferredDespawnTick: 0
   Ownership: 1
@@ -1772,33 +1772,6 @@ MonoBehaviour:
   _hitShakeRotation: 0.3
   _hitShakeDuration: 0.4
   _shakeFrequency: 30
---- !u!54 &3253893120574413336
-Rigidbody:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1394083362072143317}
-  serializedVersion: 5
-  m_Mass: 30
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
-  m_InertiaTensor: {x: 1, y: 1, z: 1}
-  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ImplicitCom: 1
-  m_ImplicitTensor: 1
-  m_UseGravity: 1
-  m_IsKinematic: 0
-  m_Interpolate: 0
-  m_Constraints: 80
-  m_CollisionDetection: 1
 --- !u!114 &314330066147694612
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1816,6 +1789,33 @@ MonoBehaviour:
   UseRigidBodyForMotion: 0
   AutoUpdateKinematicState: 1
   AutoSetKinematicOnDespawn: 1
+--- !u!54 &2541177457570255023
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1394083362072143317}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 80
+  m_CollisionDetection: 0
 --- !u!1 &1416705587318825298
 GameObject:
   m_ObjectHideFlags: 0
@@ -3126,7 +3126,6 @@ GameObject:
   - component: {fileID: 5980575915477964703}
   - component: {fileID: 5097744254854023135}
   - component: {fileID: 2502760118816838198}
-  - component: {fileID: 5765250341067824963}
   - component: {fileID: 3405680504795447010}
   m_Layer: 6
   m_Name: AimController
@@ -3260,7 +3259,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 526354808
+  GlobalObjectIdHash: 1212877983
   InScenePlacedSourceGlobalObjectIdHash: 2768093224
   DeferredDespawnTick: 0
   Ownership: 1
@@ -3273,26 +3272,6 @@ MonoBehaviour:
   AutoObjectParentSync: 1
   SyncOwnerTransformWhenParented: 1
   AllowOwnerToParent: 0
---- !u!114 &5765250341067824963
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2424958699513029089}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1bc06f77e5fa13f46ae6fd62383bee9e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: IronSarcophagus.Tank::IronSarcophagus.Tank.Gunner.ImpactVFXHandler
-  _fireSystem: {fileID: 5980575915477964703}
-  _impactVFXPrefabs:
-  - {fileID: 6372287369205285200, guid: da7cb4a0bc17a514ca2041ebd8a6c413, type: 3}
-  - {fileID: 4158566037266319950, guid: 7a42db52c95702648bbb79e8a382cc21, type: 3}
-  - {fileID: 3345248989584403936, guid: 55abdbfa2eef75e4bb26e39b6fa55f6c, type: 3}
-  _scaleWithBlastRadius: 1
-  _blastScaleMultiplier: 1
-  _spawnNormalOffset: 0.15
 --- !u!114 &3405680504795447010
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5638,7 +5617,8 @@ Transform:
   m_LocalPosition: {x: 0.075199224, y: 0.1890473, z: -0.008010253}
   m_LocalScale: {x: 0.01, y: 0.010000002, z: 0.010000002}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 869087320573171350}
   m_Father: {fileID: 2960370555319862543}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &5375597324287707924
@@ -5653,7 +5633,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 878642195
+  GlobalObjectIdHash: 1236326447
   InScenePlacedSourceGlobalObjectIdHash: 2768093224
   DeferredDespawnTick: 0
   Ownership: 1
@@ -5679,10 +5659,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IronSarcophagus.Tank.TankDriver
   ShowTopMostFoldoutHeaderGroup: 1
-  _cameraSwitcher: {fileID: 0}
+  _cameraSwitcher: {fileID: 7675970177025859073}
   _tankRoot: {fileID: 2960370555319862543}
   _tankBody: {fileID: 4360007686940362590}
-  _rigidbody: {fileID: 0}
+  _rigidbody: {fileID: 2541177457570255023}
   _handleInteractable: {fileID: 0}
   _moveInputAction: {fileID: -60998027439631388, guid: c348712bda248c246b8c49b3db54643f,
     type: 3}
@@ -6120,6 +6100,53 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &5013167853433727934
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 869087320573171350}
+  - component: {fileID: 7675970177025859073}
+  m_Layer: 0
+  m_Name: CameraSwitcher
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &869087320573171350
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5013167853433727934}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.7071068, y: -0, z: -0, w: 0.7071067}
+  m_LocalPosition: {x: -7.5199223, y: 0.80102813, z: 18.971392}
+  m_LocalScale: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6642453964527031921}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7675970177025859073
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5013167853433727934}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df469d4fae65ed945afd7230eabea356, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IronSarcophagus.Tank.CameraSwitcher
+  _xrOrigin: {fileID: 0}
+  _driverCameraPos: {fileID: 1238790963353539477}
+  _driverSeatPos: {fileID: 0}
 --- !u!1 &5070632356815165903
 GameObject:
   m_ObjectHideFlags: 0

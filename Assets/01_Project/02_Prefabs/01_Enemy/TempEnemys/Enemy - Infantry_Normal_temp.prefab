@@ -73,7 +73,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 975804133
+  GlobalObjectIdHash: 3028730304
   InScenePlacedSourceGlobalObjectIdHash: 3028730304
   DeferredDespawnTick: 0
   Ownership: 1
@@ -102,7 +102,7 @@ MonoBehaviour:
   _maxHP: 100
   _role: 0
   _moveSpeed: 3.5
-  _detectionRange: 80
+  _detectionRange: 120
   _attackRange: 3
   _attackDamage: 10
   _attackCooldown: 2

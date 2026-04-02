@@ -133,7 +133,7 @@ namespace IronSarcophagus.Systems
                         {
                             // Host가 03_Game을 Additive 로드 → NGO가 모든 클라이언트에 동기화
                             if (NetworkManager.Singleton.IsHost)
-                                NetworkManager.Singleton.SceneManager.LoadScene("11_Temp_LJY", LoadSceneMode.Additive);
+                                NetworkManager.Singleton.SceneManager.LoadScene("03_Game", LoadSceneMode.Additive);
 
                             State = GameState.InGameInitializing;
                         }
@@ -141,7 +141,7 @@ namespace IronSarcophagus.Systems
 
                     case GameState.InGameInitializing:
                         {
-                            Scene game = SceneManager.GetSceneByName("11_Temp_LJY");
+                            Scene game = SceneManager.GetSceneByName("03_Game");
                             if (game.isLoaded)
                             {
                                 // 03_Game 로드 완료 후 02_Lobby 언로드 (Host가 NGO 통해 처리 → 모든 클라이언트 동기화)
